@@ -11,6 +11,19 @@ chrome.action.onClicked.addListener((tab) => {
   openPanel({ action: "swap", windowId: tab.windowId, tabId: tab.id! });
 });
 
+chrome.runtime.onInstalled.addListener(() => {
+  chrome.contextMenus.create({
+    id: "practise-selection",
+    title: "Practise with Doublet",
+    contexts: ["selection"],
+    documentUrlPatterns: ["http://*/*", "https://*/*"],
+  });
+});
+
+chrome.contextMenus.onClicked.addListener((info, tab) => {
+  openPanel({ action: "write", windowId: tab!.windowId, selectedText: info.selectionText! });
+});
+
 chrome.runtime.onMessage.addListener((exercise: Exercise, sender) => {
   openPanel({ action: "practise", windowId: sender.tab!.windowId, exercise });
 });

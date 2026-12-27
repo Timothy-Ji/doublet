@@ -3,7 +3,7 @@ import { findUnreadSentence, swapSentence } from "./page";
 import type { PanelRequest } from "./panel-request";
 import { loadSettings } from "./settings";
 
-const swapStatus = document.querySelector("#swap-status")!;
+const writingStatus = document.querySelector("#writing-status")!;
 const exerciseSection = document.querySelector<HTMLElement>("#exercise")!;
 const translatedSentence = document.querySelector<HTMLElement>("#translated-sentence")!;
 const pinyin = document.querySelector("#pinyin")!;
@@ -17,7 +17,7 @@ const originalSection = document.querySelector<HTMLDetailsElement>("#original-se
 const openSettingsButton = document.querySelector("#open-settings")!;
 
 let currentExercise: Exercise | undefined;
-let isSwapping = false;
+let isWriting = false;
 
 async function runInPage<Args extends unknown[], Result>(
   tabId: number,
@@ -32,20 +32,35 @@ async function runInPage<Args extends unknown[], Result>(
   }
 }
 
-async function swapUnreadSentence(tabId: number) {
+async function loadReadySettings() {
   const settings = await loadSettings();
   if (!settings.aiModel) throw new Error("Choose an AI model in Settings first.");
+  return settings;
+}
+
+async function practiseSelection(selectedText: string) {
+  const settings = await loadReadySettings();
+  const text = selectedText.trim();
+  if (!/[a-z]/i.test(text)) throw new Error("Select some English text to practise.");
+  if (text.length > 500) throw new Error("That's a lot of text. Select one or two sentences.");
+
+  writingStatus.textContent = "Writing a sentence from your selection…";
+  showExercise(await writeExercise(settings, text, text));
+}
+
+async function swapUnreadSentence(tabId: number) {
+  const settings = await loadReadySettings();
 
   const found = await runInPage(tabId, findUnreadSentence, []);
   if (!found) throw new Error("No suitable sentence found further down this page. Try a longer article.");
 
-  swapStatus.textContent = "Writing a sentence further down the page. Keep reading…";
+  writingStatus.textContent = "Writing a sentence further down the page. Keep reading…";
   const exercise = await writeExercise(settings, found.sentence, found.paragraph);
   const isSwapped = await runInPage(tabId, swapSentence, [exercise, settings.learningLanguage]);
   if (!isSwapped) {
     throw new Error("You reached the sentence before it was ready. Click the Doublet icon to try another.");
   }
-  swapStatus.textContent = "A highlighted sentence is waiting further down. Click it when you get there.";
+  writingStatus.textContent = "A highlighted sentence is waiting further down. Click it when you get there.";
 }
 
 function showExercise(exercise: Exercise) {
@@ -57,7 +72,7 @@ function showExercise(exercise: Exercise) {
   answerInput.value = "";
   checkAnswerButton.disabled = false;
   feedback.textContent = "";
-  swapStatus.textContent = "Click the Doublet icon for another sentence.";
+  writingStatus.textContent = "For another sentence, click the Doublet icon, or select text and right-click it.";
   exerciseSection.hidden = false;
   answerInput.focus();
 }
@@ -69,14 +84,18 @@ async function handleRequest(panelRequest: PanelRequest) {
     return;
   }
 
-  if (isSwapping) return;
-  isSwapping = true;
+  if (isWriting) {
+    writingStatus.textContent = "Still writing the last sentence. Try again in a moment.";
+    return;
+  }
+  isWriting = true;
   try {
-    await swapUnreadSentence(panelRequest.tabId);
+    if (panelRequest.action === "write") await practiseSelection(panelRequest.selectedText);
+    else await swapUnreadSentence(panelRequest.tabId);
   } catch (error) {
-    swapStatus.textContent = (error as Error).message;
+    writingStatus.textContent = (error as Error).message;
   } finally {
-    isSwapping = false;
+    isWriting = false;
   }
 }
 

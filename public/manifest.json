@@ -15,6 +15,6 @@
   "background": { "service_worker": "background.js", "type": "module" },
   "side_panel": { "default_path": "sidepanel.html" },
   "options_page": "options.html",
-  "permissions": ["activeTab", "scripting", "sidePanel", "storage"],
+  "permissions": ["activeTab", "contextMenus", "scripting", "sidePanel", "storage"],
   "optional_host_permissions": ["http://*/*", "https://*/*"]
 }

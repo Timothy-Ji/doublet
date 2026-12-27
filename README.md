@@ -23,7 +23,9 @@ After rebuilding, click the reload button on Doublet's card in `chrome://extensi
 2. Keep reading. When you reach the highlighted sentence, click it.
 3. Write what it means in the side panel. You get feedback and see the original sentence.
 
-Each click on the icon sends one paragraph of the page to your AI server, so don't use it on private pages.
+To practise something specific, select one or two English sentences, right-click and choose "Practise with Doublet". The exercise opens in the side panel straight away.
+
+Each click on the icon sends one paragraph of the page to your AI server, and practising a selection sends the text you selected. Don't use Doublet on private pages.
 
 ## Connect an AI model
 

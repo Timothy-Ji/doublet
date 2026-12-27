@@ -3,7 +3,7 @@
 A Chrome extension for learning languages, written in TypeScript and built with Vite. See `README.md` for setup and usage.
 
 - `public/manifest.json`: the extension manifest, copied into `dist/` as is
-- `src/background.ts`: opens the side panel when the toolbar icon or a swapped sentence is clicked
+- `src/background.ts`: opens the side panel when the toolbar icon, a swapped sentence or the right-click menu is clicked
 - `sidepanel.html` and `src/sidepanel.ts`: the side panel, which runs the sentence swap and the exercise
 - `src/page.ts`: the functions Chrome runs inside the article
 - `src/exercise.ts`: the AI prompts for writing an exercise and reviewing an answer
