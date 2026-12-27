@@ -1,5 +1,11 @@
 import { defineConfig } from "vite";
 
 export default defineConfig({
-  build: { rollupOptions: { input: ["popup.html", "options.html"] } },
+  build: {
+    rollupOptions: {
+      input: ["sidepanel.html", "options.html", "src/background.ts"],
+      // The manifest needs a fixed file name for the background script.
+      output: { entryFileNames: "[name].js" },
+    },
+  },
 });

@@ -32,10 +32,21 @@
   <body>
     <h1>Doublet settings</h1>
     <form id="settings-form" novalidate>
+      <label>
+        AI server
+        <select id="ai-server-preset">
+          <option value="http://localhost:11434/v1">Ollama (localhost:11434)</option>
+          <option value="https://api.openai.com/v1">OpenAI</option>
+          <option value="https://openrouter.ai/api/v1">OpenRouter</option>
+          <option value="">Other</option>
+        </select>
+      </label>
       <label>AI server URL <input id="ai-server-url" type="url" /></label>
-      <label>AI model <input id="ai-model" autocomplete="off" /></label>
-      <label>AI server API key (not needed for Ollama) <input id="ai-server-api-key" type="password" autocomplete="off" /></label>
+      <label>AI server API key <input id="ai-server-api-key" type="password" autocomplete="off" /></label>
       <p><small>Your key is stored unencrypted in this browser profile and sent only to the AI server above.</small></p>
+      <label>AI model <select id="ai-model"></select></label>
+      <button id="find-ai-models" type="button">Find models</button>
+      <span id="find-ai-models-status" role="status"></span>
       <label>
         Language you're learning
         <select id="learning-language">

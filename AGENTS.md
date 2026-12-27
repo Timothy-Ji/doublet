@@ -3,7 +3,11 @@
 A Chrome extension for learning languages, written in TypeScript and built with Vite. See `README.md` for setup and usage.
 
 - `public/manifest.json`: the extension manifest, copied into `dist/` as is
-- `popup.html` and `src/popup.ts`: the toolbar popup
+- `src/background.ts`: opens the side panel when the toolbar icon or a swapped sentence is clicked
+- `sidepanel.html` and `src/sidepanel.ts`: the side panel, which runs the sentence swap and the exercise
+- `src/page.ts`: the functions Chrome runs inside the article
+- `src/exercise.ts`: the AI prompts for writing an exercise and reviewing an answer
+- `src/panel-request.ts`: the message from the background script to the side panel
 - `options.html` and `src/options.ts`: the settings page
 - `src/settings.ts`: loads and saves the settings in `chrome.storage.local`
 - `src/ai.ts`: the only place that calls the AI provider

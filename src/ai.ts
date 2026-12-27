@@ -2,16 +2,43 @@ export type AiConnection = { aiServerUrl: string; aiModel: string; aiServerApiKe
 export type ChatMessage = { role: "system" | "user" | "assistant"; content: string };
 
 export async function requestAiReply(connection: AiConnection, messages: ChatMessage[]): Promise<string> {
+  const chatRequest = { model: connection.aiModel, messages };
+  let body;
+  try {
+    // Hidden reasoning can make a one-sentence reply take over 30 seconds, and these tasks don't need it.
+    body = await postChat(connection, { ...chatRequest, reasoning_effort: "none" });
+  } catch (error) {
+    // Some models can't turn reasoning off and reject the option.
+    if (!/reasoning/i.test((error as Error).message)) throw error;
+    body = await postChat(connection, chatRequest);
+  }
+
+  const reply = body?.choices?.[0]?.message?.content;
+  if (typeof reply !== "string" || !reply.trim()) {
+    throw new Error("The AI server did not return a reply. Check the AI server URL and model.");
+  }
+  return reply;
+}
+
+function postChat(connection: AiConnection, chatRequest: object) {
+  return requestAiServer(connection, "/chat/completions", { method: "POST", body: JSON.stringify(chatRequest) });
+}
+
+export async function listAiModels(connection: Omit<AiConnection, "aiModel">): Promise<string[]> {
+  const body = await requestAiServer(connection, "/models", { method: "GET" });
+  if (!Array.isArray(body?.data)) {
+    throw new Error("The AI server did not return a list of models. Check the AI server URL.");
+  }
+  return body.data.map((model: { id: string }) => model.id).sort();
+}
+
+async function requestAiServer(connection: Omit<AiConnection, "aiModel">, path: string, request: RequestInit) {
   const headers: Record<string, string> = { "Content-Type": "application/json" };
   if (connection.aiServerApiKey) headers.Authorization = `Bearer ${connection.aiServerApiKey}`;
 
   let response: Response;
   try {
-    response = await fetch(`${connection.aiServerUrl.replace(/\/+$/, "")}/chat/completions`, {
-      method: "POST",
-      headers,
-      body: JSON.stringify({ model: connection.aiModel, messages }),
-    });
+    response = await fetch(`${connection.aiServerUrl.replace(/\/+$/, "")}${path}`, { ...request, headers });
   } catch {
     throw new Error("Could not reach the AI server. Check the AI server URL and that the server is running.");
   }
@@ -28,10 +55,5 @@ export async function requestAiReply(connection: AiConnection, messages: ChatMes
     }
     throw new Error(`The AI server returned an error (${response.status}).`);
   }
-
-  const reply = body?.choices?.[0]?.message?.content;
-  if (typeof reply !== "string" || !reply.trim()) {
-    throw new Error("The AI server did not return a reply. Check the AI server URL and model.");
-  }
-  return reply;
+  return body;
 }

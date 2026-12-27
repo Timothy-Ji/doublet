@@ -1,5 +1,5 @@
 import { afterEach, expect, test, vi } from "vitest";
-import { requestAiReply } from "./ai";
+import { listAiModels, requestAiReply } from "./ai";
 
 const ollama = { aiServerUrl: "http://localhost:11434/v1", aiModel: "test-model", aiServerApiKey: "" };
 const messages = [{ role: "user" as const, content: "你好" }];
@@ -37,4 +37,18 @@ test("passes on the server's explanation of a failure", async () => {
 test("rejects a successful response that isn't a chat reply", async () => {
   fakeServer(200, "<html></html>");
   await expect(requestAiReply(ollama, messages)).rejects.toThrow();
+});
+
+test("rejects a successful response that isn't a list of models", async () => {
+  fakeServer(200, "<html></html>");
+  await expect(listAiModels(ollama)).rejects.toThrow("did not return a list of models");
+});
+
+test("still works with a model that can't turn reasoning off", async () => {
+  vi.stubGlobal("fetch", async (_url: string, init: RequestInit) =>
+    "reasoning_effort" in JSON.parse(init.body as string)
+      ? Response.json({ error: { message: "Unsupported parameter: 'reasoning_effort'" } }, { status: 400 })
+      : new Response(reply),
+  );
+  expect(await requestAiReply(ollama, messages)).toBe("Hello");
 });

@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Doublet</title>
+    <style>
+      body {
+        margin: 0;
+        padding: 1rem;
+        font: 1rem/1.5 system-ui, sans-serif;
+      }
+      #translated-sentence {
+        font-size: 1.5rem;
+      }
+      details {
+        margin: 0.5rem 0;
+      }
+      label {
+        display: block;
+        margin-top: 1rem;
+      }
+      textarea {
+        box-sizing: border-box;
+        width: 100%;
+        padding: 0.5rem;
+        font: inherit;
+      }
+      button {
+        margin: 0.5rem 0;
+        padding: 0.5rem 1rem;
+        font: inherit;
+      }
+    </style>
+  </head>
+  <body>
+    <p id="swap-status" role="status">Open an article and click the Doublet icon.</p>
+    <section id="exercise" hidden>
+      <p id="translated-sentence"></p>
+      <details>
+        <summary>Pinyin</summary>
+        <span id="pinyin"></span>
+      </details>
+      <form id="answer-form">
+        <label>What does it mean in English? <textarea id="answer" rows="3"></textarea></label>
+        <button id="check-answer">Check my answer</button>
+      </form>
+      <p id="feedback" role="status"></p>
+      <details id="original-section">
+        <summary>Original sentence (the Chinese is simplified)</summary>
+        <span id="original-sentence"></span>
+      </details>
+    </section>
+    <button id="open-settings">Settings</button>
+    <script type="module" src="/src/sidepanel.ts"></script>
+  </body>
+</html>

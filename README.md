@@ -2,7 +2,7 @@
 
 A Chrome extension that helps you learn a language from what you're already reading online. Chinese is the first supported language.
 
-It's at an early stage: you can connect it to an AI model, but there are no exercises yet.
+It's at an early stage: there is one exercise, written for beginners.
 
 ## Install
 
@@ -17,9 +17,19 @@ Then open `chrome://extensions`, turn on Developer mode, choose "Load unpacked" 
 
 After rebuilding, click the reload button on Doublet's card in `chrome://extensions`. Otherwise Chrome keeps using the old manifest, and new pages or permissions won't work.
 
+## Practise
+
+1. Open an article in English and click the Doublet icon. The side panel opens, and Doublet swaps a sentence further down the page for a simpler one in the language you're learning.
+2. Keep reading. When you reach the highlighted sentence, click it.
+3. Write what it means in the side panel. You get feedback and see the original sentence.
+
+Each click on the icon sends one paragraph of the page to your AI server, so don't use it on private pages.
+
 ## Connect an AI model
 
-Click the Doublet icon, then Settings. Doublet works with OpenAI, a local Ollama server, or any other server with an OpenAI-compatible chat completions API.
+Click the Doublet icon, then Settings in the side panel. Doublet works with OpenAI, a local Ollama server, OpenRouter, or any other server with an OpenAI-compatible chat completions API.
+
+Pick your server, enter its API key if it needs one, and click Find models to choose one it offers. The list can include models that don't do chat, such as image or speech models.
 
 Your API key is stored unencrypted in your browser profile and sent only to the AI server URL you enter.
 
