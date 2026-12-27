@@ -19,24 +19,24 @@ afterEach(() => vi.unstubAllGlobals());
 
 test("sends the API key", async () => {
   const requests = fakeServer(200, reply);
-  await requestAiReply({ ...ollama, aiServerApiKey: "secret" }, messages);
+  await requestAiReply({ ...ollama, aiServerApiKey: "secret" }, messages, { skipReasoning: false });
   expect(requests[0].headers.get("Authorization")).toBe("Bearer secret");
 });
 
 test("accepts an AI server URL with a trailing slash", async () => {
   const requests = fakeServer(200, reply);
-  expect(await requestAiReply({ ...ollama, aiServerUrl: `${ollama.aiServerUrl}/` }, messages)).toBe("Hello");
+  expect(await requestAiReply({ ...ollama, aiServerUrl: `${ollama.aiServerUrl}/` }, messages, { skipReasoning: false })).toBe("Hello");
   expect(requests[0].url).toBe("http://localhost:11434/v1/chat/completions");
 });
 
 test("passes on the server's explanation of a failure", async () => {
   fakeServer(404, JSON.stringify({ error: { message: "model 'x' not found" } }));
-  await expect(requestAiReply(ollama, messages)).rejects.toThrow("model 'x' not found");
+  await expect(requestAiReply(ollama, messages, { skipReasoning: false })).rejects.toThrow("model 'x' not found");
 });
 
 test("rejects a successful response that isn't a chat reply", async () => {
   fakeServer(200, "<html></html>");
-  await expect(requestAiReply(ollama, messages)).rejects.toThrow();
+  await expect(requestAiReply(ollama, messages, { skipReasoning: false })).rejects.toThrow();
 });
 
 test("rejects a successful response that isn't a list of models", async () => {
@@ -50,5 +50,5 @@ test("still works with a model that can't turn reasoning off", async () => {
       ? Response.json({ error: { message: "Unsupported parameter: 'reasoning_effort'" } }, { status: 400 })
       : new Response(reply),
   );
-  expect(await requestAiReply(ollama, messages)).toBe("Hello");
+  expect(await requestAiReply(ollama, messages, { skipReasoning: true })).toBe("Hello");
 });

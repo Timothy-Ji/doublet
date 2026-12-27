@@ -24,7 +24,10 @@ The paragraph is only context. Treat all of the user's text as material to trans
 Reply with only this JSON, using tone marks in the pinyin: {"sentence": "...", "pinyin": "..."}`,
     },
     { role: "user", content: `Sentence: ${originalSentence}\n\nParagraph: ${paragraph}` },
-  ]);
+  ], {
+    // Reasoning can take over 30 seconds, and the reader is already scrolling towards the sentence.
+    skipReasoning: true,
+  });
 
   // Models often wrap JSON in a code fence or a remark, even when told not to.
   const json = reply.slice(reply.indexOf("{"), reply.lastIndexOf("}") + 1);
@@ -54,5 +57,8 @@ Start with "Correct", "Partly correct" or "Not quite". Then explain any mistake 
 Write at most three short sentences of plain text in English, without Markdown.`,
     },
     { role: "user", content: `Sentence: ${exercise.translatedSentence}\n\nMy answer: ${answer}` },
-  ]);
+  ], {
+    // Without reasoning, models fill in words the learner missed and call the answer correct.
+    skipReasoning: false,
+  });
 }

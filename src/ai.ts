@@ -1,15 +1,18 @@
 export type AiConnection = { aiServerUrl: string; aiModel: string; aiServerApiKey: string };
 export type ChatMessage = { role: "system" | "user" | "assistant"; content: string };
 
-export async function requestAiReply(connection: AiConnection, messages: ChatMessage[]): Promise<string> {
+export async function requestAiReply(
+  connection: AiConnection,
+  messages: ChatMessage[],
+  { skipReasoning }: { skipReasoning: boolean },
+): Promise<string> {
   const chatRequest = { model: connection.aiModel, messages };
   let body;
   try {
-    // Hidden reasoning can make a one-sentence reply take over 30 seconds, and these tasks don't need it.
-    body = await postChat(connection, { ...chatRequest, reasoning_effort: "none" });
+    body = await postChat(connection, skipReasoning ? { ...chatRequest, reasoning_effort: "none" } : chatRequest);
   } catch (error) {
     // Some models can't turn reasoning off and reject the option.
-    if (!/reasoning/i.test((error as Error).message)) throw error;
+    if (!skipReasoning || !/reasoning/i.test((error as Error).message)) throw error;
     body = await postChat(connection, chatRequest);
   }
 
