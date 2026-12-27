@@ -15,6 +15,14 @@
       details {
         margin: 0.5rem 0;
       }
+      h2 {
+        margin: 0;
+        font-size: 1.25rem;
+      }
+      #sentence-parts {
+        padding: 0;
+        list-style: none;
+      }
       dt {
         font-weight: bold;
       }
@@ -50,7 +58,12 @@
         <label>What does it mean in English? <textarea id="answer" rows="3"></textarea></label>
         <button id="check-answer">Check my answer</button>
       </form>
-      <p id="feedback" role="status"></p>
+      <p id="review-status" role="status"></p>
+      <div id="review" hidden>
+        <h2 id="verdict"></h2>
+        <ul id="sentence-parts"></ul>
+        <p id="explanation"></p>
+      </div>
       <details id="answer-section">
         <summary>Answer</summary>
         <dl>

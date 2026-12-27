@@ -1,4 +1,4 @@
-import { reviewAnswer, writeExercise, type Exercise } from "./exercise";
+import { reviewAnswer, writeExercise, type AnswerReview, type Exercise } from "./exercise";
 import { findUnreadSentence, swapSentence } from "./page";
 import type { PanelRequest } from "./panel-request";
 import { loadSettings } from "./settings";
@@ -13,7 +13,11 @@ const originalSentence = document.querySelector("#original-sentence")!;
 const answerForm = document.querySelector<HTMLFormElement>("#answer-form")!;
 const answerInput = document.querySelector<HTMLTextAreaElement>("#answer")!;
 const checkAnswerButton = document.querySelector<HTMLButtonElement>("#check-answer")!;
-const feedback = document.querySelector("#feedback")!;
+const reviewStatus = document.querySelector("#review-status")!;
+const reviewSection = document.querySelector<HTMLElement>("#review")!;
+const verdict = document.querySelector("#verdict")!;
+const sentenceParts = document.querySelector("#sentence-parts")!;
+const explanation = document.querySelector("#explanation")!;
 const revealSections = document.querySelectorAll("details");
 const answerSection = document.querySelector<HTMLDetailsElement>("#answer-section")!;
 const openSettingsButton = document.querySelector("#open-settings")!;
@@ -75,10 +79,24 @@ function showExercise(exercise: Exercise) {
   for (const section of revealSections) section.open = false;
   answerInput.value = "";
   checkAnswerButton.disabled = false;
-  feedback.textContent = "";
+  reviewStatus.textContent = "";
+  reviewSection.hidden = true;
   writingStatus.textContent = "For another sentence, click the Doublet icon, or select text and right-click it.";
   exerciseSection.hidden = false;
   answerInput.focus();
+}
+
+function showReview(review: AnswerReview) {
+  verdict.textContent = review.verdict;
+  explanation.textContent = review.explanation;
+  sentenceParts.replaceChildren(
+    ...review.parts.map(({ words, meaning, understood }) => {
+      const item = document.createElement("li");
+      item.textContent = `${understood ? "✓" : "✗"} ${words}: ${meaning}`;
+      return item;
+    }),
+  );
+  reviewSection.hidden = false;
 }
 
 async function handleRequest(panelRequest: PanelRequest) {
@@ -108,22 +126,27 @@ answerForm.addEventListener("submit", async (event) => {
   const exercise = currentExercise!;
   const answer = answerInput.value.trim();
   if (!answer) {
-    feedback.textContent = "Write what you think it means first.";
+    reviewStatus.textContent = "Write what you think it means first.";
     return;
   }
 
   checkAnswerButton.disabled = true;
-  feedback.textContent = "Checking…";
-  let result: string;
+  reviewStatus.textContent = "Checking…";
+  reviewSection.hidden = true;
+  let review: AnswerReview | undefined;
+  let errorMessage = "";
   try {
-    result = await reviewAnswer(await loadSettings(), exercise, answer);
+    review = await reviewAnswer(await loadSettings(), exercise, answer);
   } catch (error) {
-    result = (error as Error).message;
+    errorMessage = (error as Error).message;
   }
   // The reader may have moved on to another sentence while waiting.
   if (currentExercise !== exercise) return;
-  feedback.textContent = result;
-  answerSection.open = true;
+  reviewStatus.textContent = errorMessage;
+  if (review) {
+    showReview(review);
+    answerSection.open = true;
+  }
   checkAnswerButton.disabled = false;
 });
 

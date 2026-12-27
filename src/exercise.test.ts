@@ -15,6 +15,11 @@ const aiExercise = {
   adjustedMeaning: "The cat is small.",
 };
 
+function aiReview(understoodParts: boolean[], mainPointUnderstood: boolean) {
+  const parts = understoodParts.map((understood) => ({ words: "猫", meaning: "cat", understood }));
+  return JSON.stringify({ parts, mainPointUnderstood, explanation: "Well done." });
+}
+
 function fakeAiReply(content: string) {
   vi.stubGlobal("fetch", async () => Response.json({ choices: [{ message: { content } }] }));
 }
@@ -38,7 +43,7 @@ test("lets the model reason when checking an answer", async () => {
   let sentRequest = {};
   vi.stubGlobal("fetch", async (_url: string, init: RequestInit) => {
     sentRequest = JSON.parse(init.body as string);
-    return Response.json({ choices: [{ message: { content: "Correct." } }] });
+    return Response.json({ choices: [{ message: { content: aiReview([true], true) } }] });
   });
   const exercise = { originalSentence: "The cat is tiny.", ...aiExercise };
   await reviewAnswer(settings, exercise, "The cat is small.");
@@ -48,4 +53,15 @@ test("lets the model reason when checking an answer", async () => {
 test("rejects an exercise that has no answer to check against", async () => {
   fakeAiReply(JSON.stringify({ ...aiExercise, adjustedMeaning: undefined }));
   await expect(writeExercise(settings, "The cat is tiny.", "The cat is tiny.")).rejects.toThrow();
+});
+
+test.each([
+  ["Correct", [true, true], true],
+  ["Mostly correct", [true, false], true],
+  ["Partly correct", [true, false], false],
+  ["Not quite", [false, false], false],
+])("gives the verdict %s", async (verdict, understoodParts, mainPointUnderstood) => {
+  fakeAiReply(aiReview(understoodParts, mainPointUnderstood));
+  const exercise = { originalSentence: "The cat is tiny.", ...aiExercise };
+  expect((await reviewAnswer(settings, exercise, "The cat is small.")).verdict).toBe(verdict);
 });
