@@ -1,28 +1,27 @@
 # Doublet
 
-An AI-powered language learning assistant, built as a Chrome extension.
-
-Written in TypeScript and built with Vite. So far it is only a placeholder popup:
+A Chrome extension for learning languages, written in TypeScript and built with Vite. See `README.md` for setup and usage.
 
 - `public/manifest.json`: the extension manifest, copied into `dist/` as is
 - `popup.html` and `src/popup.ts`: the toolbar popup
+- `options.html` and `src/options.ts`: the settings page
+- `src/settings.ts`: loads and saves the settings in `chrome.storage.local`
+- `src/ai.ts`: the only place that calls the AI provider
 
 Keep TypeScript on 6.0 until typescript-eslint supports 7.
 
 ## AI provider
 
 - Call models through the OpenAI-compatible chat completions API, so the same code works with OpenAI and a local Ollama server (`http://localhost:11434/v1` by default). Avoid provider-specific features.
-- The base URL, model and API key are user settings. Ollama doesn't need a key.
+- The AI server URL, model and API key are user settings. Ollama doesn't need a key.
 - Never bundle an API key in the extension: anyone who installs it can extract it.
 
 ## Commands
 
 - Install: `pnpm install`
 - Build: `pnpm build` (type-checks, then writes the extension to `dist/`)
-- Test: `pnpm test` (passes when there are no tests; remove `--passWithNoTests` from `package.json` when adding the first one)
+- Test: `pnpm test`
 - Lint: `pnpm lint`
-
-To try it in Chrome, open `chrome://extensions`, turn on Developer mode, choose "Load unpacked" and select `dist/`.
 
 ## Working rules
 
