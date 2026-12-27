@@ -16,7 +16,10 @@ function fakeServer(status: number, body: string) {
 
 const reply = JSON.stringify({ choices: [{ message: { content: "Hello" } }] });
 
-afterEach(() => vi.unstubAllGlobals());
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.restoreAllMocks();
+});
 
 test("sends the API key", async () => {
   const requests = fakeServer(200, reply);
@@ -65,4 +68,26 @@ test("counts the tokens of every request, even when two finish together", async 
   await Promise.all([ask(), ask()]);
 
   expect(await loadTokenUsage()).toMatchObject([{ requests: 2, inputTokens: 200, outputTokens: 40 }]);
+});
+
+test("doesn't store missing token counts, which would break the usage table", async () => {
+  let stored = {};
+  const local = { get: async () => structuredClone(stored), set: async (items: object) => void (stored = items) };
+  vi.stubGlobal("chrome", { storage: { local } });
+  fakeServer(200, JSON.stringify({ ...JSON.parse(reply), usage: { prompt_tokens: 100 } }));
+
+  expect(await requestAiReply(ollama, messages, { task: "write", skipReasoning: true })).toBe("Hello");
+  expect(await loadTokenUsage()).toEqual([]);
+});
+
+test("still returns the reply when the token count can't be saved", async () => {
+  const set = async () => {
+    throw new Error("Storage is full");
+  };
+  vi.stubGlobal("chrome", { storage: { local: { get: async () => ({}), set } } });
+  vi.spyOn(console, "error").mockImplementation(() => {});
+  const usage = { prompt_tokens: 100, completion_tokens: 20 };
+  fakeServer(200, JSON.stringify({ ...JSON.parse(reply), usage }));
+
+  expect(await requestAiReply(ollama, messages, { task: "write", skipReasoning: true })).toBe("Hello");
 });

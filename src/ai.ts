@@ -19,14 +19,20 @@ export async function requestAiReply(
   }
 
   // Recorded before checking the reply, because unusable replies cost tokens too.
-  if (body?.usage) {
-    await recordTokenUsage({
-      date: new Date().toLocaleDateString("en-CA"),
-      task,
-      aiModel: connection.aiModel,
-      inputTokens: body.usage.prompt_tokens,
-      outputTokens: body.usage.completion_tokens,
-    });
+  const inputTokens = body?.usage?.prompt_tokens;
+  const outputTokens = body?.usage?.completion_tokens;
+  if (typeof inputTokens === "number" && typeof outputTokens === "number") {
+    try {
+      await recordTokenUsage({
+        date: new Date().toLocaleDateString("en-CA"),
+        task,
+        aiModel: connection.aiModel,
+        inputTokens,
+        outputTokens,
+      });
+    } catch (error) {
+      console.error("Could not save the token usage.", error);
+    }
   }
 
   const reply = body?.choices?.[0]?.message?.content;

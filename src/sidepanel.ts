@@ -24,7 +24,11 @@ const revealSections = document.querySelectorAll("details");
 const answerSection = document.querySelector<HTMLDetailsElement>("#answer-section")!;
 const openSettingsButton = document.querySelector("#open-settings")!;
 
-const dictionaryLoading = loadDictionary();
+// Without the dictionary the exercise still works, just without pinyin and word meanings.
+const dictionaryLoading = loadDictionary().catch((error) => {
+  console.error("Could not load the dictionary.", error);
+  return undefined;
+});
 
 let currentExercise: Exercise | undefined;
 let isWriting = false;
@@ -74,13 +78,20 @@ async function swapUnreadSentence(tabId: number) {
 }
 
 async function showExercise(exercise: Exercise) {
-  const words = lookUpSentence(await dictionaryLoading, exercise.adjustedTranslation);
+  const dictionary = await dictionaryLoading;
   currentExercise = exercise;
-  adjustedTranslation.replaceChildren(...words.map(showWord));
-  adjustedPinyin.textContent = words
-    .map((word) => word.pinyin || word.text)
-    .join(" ")
-    .replace(/ (?=\p{P})/gu, "");
+  if (dictionary) {
+    const words = lookUpSentence(dictionary, exercise.adjustedTranslation);
+    adjustedTranslation.replaceChildren(...words.map(showWord));
+    adjustedPinyin.textContent = words
+      .map((word) => word.pinyin || word.text)
+      .join(" ")
+      .replace(/ (?=\p{P})/gu, "");
+  } else {
+    adjustedTranslation.textContent = exercise.adjustedTranslation;
+    adjustedPinyin.textContent =
+      "Pinyin and word meanings aren't available because the dictionary didn't load. Close and reopen this panel to try again.";
+  }
   wordMeaning.hidden = true;
   adjustedMeaning.textContent = exercise.adjustedMeaning;
   regularTranslation.textContent = exercise.regularTranslation;
