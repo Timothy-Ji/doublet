@@ -8,6 +8,13 @@ const settings = {
   learningLanguage: "zh-Hans" as const,
 };
 
+const aiExercise = {
+  regularTranslation: "这只猫非常小。",
+  adjustedTranslation: "猫很小。",
+  adjustedPinyin: "Māo hěn xiǎo.",
+  adjustedMeaning: "The cat is small.",
+};
+
 function fakeAiReply(content: string) {
   vi.stubGlobal("fetch", async () => Response.json({ choices: [{ message: { content } }] }));
 }
@@ -15,16 +22,15 @@ function fakeAiReply(content: string) {
 afterEach(() => vi.unstubAllGlobals());
 
 test("reads an exercise wrapped in a code fence", async () => {
-  fakeAiReply('Here you go:\n```json\n{"sentence": "猫很小。", "pinyin": "Māo hěn xiǎo."}\n```');
+  fakeAiReply("Here you go:\n```json\n" + JSON.stringify(aiExercise) + "\n```");
   expect(await writeExercise(settings, "The cat is tiny.", "The cat is tiny.")).toEqual({
     originalSentence: "The cat is tiny.",
-    translatedSentence: "猫很小。",
-    pinyin: "Māo hěn xiǎo.",
+    ...aiExercise,
   });
 });
 
 test("rejects an exercise that isn't in Chinese", async () => {
-  fakeAiReply('{"sentence": "The cat is small.", "pinyin": ""}');
+  fakeAiReply(JSON.stringify({ ...aiExercise, adjustedTranslation: "The cat is small." }));
   await expect(writeExercise(settings, "The cat is tiny.", "The cat is tiny.")).rejects.toThrow();
 });
 
@@ -34,7 +40,12 @@ test("lets the model reason when checking an answer", async () => {
     sentRequest = JSON.parse(init.body as string);
     return Response.json({ choices: [{ message: { content: "Correct." } }] });
   });
-  const exercise = { originalSentence: "The cat is tiny.", translatedSentence: "猫很小。", pinyin: "Māo hěn xiǎo." };
+  const exercise = { originalSentence: "The cat is tiny.", ...aiExercise };
   await reviewAnswer(settings, exercise, "The cat is small.");
   expect(sentRequest).not.toHaveProperty("reasoning_effort");
+});
+
+test("rejects an exercise that has no answer to check against", async () => {
+  fakeAiReply(JSON.stringify({ ...aiExercise, adjustedMeaning: undefined }));
+  await expect(writeExercise(settings, "The cat is tiny.", "The cat is tiny.")).rejects.toThrow();
 });

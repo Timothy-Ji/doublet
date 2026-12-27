@@ -9,11 +9,17 @@
         padding: 1rem;
         font: 1rem/1.5 system-ui, sans-serif;
       }
-      #translated-sentence {
+      #adjusted-translation {
         font-size: 1.5rem;
       }
       details {
         margin: 0.5rem 0;
+      }
+      dt {
+        font-weight: bold;
+      }
+      dd {
+        margin: 0 0 0.5rem;
       }
       label {
         display: block;
@@ -35,19 +41,26 @@
   <body>
     <p id="writing-status" role="status">Open an article and click the Doublet icon, or select text and right-click it.</p>
     <section id="exercise" hidden>
-      <p id="translated-sentence"></p>
+      <p id="adjusted-translation"></p>
       <details>
         <summary>Pinyin</summary>
-        <span id="pinyin"></span>
+        <span id="adjusted-pinyin"></span>
       </details>
       <form id="answer-form">
         <label>What does it mean in English? <textarea id="answer" rows="3"></textarea></label>
         <button id="check-answer">Check my answer</button>
       </form>
       <p id="feedback" role="status"></p>
-      <details id="original-section">
-        <summary>Original sentence (the Chinese is simplified)</summary>
-        <span id="original-sentence"></span>
+      <details id="answer-section">
+        <summary>Answer</summary>
+        <dl>
+          <dt>What it means</dt>
+          <dd id="adjusted-meaning"></dd>
+          <dt>Original sentence</dt>
+          <dd id="original-sentence"></dd>
+          <dt>Original in full Chinese</dt>
+          <dd id="regular-translation"></dd>
+        </dl>
       </details>
     </section>
     <button id="open-settings">Settings</button>

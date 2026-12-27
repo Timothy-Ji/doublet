@@ -5,15 +5,17 @@ import { loadSettings } from "./settings";
 
 const writingStatus = document.querySelector("#writing-status")!;
 const exerciseSection = document.querySelector<HTMLElement>("#exercise")!;
-const translatedSentence = document.querySelector<HTMLElement>("#translated-sentence")!;
-const pinyin = document.querySelector("#pinyin")!;
+const adjustedTranslation = document.querySelector("#adjusted-translation")!;
+const adjustedPinyin = document.querySelector("#adjusted-pinyin")!;
+const adjustedMeaning = document.querySelector("#adjusted-meaning")!;
+const regularTranslation = document.querySelector("#regular-translation")!;
 const originalSentence = document.querySelector("#original-sentence")!;
 const answerForm = document.querySelector<HTMLFormElement>("#answer-form")!;
 const answerInput = document.querySelector<HTMLTextAreaElement>("#answer")!;
 const checkAnswerButton = document.querySelector<HTMLButtonElement>("#check-answer")!;
 const feedback = document.querySelector("#feedback")!;
 const revealSections = document.querySelectorAll("details");
-const originalSection = document.querySelector<HTMLDetailsElement>("#original-section")!;
+const answerSection = document.querySelector<HTMLDetailsElement>("#answer-section")!;
 const openSettingsButton = document.querySelector("#open-settings")!;
 
 let currentExercise: Exercise | undefined;
@@ -65,8 +67,10 @@ async function swapUnreadSentence(tabId: number) {
 
 function showExercise(exercise: Exercise) {
   currentExercise = exercise;
-  translatedSentence.textContent = exercise.translatedSentence;
-  pinyin.textContent = exercise.pinyin;
+  adjustedTranslation.textContent = exercise.adjustedTranslation;
+  adjustedPinyin.textContent = exercise.adjustedPinyin;
+  adjustedMeaning.textContent = exercise.adjustedMeaning;
+  regularTranslation.textContent = exercise.regularTranslation;
   originalSentence.textContent = exercise.originalSentence;
   for (const section of revealSections) section.open = false;
   answerInput.value = "";
@@ -119,7 +123,7 @@ answerForm.addEventListener("submit", async (event) => {
   // The reader may have moved on to another sentence while waiting.
   if (currentExercise !== exercise) return;
   feedback.textContent = result;
-  originalSection.open = true;
+  answerSection.open = true;
   checkAnswerButton.disabled = false;
 });
 
