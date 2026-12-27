@@ -1,0 +1,7 @@
+{
+  "manifest_version": 3,
+  "name": "Doublet",
+  "version": "0.1.0",
+  "description": "An AI-powered language learning assistant.",
+  "action": { "default_popup": "popup.html" }
+}
