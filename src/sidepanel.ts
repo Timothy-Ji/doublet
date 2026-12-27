@@ -1,8 +1,15 @@
-import { loadDictionary, lookUpSentence, type SentenceWord } from "./dictionary";
+import {
+  inOneScript,
+  loadDictionary,
+  lookUpSentence,
+  shortenMeanings,
+  type DictionaryEntry,
+  type SentenceWord,
+} from "./dictionary";
 import { reviewAnswer, writeExercise, type AnswerReview, type Exercise } from "./exercise";
 import { findUnreadSentence, swapSentence } from "./page";
 import type { PanelRequest } from "./panel-request";
-import { loadSettings } from "./settings";
+import { loadSettings, type Settings } from "./settings";
 
 const writingStatus = document.querySelector("#writing-status")!;
 const exerciseSection = document.querySelector<HTMLElement>("#exercise")!;
@@ -79,10 +86,11 @@ async function swapUnreadSentence(tabId: number) {
 
 async function showExercise(exercise: Exercise) {
   const dictionary = await dictionaryLoading;
+  const { learningLanguage } = await loadSettings();
   currentExercise = exercise;
   if (dictionary) {
     const words = lookUpSentence(dictionary, exercise.adjustedTranslation, exercise.adjustedWords);
-    adjustedTranslation.replaceChildren(...words.map(showWord));
+    adjustedTranslation.replaceChildren(...words.map((word) => showWord(word, learningLanguage)));
     adjustedPinyin.textContent = words
       .map((word) => word.pinyin || word.text)
       .join(" ")
@@ -106,29 +114,50 @@ async function showExercise(exercise: Exercise) {
   answerInput.focus();
 }
 
-function showWord(word: SentenceWord): HTMLElement | string {
+function showWord(word: SentenceWord, language: Settings["learningLanguage"]): HTMLElement | string {
   if (word.entries.length === 0 && word.parts.length === 0) return word.text;
   const button = document.createElement("button");
   button.className = "word";
   button.textContent = word.text;
   button.addEventListener("click", () => {
-    const lines = word.entries.map((entry) => `${word.text} ${entry.pinyin}: ${entry.meanings}`);
-    if (word.parts.length > 0) {
-      lines.push(`${word.text} ${word.pinyin}: not in the dictionary. It may be a name. Its parts are:`);
-      for (const { text, entries } of word.parts) {
-        if (entries.length > 0) lines.push(`${text} ${entries[0].pinyin}: ${entries[0].meanings}`);
-      }
-    }
-    wordMeaning.replaceChildren(
-      ...lines.map((text) => {
-        const line = document.createElement("p");
-        line.textContent = text;
-        return line;
-      }),
-    );
+    showWordMeaning(word, language);
     wordMeaning.hidden = false;
   });
   return button;
+}
+
+function showWordMeaning(word: SentenceWord, language: Settings["learningLanguage"]) {
+  const line = (text: string, entry: DictionaryEntry, meanings: string[]) =>
+    paragraph(`${text} ${entry.pinyin}: ${inOneScript(meanings.join("; "), language)}`);
+
+  if (word.parts.length > 0) {
+    wordMeaning.replaceChildren(
+      paragraph(`${word.text} ${word.pinyin}: not in the dictionary. It may be a name. Its parts are:`),
+      ...word.parts
+        .filter((part) => part.entries.length > 0)
+        .map((part) => line(part.text, part.entries[0], shortenMeanings(part.entries[0]).short)),
+    );
+    return;
+  }
+
+  const [everydayEntry, ...otherEntries] = word.entries;
+  const { short, rest } = shortenMeanings(everydayEntry);
+  wordMeaning.replaceChildren(line(word.text, everydayEntry, short));
+  if (rest.length === 0 && otherEntries.length === 0) return;
+
+  const more = document.createElement("details");
+  const summary = document.createElement("summary");
+  summary.textContent = "More";
+  more.append(summary);
+  if (rest.length > 0) more.append(line(word.text, everydayEntry, rest));
+  more.append(...otherEntries.map((entry) => line(word.text, entry, entry.meanings)));
+  wordMeaning.append(more);
+}
+
+function paragraph(text: string): HTMLParagraphElement {
+  const element = document.createElement("p");
+  element.textContent = text;
+  return element;
 }
 
 function showReview(review: AnswerReview) {

@@ -1,7 +1,7 @@
 /// <reference types="vite/client" />
 import { expect, test } from "vitest";
 import cedict from "../public/cedict.txt?raw";
-import { lookUpSentence, parseDictionary } from "./dictionary";
+import { inOneScript, lookUpSentence, parseDictionary, shortenMeanings } from "./dictionary";
 
 const dictionary = parseDictionary(cedict);
 
@@ -28,4 +28,18 @@ test.each([
 
 test("gives the pinyin of a name that isn't in the dictionary", () => {
   expect(lookUpSentence(dictionary, "斯塔默", ["斯塔默"])[0].pinyin).toBe("sītǎmò");
+});
+
+test("keeps every meaning of a long entry reachable", () => {
+  const [entry] = lookUpSentence(dictionary, "座", ["座"])[0].entries;
+  const { short, rest } = shortenMeanings(entry);
+  expect(rest).not.toEqual([]);
+  expect([...short, ...rest].sort()).toEqual([...entry.meanings].sort());
+});
+
+test("shows a measure word in the script being learned", () => {
+  const [entry] = lookUpSentence(dictionary, "政府", ["政府"])[0].entries;
+  const meanings = shortenMeanings(entry).short.join("; ");
+  expect(inOneScript(meanings, "zh-Hans")).toBe("government; measure word: 个 (gè)");
+  expect(inOneScript(meanings, "zh-Hant")).toBe("government; measure word: 個 (gè)");
 });

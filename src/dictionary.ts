@@ -1,4 +1,6 @@
-export type DictionaryEntry = { simplified: string; pinyin: string; meanings: string };
+import type { Settings } from "./settings";
+
+export type DictionaryEntry = { simplified: string; pinyin: string; meanings: string[] };
 export type Dictionary = Map<string, DictionaryEntry[]>;
 // A word the dictionary doesn't have, such as a name, has no entries but has parts to look up instead.
 export type SentenceWord = { text: string; pinyin: string; entries: DictionaryEntry[]; parts: SentenceWord[] };
@@ -41,6 +43,24 @@ export function lookUpSentence(dictionary: Dictionary, sentence: string, aiWords
   return words.map((word) => lookUpWord(dictionary, word));
 }
 
+// Some entries are a paragraph long. The first few meanings are usually enough, and measure words are worth learning.
+export function shortenMeanings(entry: DictionaryEntry): { short: string[]; rest: string[] } {
+  const short: string[] = [];
+  const rest: string[] = [];
+  let length = 0;
+  for (const meaning of entry.meanings) {
+    length += meaning.length;
+    const isShort = short.length === 0 || meaning.startsWith("measure word:") || (short.length < 3 && length <= 90);
+    (isShort ? short : rest).push(meaning);
+  }
+  return { short, rest };
+}
+
+// The dictionary writes words inside meanings in both scripts, as 個|个.
+export function inOneScript(meaning: string, language: Settings["learningLanguage"]): string {
+  return meaning.replace(/(\p{Script=Han}+)\|(\p{Script=Han}+)/gu, language === "zh-Hant" ? "$1" : "$2");
+}
+
 // The AI understands the sentence, so it splits better, but it sometimes miscopies it or gives single characters.
 function isUsableSplit(aiWords: string[], sentence: string): boolean {
   if (aiWords.join("") !== sentence) return false;
@@ -79,16 +99,16 @@ function splitIntoKnownWords(dictionary: Dictionary, segment: string): string[] 
 function entryRank(entry: DictionaryEntry): number {
   if (everydayReadings[entry.simplified] === entry.pinyin) return 0;
   const isNameOrCrossReference =
-    /^\p{Lu}/u.test(entry.pinyin) || /^\(?((old|erroneous|Japanese) )?variant of|^(used in|see|surname) /.test(entry.meanings);
+    /^\p{Lu}/u.test(entry.pinyin) || /^\(?((old|erroneous|Japanese) )?variant of|^(used in|see|surname) /.test(entry.meanings[0]);
   return isNameOrCrossReference ? 2 : 1;
 }
 
-// Turns "bridge/CL:座[zuo4]" into "bridge; measure word: 座 (zuò)".
-function tidyMeanings(meanings: string): string {
+// Turns "bridge/CL:座[zuo4]" into "bridge" and "measure word: 座 (zuò)".
+function tidyMeanings(meanings: string): string[] {
   return meanings
-    .replaceAll("/", "; ")
     .replaceAll("CL:", "measure word: ")
-    .replace(/\[([^\]]+)\]/g, (_match, numberedPinyin) => ` (${addToneMarks(numberedPinyin)})`);
+    .replace(/\[([^\]]+)\]/g, (_match, numberedPinyin) => ` (${addToneMarks(numberedPinyin)})`)
+    .split("/");
 }
 
 function addToneMarks(numberedPinyin: string): string {

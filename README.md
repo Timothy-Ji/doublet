@@ -21,7 +21,7 @@ After rebuilding, click the reload button on Doublet's card in `chrome://extensi
 
 1. Open an article in English and click the Doublet icon. The side panel opens, and Doublet swaps a sentence further down the page for a simpler one in the language you're learning.
 2. Keep reading. When you reach the highlighted sentence, click it.
-3. Click any word in the sentence for its meaning, or open Pinyin if you need it.
+3. Click any word in the sentence for its main meanings, with the rest under More, or open Pinyin if you need it.
 4. Write what it means in the side panel. You get a verdict, the parts you understood or missed, the meaning of the simplified sentence, and the original with a full translation.
 
 To practise something specific, select one or two English sentences, right-click and choose "Practise with Doublet". The exercise opens in the side panel straight away.
