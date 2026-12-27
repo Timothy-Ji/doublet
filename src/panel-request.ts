@@ -4,5 +4,5 @@ import type { Exercise } from "./exercise";
 export type PanelRequest = { windowId: number } & (
   | { action: "swap"; tabId: number }
   | { action: "write"; selectedText: string }
-  | { action: "practise"; exercise: Exercise }
+  | { action: "practice"; exercise: Exercise }
 );

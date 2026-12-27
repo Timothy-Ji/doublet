@@ -79,6 +79,12 @@ async function saveForm() {
   saveStatus.textContent = "Saved.";
 }
 
+const taskNames = {
+  choose: "Choosing sentences",
+  write: "Writing sentences",
+  check: "Checking answers",
+};
+
 async function showTokenUsage() {
   const tokenUsage = await loadTokenUsage();
   const sum = (column: "requests" | "inputTokens" | "outputTokens") =>
@@ -89,7 +95,7 @@ async function showTokenUsage() {
     ...tokenUsage
       .map((row) =>
         tableRow(
-          [row.date, row.task === "write" ? "Writing sentences" : "Checking answers", row.aiModel],
+          [row.date, taskNames[row.task], row.aiModel],
           [row.requests, row.inputTokens, row.outputTokens],
         ),
       )

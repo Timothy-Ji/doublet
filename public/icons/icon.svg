@@ -2,7 +2,7 @@
   <title>Doublet</title>
   <mask id="gap" maskUnits="userSpaceOnUse" x="0" y="0" width="128" height="128">
     <rect width="128" height="128" fill="#fff"/>
-    <!-- Transparent gap between the bubbles, so they stay distinct on any toolbar colour. -->
+    <!-- Transparent gap between the bubbles, so they stay distinct on any toolbar color. -->
     <use href="#front" fill="#000" stroke="#000" stroke-width="16"/>
   </mask>
   <path mask="url(#gap)" fill="#f97352" d="M20 8H68A20 20 0 0 1 88 28V52A20 20 0 0 1 68 72H40L22 90Q16 95 16 87V72A20 20 0 0 1 0 52V28A20 20 0 0 1 20 8Z"/>

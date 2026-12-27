@@ -1,14 +1,16 @@
-import type { Exercise } from "./exercise";
+import type { Exercise, PageSentence } from "./exercise";
 
 // Chrome copies these functions into the page, so they can't use anything defined outside them.
 
-export function findUnreadSentence(): { sentence: string; paragraph: string } | null {
-  const candidates: { sentence: string; paragraph: string; top: number }[] = [];
+export function collectSentences(): PageSentence[] {
+  const maxCharacters = 6000;
+  const onOrBelowScreen: PageSentence[] = [];
+  const aboveScreen: PageSentence[] = [];
   const segmenter = new Intl.Segmenter("en", { granularity: "sentence" });
 
   for (const element of document.querySelectorAll("p")) {
-    const { top, height } = element.getBoundingClientRect();
-    if (top < innerHeight || height === 0) continue;
+    const { bottom, height } = element.getBoundingClientRect();
+    if (height === 0) continue;
     if (element.closest("nav, header, footer, aside, form, [contenteditable]")) continue;
 
     const paragraph = element.textContent;
@@ -31,20 +33,23 @@ export function findUnreadSentence(): { sentence: string; paragraph: string } | 
       const start = index + segment.indexOf(sentence);
       const end = start + sentence.length;
       if (!textRanges.some((range) => range.start <= start && end <= range.end)) continue;
-      candidates.push({ sentence, paragraph, top });
-      break;
+      (bottom > 0 ? onOrBelowScreen : aboveScreen).push({ sentence, paragraph });
     }
   }
 
-  // Aim a screen ahead, so the reader doesn't reach the sentence while the AI is still writing.
-  const chosen = candidates.find(({ top }) => top > 2 * innerHeight) ?? candidates.at(-1);
-  return chosen ? { sentence: chosen.sentence, paragraph: chosen.paragraph } : null;
+  // Start where the reader is, and use earlier text only if there isn't enough after it.
+  const collected: PageSentence[] = [];
+  let characters = 0;
+  for (const pageSentence of [...onOrBelowScreen, ...aboveScreen]) {
+    characters += pageSentence.sentence.length;
+    if (characters > maxCharacters) break;
+    collected.push(pageSentence);
+  }
+  return collected;
 }
 
-export function swapSentence(exercise: Exercise, language: string): boolean {
+export function swapSentence(exercise: Exercise, language: string) {
   for (const element of document.querySelectorAll("p")) {
-    if (element.getBoundingClientRect().top < innerHeight) continue;
-
     const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
     while (walker.nextNode()) {
       const textNode = walker.currentNode as Text;
@@ -55,7 +60,7 @@ export function swapSentence(exercise: Exercise, language: string): boolean {
       swapped.dataset.doublet = "";
       swapped.lang = language;
       swapped.textContent = exercise.adjustedTranslation;
-      swapped.title = "Swapped by Doublet. Click to practise.";
+      swapped.title = "Swapped by Doublet. Click to practice.";
       swapped.role = "button";
       swapped.tabIndex = 0;
       swapped.style.cssText = "cursor: pointer; background: #f9735233; border-bottom: 2px solid #f97352;";
@@ -67,8 +72,7 @@ export function swapSentence(exercise: Exercise, language: string): boolean {
       const sentenceNode = textNode.splitText(start);
       sentenceNode.splitText(exercise.originalSentence.length);
       sentenceNode.replaceWith(swapped);
-      return true;
+      return;
     }
   }
-  return false;
 }

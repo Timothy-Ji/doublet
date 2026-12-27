@@ -17,16 +17,16 @@ Then open `chrome://extensions`, turn on Developer mode, choose "Load unpacked" 
 
 After rebuilding, click the reload button on Doublet's card in `chrome://extensions`. Otherwise Chrome keeps using the old manifest, and new pages or permissions won't work.
 
-## Practise
+## Practice
 
-1. Open an article in English and click the Doublet icon. The side panel opens, and Doublet swaps a sentence further down the page for a simpler one in the language you're learning.
-2. Keep reading. When you reach the highlighted sentence, click it.
+1. Open an article in English and click the Doublet icon. The side panel opens, and the AI chooses up to five good sentences from the page. Doublet swaps each for a simpler one in the language you're learning, and lists them in the side panel.
+2. Pick a sentence in the side panel, or keep reading and click a highlighted one when you reach it.
 3. Click any word in the sentence for its main meanings, with the rest under More, or open Pinyin if you need it.
 4. Write what it means in the side panel. You get a verdict, the parts you understood or missed, the meaning of the simplified sentence, and the original with a full translation.
 
-To practise something specific, select one or two English sentences, right-click and choose "Practise with Doublet". The exercise opens in the side panel straight away.
+To practice something specific, select one or two English sentences, right-click and choose "Practice with Doublet". The exercise opens in the side panel straight away.
 
-Each click on the icon sends one paragraph of the page to your AI server, and practising a selection sends the text you selected. Don't use Doublet on private pages.
+Each click on the icon sends up to 6,000 characters of sentences from the page to your AI server, then the full paragraph around each chosen sentence, and practicing a selection sends the text you selected. Don't use Doublet on private pages.
 
 ## Connect an AI model
 

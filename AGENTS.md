@@ -46,7 +46,7 @@ Keep TypeScript on 6.0 until typescript-eslint supports 7.
 
 Write a test only for a bug that would matter, and name that bug before writing it.
 
-- Test behaviour through public interfaces, not wording, layout or internals.
+- Test behavior through public interfaces, not wording, layout or internals.
 - Use fast local dependencies for real. Use simple in-memory fakes for external services.
 - When fixing a bug that would matter, first write a test that reproduces it.
 - Don't depend on real time: pass in the clock and sleep functions.

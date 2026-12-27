@@ -6,12 +6,13 @@ import {
   type DictionaryEntry,
   type SentenceWord,
 } from "./dictionary";
-import { reviewAnswer, writeExercise, type AnswerReview, type Exercise } from "./exercise";
-import { findUnreadSentence, swapSentence } from "./page";
+import { chooseSentences, reviewAnswer, writeExercise, type AnswerReview, type Exercise } from "./exercise";
+import { collectSentences, swapSentence } from "./page";
 import type { PanelRequest } from "./panel-request";
 import { loadSettings, type Settings } from "./settings";
 
 const writingStatus = document.querySelector("#writing-status")!;
+const exerciseOptions = document.querySelector("#exercise-options")!;
 const exerciseSection = document.querySelector<HTMLElement>("#exercise")!;
 const adjustedTranslation = document.querySelector("#adjusted-translation")!;
 const adjustedPinyin = document.querySelector("#adjusted-pinyin")!;
@@ -59,29 +60,51 @@ async function loadReadySettings() {
   return settings;
 }
 
-async function practiseSelection(selectedText: string) {
+async function practiceSelection(selectedText: string) {
   const settings = await loadReadySettings();
   const text = selectedText.trim();
-  if (!/[a-z]/i.test(text)) throw new Error("Select some English text to practise.");
+  if (!/[a-z]/i.test(text)) throw new Error("Select some English text to practice.");
   if (text.length > 500) throw new Error("That's a lot of text. Select one or two sentences.");
 
   writingStatus.textContent = "Writing a sentence from your selection…";
   await showExercise(await writeExercise(settings, text, text));
+  writingStatus.textContent = "For more sentences, click the Doublet icon, or select text and right-click it.";
 }
 
-async function swapUnreadSentence(tabId: number) {
+async function swapSentences(tabId: number) {
   const settings = await loadReadySettings();
+  exerciseOptions.replaceChildren();
 
-  const found = await runInPage(tabId, findUnreadSentence, []);
-  if (!found) throw new Error("No suitable sentence found further down this page. Try a longer article.");
-
-  writingStatus.textContent = "Writing a sentence further down the page. Keep reading…";
-  const exercise = await writeExercise(settings, found.sentence, found.paragraph);
-  const isSwapped = await runInPage(tabId, swapSentence, [exercise, settings.learningLanguage]);
-  if (!isSwapped) {
-    throw new Error("You reached the sentence before it was ready. Click the Doublet icon to try another.");
+  const pageSentences = await runInPage(tabId, collectSentences, []);
+  if (!pageSentences?.length) {
+    throw new Error("No suitable sentences found on this page. Try selecting some text and right-clicking it.");
   }
-  writingStatus.textContent = "A highlighted sentence is waiting further down. Click it when you get there.";
+
+  writingStatus.textContent = "Choosing sentences from this page…";
+  const chosenSentences = await chooseSentences(settings, pageSentences);
+
+  let lastError: unknown;
+  for (const [index, { sentence, paragraph }] of chosenSentences.entries()) {
+    writingStatus.textContent = `Writing sentence ${index + 1} of ${chosenSentences.length}…`;
+    try {
+      const exercise = await writeExercise(settings, sentence, paragraph);
+      await runInPage(tabId, swapSentence, [exercise, settings.learningLanguage]);
+      exerciseOptions.append(exerciseOption(exercise));
+    } catch (error) {
+      lastError = error;
+    }
+  }
+  if (exerciseOptions.childElementCount === 0) throw lastError;
+  writingStatus.textContent = "Pick a sentence here, or click a highlighted one as you read.";
+}
+
+function exerciseOption(exercise: Exercise): HTMLLIElement {
+  const button = document.createElement("button");
+  button.textContent = exercise.adjustedTranslation;
+  button.addEventListener("click", () => showExercise(exercise));
+  const item = document.createElement("li");
+  item.append(button);
+  return item;
 }
 
 async function showExercise(exercise: Exercise) {
@@ -109,7 +132,6 @@ async function showExercise(exercise: Exercise) {
   checkAnswerButton.disabled = false;
   reviewStatus.textContent = "";
   reviewSection.hidden = true;
-  writingStatus.textContent = "For another sentence, click the Doublet icon, or select text and right-click it.";
   exerciseSection.hidden = false;
   answerInput.focus();
 }
@@ -175,19 +197,19 @@ function showReview(review: AnswerReview) {
 
 async function handleRequest(panelRequest: PanelRequest) {
   await chrome.storage.session.remove("panelRequest");
-  if (panelRequest.action === "practise") {
+  if (panelRequest.action === "practice") {
     await showExercise(panelRequest.exercise);
     return;
   }
 
   if (isWriting) {
-    writingStatus.textContent = "Still writing the last sentence. Try again in a moment.";
+    writingStatus.textContent = "Still writing. Try again in a moment.";
     return;
   }
   isWriting = true;
   try {
-    if (panelRequest.action === "write") await practiseSelection(panelRequest.selectedText);
-    else await swapUnreadSentence(panelRequest.tabId);
+    if (panelRequest.action === "write") await practiceSelection(panelRequest.selectedText);
+    else await swapSentences(panelRequest.tabId);
   } catch (error) {
     writingStatus.textContent = (error as Error).message;
   } finally {

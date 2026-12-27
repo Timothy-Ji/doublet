@@ -1,5 +1,5 @@
 import { afterEach, expect, test, vi } from "vitest";
-import { reviewAnswer, writeExercise } from "./exercise";
+import { chooseSentences, reviewAnswer, writeExercise } from "./exercise";
 
 const settings = {
   aiServerUrl: "http://localhost:11434/v1",
@@ -69,4 +69,10 @@ test.each([
 test("still gives an exercise when the AI leaves out the word list", async () => {
   fakeAiReply(JSON.stringify({ ...aiExercise, adjustedWords: undefined }));
   expect((await writeExercise(settings, "The cat is tiny.", "The cat is tiny.")).adjustedWords).toEqual([]);
+});
+
+test("ignores chosen numbers that aren't on the page's list", async () => {
+  const pageSentences = ["One.", "Two.", "Three.", "Four."].map((sentence) => ({ sentence, paragraph: sentence }));
+  fakeAiReply('{"chosen": [2, 9, 2, 0]}');
+  expect(await chooseSentences(settings, pageSentences)).toEqual([pageSentences[1]]);
 });
