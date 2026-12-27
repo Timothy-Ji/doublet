@@ -12,6 +12,21 @@
       #adjusted-translation {
         font-size: 1.5rem;
       }
+      .word {
+        margin: 0;
+        padding: 0;
+        border: 0;
+        background: none;
+        color: inherit;
+        cursor: pointer;
+      }
+      .word:hover,
+      .word:focus {
+        background: #f9735233;
+      }
+      #word-meaning p {
+        margin: 0.25rem 0;
+      }
       details {
         margin: 0.5rem 0;
       }
@@ -50,6 +65,7 @@
     <p id="writing-status" role="status">Open an article and click the Doublet icon, or select text and right-click it.</p>
     <section id="exercise" hidden>
       <p id="adjusted-translation"></p>
+      <div id="word-meaning" role="status" hidden></div>
       <details>
         <summary>Pinyin</summary>
         <span id="adjusted-pinyin"></span>
@@ -77,6 +93,12 @@
       </details>
     </section>
     <button id="open-settings">Settings</button>
+    <p>
+      <small>
+        Pinyin and word meanings: <a href="https://cc-cedict.org/" target="_blank">CC-CEDICT</a>,
+        <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank">CC BY-SA 4.0</a>
+      </small>
+    </p>
     <script type="module" src="/src/sidepanel.ts"></script>
   </body>
 </html>

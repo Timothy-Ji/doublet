@@ -1,3 +1,4 @@
+import { loadDictionary, lookUpSentence, type SentenceWord } from "./dictionary";
 import { reviewAnswer, writeExercise, type AnswerReview, type Exercise } from "./exercise";
 import { findUnreadSentence, swapSentence } from "./page";
 import type { PanelRequest } from "./panel-request";
@@ -7,6 +8,7 @@ const writingStatus = document.querySelector("#writing-status")!;
 const exerciseSection = document.querySelector<HTMLElement>("#exercise")!;
 const adjustedTranslation = document.querySelector("#adjusted-translation")!;
 const adjustedPinyin = document.querySelector("#adjusted-pinyin")!;
+const wordMeaning = document.querySelector<HTMLElement>("#word-meaning")!;
 const adjustedMeaning = document.querySelector("#adjusted-meaning")!;
 const regularTranslation = document.querySelector("#regular-translation")!;
 const originalSentence = document.querySelector("#original-sentence")!;
@@ -21,6 +23,8 @@ const explanation = document.querySelector("#explanation")!;
 const revealSections = document.querySelectorAll("details");
 const answerSection = document.querySelector<HTMLDetailsElement>("#answer-section")!;
 const openSettingsButton = document.querySelector("#open-settings")!;
+
+const dictionaryLoading = loadDictionary();
 
 let currentExercise: Exercise | undefined;
 let isWriting = false;
@@ -51,7 +55,7 @@ async function practiseSelection(selectedText: string) {
   if (text.length > 500) throw new Error("That's a lot of text. Select one or two sentences.");
 
   writingStatus.textContent = "Writing a sentence from your selection…";
-  showExercise(await writeExercise(settings, text, text));
+  await showExercise(await writeExercise(settings, text, text));
 }
 
 async function swapUnreadSentence(tabId: number) {
@@ -69,10 +73,15 @@ async function swapUnreadSentence(tabId: number) {
   writingStatus.textContent = "A highlighted sentence is waiting further down. Click it when you get there.";
 }
 
-function showExercise(exercise: Exercise) {
+async function showExercise(exercise: Exercise) {
+  const words = lookUpSentence(await dictionaryLoading, exercise.adjustedTranslation);
   currentExercise = exercise;
-  adjustedTranslation.textContent = exercise.adjustedTranslation;
-  adjustedPinyin.textContent = exercise.adjustedPinyin;
+  adjustedTranslation.replaceChildren(...words.map(showWord));
+  adjustedPinyin.textContent = words
+    .map((word) => word.pinyin || word.text)
+    .join(" ")
+    .replace(/ (?=\p{P})/gu, "");
+  wordMeaning.hidden = true;
   adjustedMeaning.textContent = exercise.adjustedMeaning;
   regularTranslation.textContent = exercise.regularTranslation;
   originalSentence.textContent = exercise.originalSentence;
@@ -84,6 +93,24 @@ function showExercise(exercise: Exercise) {
   writingStatus.textContent = "For another sentence, click the Doublet icon, or select text and right-click it.";
   exerciseSection.hidden = false;
   answerInput.focus();
+}
+
+function showWord(word: SentenceWord): HTMLElement | string {
+  if (word.entries.length === 0) return word.text;
+  const button = document.createElement("button");
+  button.className = "word";
+  button.textContent = word.text;
+  button.addEventListener("click", () => {
+    wordMeaning.replaceChildren(
+      ...word.entries.map((entry) => {
+        const line = document.createElement("p");
+        line.textContent = `${word.text} ${entry.pinyin}: ${entry.meanings}`;
+        return line;
+      }),
+    );
+    wordMeaning.hidden = false;
+  });
+  return button;
 }
 
 function showReview(review: AnswerReview) {
@@ -102,7 +129,7 @@ function showReview(review: AnswerReview) {
 async function handleRequest(panelRequest: PanelRequest) {
   await chrome.storage.session.remove("panelRequest");
   if (panelRequest.action === "practise") {
-    showExercise(panelRequest.exercise);
+    await showExercise(panelRequest.exercise);
     return;
   }
 

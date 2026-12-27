@@ -1,10 +1,12 @@
+import { recordTokenUsage, type AiTask } from "./token-usage";
+
 export type AiConnection = { aiServerUrl: string; aiModel: string; aiServerApiKey: string };
 export type ChatMessage = { role: "system" | "user" | "assistant"; content: string };
 
 export async function requestAiReply(
   connection: AiConnection,
   messages: ChatMessage[],
-  { skipReasoning }: { skipReasoning: boolean },
+  { task, skipReasoning }: { task: AiTask; skipReasoning: boolean },
 ): Promise<string> {
   const chatRequest = { model: connection.aiModel, messages };
   let body;
@@ -14,6 +16,17 @@ export async function requestAiReply(
     // Some models can't turn reasoning off and reject the option.
     if (!skipReasoning || !/reasoning/i.test((error as Error).message)) throw error;
     body = await postChat(connection, chatRequest);
+  }
+
+  // Recorded before checking the reply, because unusable replies cost tokens too.
+  if (body?.usage) {
+    await recordTokenUsage({
+      date: new Date().toLocaleDateString("en-CA"),
+      task,
+      aiModel: connection.aiModel,
+      inputTokens: body.usage.prompt_tokens,
+      outputTokens: body.usage.completion_tokens,
+    });
   }
 
   const reply = body?.choices?.[0]?.message?.content;

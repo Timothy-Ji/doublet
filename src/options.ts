@@ -1,5 +1,6 @@
 import { listAiModels } from "./ai";
 import { loadSettings, saveSettings, type Settings } from "./settings";
+import { loadTokenUsage } from "./token-usage";
 
 const settingsForm = document.querySelector("#settings-form")!;
 const aiServerPresetSelect = document.querySelector<HTMLSelectElement>("#ai-server-preset")!;
@@ -11,6 +12,10 @@ const aiServerApiKeyInput = document.querySelector<HTMLInputElement>("#ai-server
 const learningLanguageSelect = document.querySelector<HTMLSelectElement>("#learning-language")!;
 const saveButton = document.querySelector<HTMLButtonElement>("#save-settings")!;
 const saveStatus = document.querySelector("#save-status")!;
+const noTokenUsage = document.querySelector<HTMLElement>("#no-token-usage")!;
+const tokenUsageTable = document.querySelector<HTMLElement>("#token-usage")!;
+const tokenUsageRows = document.querySelector("#token-usage-rows")!;
+const tokenUsageTotal = document.querySelector("#token-usage-total")!;
 
 function serverAccess(aiServerUrl: string): chrome.permissions.Permissions {
   const parsedServerUrl = URL.parse(aiServerUrl);
@@ -74,6 +79,40 @@ async function saveForm() {
   saveStatus.textContent = "Saved.";
 }
 
+async function showTokenUsage() {
+  const tokenUsage = await loadTokenUsage();
+  const sum = (column: "requests" | "inputTokens" | "outputTokens") =>
+    tokenUsage.reduce((total, row) => total + row[column], 0);
+
+  // Stored oldest first; the latest day is the most useful to see.
+  tokenUsageRows.replaceChildren(
+    ...tokenUsage
+      .map((row) =>
+        tableRow(
+          [row.date, row.task === "write" ? "Writing sentences" : "Checking answers", row.aiModel],
+          [row.requests, row.inputTokens, row.outputTokens],
+        ),
+      )
+      .reverse(),
+  );
+  tokenUsageTotal.replaceChildren(
+    tableRow(["Total", "", ""], [sum("requests"), sum("inputTokens"), sum("outputTokens")]),
+  );
+  tokenUsageTable.hidden = tokenUsage.length === 0;
+  noTokenUsage.hidden = tokenUsage.length > 0;
+}
+
+function tableRow(texts: string[], numbers: number[]): HTMLTableRowElement {
+  const row = document.createElement("tr");
+  for (const text of texts) row.insertCell().textContent = text;
+  for (const number of numbers) {
+    const cell = row.insertCell();
+    cell.className = "number";
+    cell.textContent = number.toLocaleString();
+  }
+  return row;
+}
+
 aiServerPresetSelect.addEventListener("change", () => {
   aiServerUrlInput.value = aiServerPresetSelect.value;
   showAiModels([], "");
@@ -115,3 +154,8 @@ learningLanguageSelect.value = savedSettings.learningLanguage;
 selectMatchingPreset();
 findAiModels(chrome.permissions.contains);
 saveButton.disabled = false;
+
+showTokenUsage();
+chrome.storage.local.onChanged.addListener(({ tokenUsage }) => {
+  if (tokenUsage) showTokenUsage();
+});

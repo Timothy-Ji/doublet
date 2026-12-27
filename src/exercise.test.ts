@@ -11,7 +11,6 @@ const settings = {
 const aiExercise = {
   regularTranslation: "这只猫非常小。",
   adjustedTranslation: "猫很小。",
-  adjustedPinyin: "Māo hěn xiǎo.",
   adjustedMeaning: "The cat is small.",
 };
 

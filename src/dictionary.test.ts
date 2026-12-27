@@ -1,0 +1,17 @@
+/// <reference types="vite/client" />
+import { expect, test } from "vitest";
+import cedict from "../public/cedict.txt?raw";
+import { lookUpSentence, parseDictionary } from "./dictionary";
+
+const dictionary = parseDictionary(cedict);
+
+test.each([
+  ["words the AI has got wrong", "法院所有申请", "fǎyuàn suǒyǒu shēnqǐng"],
+  ["everyday readings", "他们都说要来看你吗", "tāmen dōu shuō yào lái kàn nǐ ma"],
+  ["words the dictionary only has in pieces", "保护河流做得不够", "bǎohù héliú zuò de bùgòu"],
+  ["traditional characters", "兩國的關係現在不太好", "liǎngguó de guānxi xiànzài bùtàihǎo"],
+  ["tone marks on ü and before an apostrophe", "女儿去西安", "nǚ'ér qù Xī'ān"],
+])("gives the right pinyin for %s", (_case, sentence, pinyin) => {
+  const words = lookUpSentence(dictionary, sentence);
+  expect(words.map((word) => word.pinyin).join(" ")).toBe(pinyin);
+});
