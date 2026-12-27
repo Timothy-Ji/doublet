@@ -17,10 +17,10 @@ Keep TypeScript on 6.0 until typescript-eslint supports 7.
 
 ## Commands
 
-- Install: `npm install`
-- Build: `npm run build` (type-checks, then writes the extension to `dist/`)
-- Test: `npm test` (passes when there are no tests; remove `--passWithNoTests` from `package.json` when adding the first one)
-- Lint: `npm run lint`
+- Install: `pnpm install`
+- Build: `pnpm build` (type-checks, then writes the extension to `dist/`)
+- Test: `pnpm test` (passes when there are no tests; remove `--passWithNoTests` from `package.json` when adding the first one)
+- Lint: `pnpm lint`
 
 To try it in Chrome, open `chrome://extensions`, turn on Developer mode, choose "Load unpacked" and select `dist/`.
 
@@ -31,9 +31,9 @@ To try it in Chrome, open `chrome://extensions`, turn on Developer mode, choose 
 - Use clear names and structure. Comments explain why, not what.
 - Reject bad input with a plain message instead of guessing.
 - Keep changes small and scoped to the task. No unrelated refactoring.
-- If a design choice hasn't been made, ask rather than picking one silently.
+- Ask before design choices that are hard to reverse. Otherwise pick the simplest option and say what you chose.
 - Never read or commit secrets or real user data.
-- Run the build, tests and linter before saying work is done. Report failures honestly.
+- For code changes, run the build, tests and linter before saying work is done. Report failures honestly.
 - Leave changes uncommitted for review.
 
 ## Tests
@@ -42,6 +42,6 @@ Write a test only for a bug that would matter, and name that bug before writing 
 
 - Test behaviour through public interfaces, not wording, layout or internals.
 - Use fast local dependencies for real. Use simple in-memory fakes for external services.
-- When fixing a bug, first write a test that reproduces it.
+- When fixing a bug that would matter, first write a test that reproduces it.
 - Don't depend on real time: pass in the clock and sleep functions.
 - Check that a new test fails when you break the code it guards.
