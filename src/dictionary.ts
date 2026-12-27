@@ -1,7 +1,7 @@
 export type DictionaryEntry = { simplified: string; pinyin: string; meanings: string };
 export type Dictionary = Map<string, DictionaryEntry[]>;
-// entries is empty for punctuation and for words the dictionary doesn't have.
-export type SentenceWord = { text: string; pinyin: string; entries: DictionaryEntry[] };
+// A word the dictionary doesn't have, such as a name, has no entries but has parts to look up instead.
+export type SentenceWord = { text: string; pinyin: string; entries: DictionaryEntry[]; parts: SentenceWord[] };
 
 // Common words whose first dictionary entry isn't the reading a learner will usually meet.
 const everydayReadings: Record<string, string> = {
@@ -36,17 +36,34 @@ export function parseDictionary(text: string): Dictionary {
   return dictionary;
 }
 
-export function lookUpSentence(dictionary: Dictionary, sentence: string): SentenceWord[] {
-  const segmenter = new Intl.Segmenter("zh", { granularity: "word" });
-  return [...segmenter.segment(sentence)]
-    .flatMap(({ segment }) => splitIntoKnownWords(dictionary, segment))
-    .map((text) => {
-      const entries = [...(dictionary.get(text) ?? [])].sort((a, b) => entryRank(a) - entryRank(b));
-      return { text, pinyin: entries[0]?.pinyin ?? "", entries };
-    });
+export function lookUpSentence(dictionary: Dictionary, sentence: string, aiWords: string[]): SentenceWord[] {
+  const words = isUsableSplit(aiWords, sentence) ? aiWords : splitWithoutAi(dictionary, sentence);
+  return words.map((word) => lookUpWord(dictionary, word));
 }
 
-// Chrome keeps some phrases together, such as 做得, that the dictionary only has in pieces.
+// The AI understands the sentence, so it splits better, but it sometimes miscopies it or gives single characters.
+function isUsableSplit(aiWords: string[], sentence: string): boolean {
+  if (aiWords.join("") !== sentence) return false;
+  const chineseWords = aiWords.filter((word) => /\p{Script=Han}/u.test(word));
+  return chineseWords.length <= 6 || chineseWords.some((word) => [...word].length > 1);
+}
+
+function splitWithoutAi(dictionary: Dictionary, sentence: string): string[] {
+  const segmenter = new Intl.Segmenter("zh", { granularity: "word" });
+  return [...segmenter.segment(sentence)].flatMap(({ segment }) => splitIntoKnownWords(dictionary, segment));
+}
+
+function lookUpWord(dictionary: Dictionary, text: string): SentenceWord {
+  const entries = [...(dictionary.get(text) ?? [])].sort((a, b) => entryRank(a) - entryRank(b));
+  if (entries.length > 0) return { text, pinyin: entries[0].pinyin, entries, parts: [] };
+
+  const partTexts = splitIntoKnownWords(dictionary, text);
+  if (partTexts.length === 1) return { text, pinyin: "", entries, parts: [] };
+  const parts = partTexts.map((part) => lookUpWord(dictionary, part));
+  return { text, pinyin: parts.map((part) => part.pinyin || part.text).join(""), entries, parts };
+}
+
+// Some words, such as 做得 and most foreign names, are only in the dictionary in pieces.
 function splitIntoKnownWords(dictionary: Dictionary, segment: string): string[] {
   if (dictionary.has(segment) || !/\p{Script=Han}/u.test(segment)) return [segment];
   const characters = [...segment];

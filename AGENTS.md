@@ -8,7 +8,7 @@ A Chrome extension for learning languages, written in TypeScript and built with 
 - `src/page.ts`: the functions Chrome runs inside the article
 - `src/exercise.ts`: the AI prompts for writing an exercise and reviewing an answer
 - `src/token-usage.ts`: counts the tokens each AI request uses
-- `src/dictionary.ts`: splits a Chinese sentence into words and looks up their pinyin and meanings
+- `src/dictionary.ts`: looks up the pinyin and meanings of a sentence's words, and splits it itself if the AI's word list is unusable
 - `public/cedict.txt`: the CC-CEDICT dictionary, kept unmodified (10 MB, so don't read it whole)
 - `src/panel-request.ts`: the message from the background script to the side panel
 - `options.html` and `src/options.ts`: the settings page

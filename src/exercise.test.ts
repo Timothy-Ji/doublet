@@ -12,6 +12,7 @@ const aiExercise = {
   regularTranslation: "这只猫非常小。",
   adjustedTranslation: "猫很小。",
   adjustedMeaning: "The cat is small.",
+  adjustedWords: ["猫", "很", "小", "。"],
 };
 
 function aiReview(understoodParts: boolean[], mainPointUnderstood: boolean) {
@@ -63,4 +64,9 @@ test.each([
   fakeAiReply(aiReview(understoodParts, mainPointUnderstood));
   const exercise = { originalSentence: "The cat is tiny.", ...aiExercise };
   expect((await reviewAnswer(settings, exercise, "The cat is small.")).verdict).toBe(verdict);
+});
+
+test("still gives an exercise when the AI leaves out the word list", async () => {
+  fakeAiReply(JSON.stringify({ ...aiExercise, adjustedWords: undefined }));
+  expect((await writeExercise(settings, "The cat is tiny.", "The cat is tiny.")).adjustedWords).toEqual([]);
 });

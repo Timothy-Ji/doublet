@@ -81,7 +81,7 @@ async function showExercise(exercise: Exercise) {
   const dictionary = await dictionaryLoading;
   currentExercise = exercise;
   if (dictionary) {
-    const words = lookUpSentence(dictionary, exercise.adjustedTranslation);
+    const words = lookUpSentence(dictionary, exercise.adjustedTranslation, exercise.adjustedWords);
     adjustedTranslation.replaceChildren(...words.map(showWord));
     adjustedPinyin.textContent = words
       .map((word) => word.pinyin || word.text)
@@ -107,15 +107,22 @@ async function showExercise(exercise: Exercise) {
 }
 
 function showWord(word: SentenceWord): HTMLElement | string {
-  if (word.entries.length === 0) return word.text;
+  if (word.entries.length === 0 && word.parts.length === 0) return word.text;
   const button = document.createElement("button");
   button.className = "word";
   button.textContent = word.text;
   button.addEventListener("click", () => {
+    const lines = word.entries.map((entry) => `${word.text} ${entry.pinyin}: ${entry.meanings}`);
+    if (word.parts.length > 0) {
+      lines.push(`${word.text} ${word.pinyin}: not in the dictionary. It may be a name. Its parts are:`);
+      for (const { text, entries } of word.parts) {
+        if (entries.length > 0) lines.push(`${text} ${entries[0].pinyin}: ${entries[0].meanings}`);
+      }
+    }
     wordMeaning.replaceChildren(
-      ...word.entries.map((entry) => {
+      ...lines.map((text) => {
         const line = document.createElement("p");
-        line.textContent = `${word.text} ${entry.pinyin}: ${entry.meanings}`;
+        line.textContent = text;
         return line;
       }),
     );
