@@ -60,7 +60,7 @@ Use this scale for gaps and padding: `0.25`, `0.5`, `0.75`, `1`, `1.5`, `2rem`.
 
 - Align everything left. The side panel is a single column.
 - Full pages are up to `72rem` wide, with sections in two columns when there is `56rem` or more.
-- A page for reading gives two thirds of the width to the text. The rest is for help with it, such as a translation, level with what it explains. Its controls show only when pointed at.
+- A page for reading gives three fifths of the width to the text. The rest is for help with it, such as the original, level with what it explains and without a box, so opening it rarely moves the text. Its controls show only when pointed at.
 - Keep English paragraphs to a maximum width of `36rem`. Large Chinese text can be wider, up to about 30 characters a line.
 - Layouts work down to 320 px wide without scrolling sideways.
 - Give content that changes in place a fixed height, so what's around it doesn't move.

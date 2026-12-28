@@ -94,7 +94,7 @@
       /* With room beside the Chinese, the original opens there. It is usually no taller than the Chinese, so what's below stays in place. */
       @media (min-width: 56rem) {
         .text {
-          grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+          grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
           grid-template-rows: auto 1fr;
           gap: 0.25rem 2rem;
         }
@@ -110,7 +110,7 @@
         }
         /* Pictures, code and errors are as wide as the Chinese. */
         .part > :not(.text) {
-          max-width: calc((100% - 2rem) * 2 / 3);
+          max-width: calc((100% - 2rem) * 3 / 5);
         }
       }
       /* One beside every paragraph would distract from reading. */

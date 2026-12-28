@@ -139,7 +139,7 @@ function pictureElement(article: Article, picture: Picture): HTMLImageElement {
     saveArticle(article).catch((error) => console.error("Could not save the picture's size.", error));
   });
   image.addEventListener("error", () => (image.hidden = true));
-  image.sizes = "47rem";
+  image.sizes = "42rem";
   image.srcset = picture.urlsBySize;
   if (picture.url) image.src = picture.url;
   return image;
