@@ -10,6 +10,8 @@ export function listenButton(text: string, language: Language): HTMLButtonElemen
   // Chrome loads its voices only once they're asked for, so this has them ready for the click.
   speechSynthesis.getVoices();
   const button = document.createElement("button");
+  // In a form, it would submit it otherwise.
+  button.type = "button";
   showPlaying(button, false);
   const problem = document.createElement("p");
   button.addEventListener("click", () => {
@@ -26,7 +28,7 @@ export function listenButton(text: string, language: Language): HTMLButtonElemen
 }
 
 function play(button: HTMLButtonElement, text: string, language: Language, onProblem: (message: string) => void) {
-  const voice = chooseVoice(speechSynthesis.getVoices(), language);
+  const voice = chooseVoice(speechSynthesis.getVoices(), language, localStorage.getItem("voice"));
   if (!voice) {
     onProblem("Chrome has no Mandarin voice. Add a Chinese voice in your computer's settings, then restart Chrome.");
     return;
@@ -37,6 +39,7 @@ function play(button: HTMLButtonElement, text: string, language: Language, onPro
     const utterance = new SpeechSynthesisUtterance(segment);
     utterance.voice = voice;
     utterance.lang = voice.lang;
+    utterance.rate = Number(localStorage.getItem("speed") ?? 1);
     utterance.addEventListener("error", () => {
       // Stopping also counts as an error.
       if (playing?.utterances !== utterances) return;
@@ -67,12 +70,20 @@ function showPlaying(button: HTMLButtonElement, isPlaying: boolean) {
   button.textContent = isPlaying ? "Stop" : "Listen";
 }
 
-export function chooseVoice(voices: SpeechSynthesisVoice[], language: Language): SpeechSynthesisVoice | undefined {
+export function mandarinVoices(voices = speechSynthesis.getVoices()): SpeechSynthesisVoice[] {
   // Not every Chinese voice, because zh-HK speaks Cantonese, which doesn't match the pinyin.
-  const mandarin = voices.filter(({ lang }) => /^(zh-(CN|TW)|cmn)/.test(lang));
+  return voices.filter(({ lang }) => /^(zh-(CN|TW)|cmn)/.test(lang));
+}
+
+export function chooseVoice(
+  voices: SpeechSynthesisVoice[],
+  language: Language,
+  chosenVoice?: string | null,
+): SpeechSynthesisVoice | undefined {
+  const mandarin = mandarinVoices(voices);
   const region = language === "zh-Hant" ? "TW" : "CN";
   const score = (voice: SpeechSynthesisVoice) =>
     // Voices on this computer first, because the others send the text to an online service.
     (voice.localService ? 2 : 0) + (voice.lang.endsWith(region) ? 1 : 0);
-  return mandarin.sort((a, b) => score(b) - score(a))[0];
+  return mandarin.find(({ voiceURI }) => voiceURI === chosenVoice) ?? mandarin.sort((a, b) => score(b) - score(a))[0];
 }

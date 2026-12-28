@@ -121,9 +121,8 @@ settingsForm.addEventListener("submit", async (event) => {
   }
 });
 
-connectDisplayChoices(settingsForm);
-
 const savedSettings = await loadSettings();
+connectDisplayChoices(settingsForm, savedSettings.learningLanguage);
 aiServerUrlInput.value = savedSettings.aiServerUrl;
 // The saved model stays selectable even when the server can't be reached.
 showAiModels(savedSettings.aiModel ? [savedSettings.aiModel] : [], savedSettings.aiModel);

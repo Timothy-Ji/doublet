@@ -114,6 +114,10 @@
       #display {
         position-anchor: --open-display;
         position-area: bottom span-left;
+        box-sizing: border-box;
+        width: min(18rem, 100vw - 2rem);
+        max-height: calc(100% - 1rem);
+        overflow-y: auto;
         margin: 0.5rem 0;
         padding: 0.75rem;
         border: 1px solid var(--control-border);
@@ -124,10 +128,6 @@
       #display:popover-open {
         display: grid;
         gap: 0.75rem;
-      }
-      #display p {
-        margin-bottom: 0.25rem;
-        font-weight: 600;
       }
       main {
         display: grid;
@@ -245,17 +245,17 @@
     <header>
       <button id="toggle-articles" class="quiet icon library" aria-expanded="false" aria-controls="articles">Articles</button>
       <a id="original-article">Original article</a>
-      <button id="open-display" class="quiet icon text-size" popovertarget="display">Display</button>
+      <button id="open-display" class="quiet icon settings" popovertarget="display">Reading</button>
       <form id="display" popover>
         <div id="pinyin-choice" hidden>
-          <p id="pinyin-label">Pinyin</p>
+          <p class="choice-label" id="pinyin-label">Pinyin</p>
           <fieldset class="switch" aria-labelledby="pinyin-label">
             <label><input type="radio" name="pinyin" value="hide" checked />Hide</label>
             <label><input type="radio" name="pinyin" value="show" />Show</label>
           </fieldset>
         </div>
         <div>
-          <p id="text-size-label">Text size</p>
+          <p class="choice-label" id="text-size-label">Text size</p>
           <fieldset class="switch" aria-labelledby="text-size-label">
             <label><input type="radio" name="textSize" value="1.25rem" />Small</label>
             <label><input type="radio" name="textSize" value="1.5rem" checked />Medium</label>
@@ -263,11 +263,23 @@
           </fieldset>
         </div>
         <div>
-          <p id="theme-label">Theme</p>
+          <p class="choice-label" id="theme-label">Theme</p>
           <fieldset class="switch" aria-labelledby="theme-label">
             <label><input type="radio" name="theme" value="light dark" checked />System</label>
             <label><input type="radio" name="theme" value="light" />Light</label>
             <label><input type="radio" name="theme" value="dark" />Dark</label>
+          </fieldset>
+        </div>
+        <div>
+          <label>Voice <select name="voice"></select></label>
+          <p class="hint">Online voices send the text over the internet.</p>
+        </div>
+        <div>
+          <p class="choice-label" id="speed-label">Speaking speed</p>
+          <fieldset class="switch" aria-labelledby="speed-label">
+            <label><input type="radio" name="speed" value="0.75" />Slow</label>
+            <label><input type="radio" name="speed" value="1" checked />Normal</label>
+            <label><input type="radio" name="speed" value="1.25" />Fast</label>
           </fieldset>
         </div>
       </form>

@@ -26,7 +26,7 @@ Sentence practice, which swaps sentences inside an article and checks the reader
 - `usage.html` and `src/usage.ts`: the token usage page
 - `src/settings-pages.css`: the layout those three pages share
 - `public/theme.js`: applies the light or dark theme the reader chose, on every page
-- `src/display-choices.ts`: remembers the pinyin, text size and theme choices, which the reading page and Settings share
+- `src/display-choices.ts`: remembers the pinyin, text size, theme and voice choices, which the reading page and Settings share
 - `src/style.css`: the colors and basic styles every screen shares
 - `src/status.ts`: shows status messages, progress and errors
 - `src/pinyin.svg`: the pinyin icon; the other icons come from the `lucide-static` package

@@ -177,7 +177,7 @@ function originalText(part: ArticlePart): HTMLElement {
   return original;
 }
 
-connectDisplayChoices(displayForm, applyDisplay);
+connectDisplayChoices(displayForm, article?.language ?? "zh-Hans", applyDisplay);
 
 function applyDisplay() {
   const choices = new FormData(displayForm);

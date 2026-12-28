@@ -12,10 +12,6 @@
         display: grid;
         gap: 1.5rem;
       }
-      .choice-label {
-        margin-bottom: 0.25rem;
-        font-weight: 600;
-      }
       .with-button {
         display: flex;
         align-items: end;
@@ -24,10 +20,6 @@
       .with-button label {
         flex: 1;
         min-width: 0;
-      }
-      .hint {
-        margin-top: 0.5rem;
-        font-size: 0.8125rem;
       }
       .save {
         display: flex;
@@ -87,8 +79,8 @@
             </section>
             <section>
               <div>
-                <h2>Display</h2>
-                <p class="caption">Also in the Display menu while reading. Changes apply right away, without saving.</p>
+                <h2>Reading</h2>
+                <p class="caption">Also in the Reading menu above an article. Changes apply right away, without saving.</p>
               </div>
               <div>
                 <p class="choice-label" id="pinyin-label">Pinyin</p>
@@ -111,6 +103,18 @@
                   <label><input type="radio" name="theme" value="light dark" checked />System</label>
                   <label><input type="radio" name="theme" value="light" />Light</label>
                   <label><input type="radio" name="theme" value="dark" />Dark</label>
+                </fieldset>
+              </div>
+              <div>
+                <label>Voice <select name="voice"></select></label>
+                <p class="hint">Online voices send the text over the internet.</p>
+              </div>
+              <div>
+                <p class="choice-label" id="speed-label">Speaking speed</p>
+                <fieldset class="switch" aria-labelledby="speed-label">
+                  <label><input type="radio" name="speed" value="0.75" />Slow</label>
+                  <label><input type="radio" name="speed" value="1" checked />Normal</label>
+                  <label><input type="radio" name="speed" value="1.25" />Fast</label>
                 </fieldset>
               </div>
             </section>
