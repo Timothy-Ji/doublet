@@ -125,7 +125,8 @@ function scrollAlong(reading: Reading, sentence: Range) {
   const { top, bottom } = sentence.getBoundingClientRect();
   // A reader who scrolled away from the voice wants to look at something else.
   if (previous && (previous.bottom < 0 || previous.top > innerHeight)) return;
-  if (bottom < innerHeight) return;
+  // Leaves room for the Stop button at the bottom of the window.
+  if (bottom < innerHeight - 64) return;
   scrollBy({
     top: top - innerHeight / 4,
     behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",

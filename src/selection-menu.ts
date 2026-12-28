@@ -1,7 +1,7 @@
 import { listen, loadVoices, stopListening, textsWithoutPinyin, type Passage } from "./listen";
 import type { Settings } from "./settings";
 import { showError } from "./status";
-import { hideWordMeaning } from "./words";
+import { fadeIn, hideWordMeaning } from "./words";
 
 const menu = document.querySelector<HTMLElement>("#selection-menu")!;
 const listenButton = document.querySelector("#listen")!;
@@ -71,6 +71,7 @@ export function connectSelectionMenu(
     // Before showing the Stop button, because ending an earlier reading hides it.
     stopListening();
     stopButton.hidden = false;
+    fadeIn(stopButton);
     listen(selected.map(passage), language, true, (message) => {
       stopButton.hidden = true;
       problem.hidden = !message;

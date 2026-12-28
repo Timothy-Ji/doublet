@@ -129,6 +129,19 @@
         display: grid;
         gap: 0.75rem;
       }
+      /* Stays in reach while the page scrolls along with the voice. */
+      #stop-listening {
+        position: fixed;
+        bottom: 1rem;
+        left: 50%;
+        z-index: 1;
+        translate: -50%;
+        white-space: nowrap;
+        background: var(--background);
+      }
+      #stop-listening:hover {
+        background: var(--box);
+      }
       #listening-problem {
         width: 100%;
       }
@@ -356,7 +369,6 @@
     <header>
       <button id="toggle-articles" class="quiet icon library" aria-expanded="false" aria-controls="articles">Articles</button>
       <a id="original-article">Original article</a>
-      <button id="stop-listening" class="quiet icon stop" hidden>Stop listening</button>
       <button id="open-display" class="quiet icon settings" popovertarget="display">Reading</button>
       <form id="display" popover>
         <div id="pinyin-choice" hidden>
@@ -420,6 +432,7 @@
         </footer>
       </div>
     </div>
+    <button id="stop-listening" class="icon stop" hidden>Stop listening</button>
     <div id="word-meaning" role="status" popover="manual"></div>
     <div id="selection-menu" role="toolbar" aria-label="Selected text" popover="manual">
       <button id="listen" class="quiet icon icon-only volume" title="Listen">Listen</button>

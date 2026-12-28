@@ -112,6 +112,8 @@ Disabled buttons are at 50% opacity.
 
 **Selection menu:** actions for the selected text, as icons in a row just above it. It closes when the selection is cleared.
 
+**Stop listening:** a button floating at the bottom center of the window while the article is read aloud, so it stays in reach as the page scrolls.
+
 **Notes:** boxes beside the paragraph they're about, or below it without room beside it, in the order of the text. The one the reader points at or clicked has stronger yellow text, and a clicked one has a yellow outline too. Edit and Delete show only then.
 
 **Sidebar:** a list for switching between pages. It slides out along the left edge, under a top bar as wide as the window. From `64rem` it sits beside the page and stays open; below that it covers the page and closes after a choice. The current page is bold on `--box`.
