@@ -9,6 +9,13 @@ const settings = {
 };
 
 const aiExercise = {
+  translatedSentence: "猫很小。",
+  translatedWords: ["猫", "很", "小", "。"],
+};
+
+const exercise = {
+  originalSentence: "The cat is tiny.",
+  paragraph: "The cat is tiny.",
   translation: "猫很小。",
   words: ["猫", "很", "小", "。"],
 };
@@ -26,15 +33,11 @@ afterEach(() => vi.unstubAllGlobals());
 
 test("reads an exercise wrapped in a code fence", async () => {
   fakeAiReply("Here you go:\n```json\n" + JSON.stringify(aiExercise) + "\n```");
-  expect(await writeExercise(settings, "The cat is tiny.", "The cat is tiny.")).toEqual({
-    originalSentence: "The cat is tiny.",
-    paragraph: "The cat is tiny.",
-    ...aiExercise,
-  });
+  expect(await writeExercise(settings, "The cat is tiny.", "The cat is tiny.")).toEqual(exercise);
 });
 
 test("rejects an exercise that isn't in Chinese", async () => {
-  fakeAiReply(JSON.stringify({ ...aiExercise, translation: "The cat is small." }));
+  fakeAiReply(JSON.stringify({ ...aiExercise, translatedSentence: "The cat is small." }));
   await expect(writeExercise(settings, "The cat is tiny.", "The cat is tiny.")).rejects.toThrow();
 });
 
@@ -44,7 +47,6 @@ test("lets the model reason when checking an answer", async () => {
     sentRequest = JSON.parse(init.body as string);
     return Response.json({ choices: [{ message: { content: aiReview([true], true) } }] });
   });
-  const exercise = { originalSentence: "The cat is tiny.", paragraph: "The cat is tiny.", ...aiExercise };
   await reviewAnswer(settings, exercise, "The cat is small.");
   expect(sentRequest).not.toHaveProperty("reasoning_effort");
 });
@@ -56,12 +58,11 @@ test.each([
   ["Not quite", [false, false], false],
 ])("gives the verdict %s", async (verdict, understoodParts, mainPointUnderstood) => {
   fakeAiReply(aiReview(understoodParts, mainPointUnderstood));
-  const exercise = { originalSentence: "The cat is tiny.", paragraph: "The cat is tiny.", ...aiExercise };
   expect((await reviewAnswer(settings, exercise, "The cat is small.")).verdict).toBe(verdict);
 });
 
 test("still gives an exercise when the AI leaves out the word list", async () => {
-  fakeAiReply(JSON.stringify({ ...aiExercise, words: undefined }));
+  fakeAiReply(JSON.stringify({ ...aiExercise, translatedWords: undefined }));
   expect((await writeExercise(settings, "The cat is tiny.", "The cat is tiny.")).words).toEqual([]);
 });
 
@@ -86,4 +87,9 @@ test("chooses only one sentence from a paragraph, so the English around it stays
   ];
   fakeAiReply('{"chosen": [1, 2, 3]}');
   expect(await chooseSentences(settings, pageSentences)).toEqual([pageSentences[0], pageSentences[2]]);
+});
+
+test("keeps a word list that ends with an English period, so names aren't split up", async () => {
+  fakeAiReply(JSON.stringify({ ...aiExercise, translatedWords: ["猫", "很", "小", "."] }));
+  expect((await writeExercise(settings, "The cat is tiny.", "The cat is tiny.")).words).toEqual(exercise.words);
 });
