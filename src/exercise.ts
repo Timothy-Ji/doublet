@@ -20,7 +20,7 @@ export type AnswerReview = {
   explanation: string;
 };
 
-const languageNames = {
+export const languageNames = {
   "zh-Hans": "Simplified Chinese",
   "zh-Hant": "Traditional Chinese",
 };
@@ -93,11 +93,15 @@ Reply with only this JSON: {"translatedSentence": "...", "translatedWords": ["..
   if (typeof translation !== "string" || !/\p{Script=Han}/u.test(translation)) {
     throw new Error("The AI didn't write a Chinese sentence. Try again, or try another model.");
   }
+  return { originalSentence, paragraph, translation, words: readWords(translatedWords, translation) };
+}
+
+export function readWords(translatedWords: unknown, translation: string): string[] {
   const isWordList = Array.isArray(translatedWords) && translatedWords.every((word) => typeof word === "string");
   const words = isWordList ? translatedWords : [];
   // Models often end the list with an English period, which would make the whole list look miscopied.
   if (words.at(-1) === "." && translation.endsWith("。")) words[words.length - 1] = "。";
-  return { originalSentence, paragraph, translation, words };
+  return words;
 }
 
 export async function reviewAnswer(settings: Settings, exercise: Exercise, answer: string): Promise<AnswerReview> {
@@ -146,7 +150,7 @@ function isSentencePart(part: Partial<SentencePart> | null): part is SentencePar
   return typeof part?.words === "string" && typeof part.meaning === "string" && typeof part.understood === "boolean";
 }
 
-function parseJsonReply(reply: string): Record<string, unknown> {
+export function parseJsonReply(reply: string): Record<string, unknown> {
   // Models often wrap JSON in a code fence or a remark, even when told not to.
   const json = reply.slice(reply.indexOf("{"), reply.lastIndexOf("}") + 1);
   try {

@@ -1,3 +1,4 @@
+@import "@fontsource-variable/noto-sans-sc";
 :root {
   color-scheme: light dark;
   --text: light-dark(#1f1b1a, #f3eeec);
@@ -29,9 +30,14 @@ html {
 body {
   margin: 0;
   padding: 1rem;
-  font: 1rem/1.5 system-ui, sans-serif;
+  /* The second font is for Chinese words in English text. */
+  font: 1rem/1.5 system-ui, "Noto Sans SC Variable", sans-serif;
   color: var(--text);
   background: var(--background);
+}
+/* First here, so the punctuation is Chinese too. It has only the Simplified shapes. */
+[lang="zh-Hans"] {
+  font-family: "Noto Sans SC Variable", system-ui, sans-serif;
 }
 p {
   margin: 0;
@@ -143,6 +149,9 @@ select {
 }
 .search {
   --icon: url("lucide-static/icons/search.svg");
+}
+.book {
+  --icon: url("lucide-static/icons/book-open.svg");
 }
 .plus {
   --icon: url("lucide-static/icons/plus.svg");

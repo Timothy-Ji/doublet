@@ -24,6 +24,7 @@ const taskNames = {
   choose: "Choosing sentences",
   write: "Writing sentences",
   check: "Checking answers",
+  read: "Translating articles",
 };
 
 async function showTokenUsage() {

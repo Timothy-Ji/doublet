@@ -1,0 +1,163 @@
+import { Readability } from "@mozilla/readability";
+import type { Settings } from "./settings";
+
+export type ArticlePart = {
+  kind: "title" | "heading" | "paragraph" | "list item" | "quote" | "picture" | "code";
+  // A picture's caption, which can be empty.
+  text: string;
+  picture?: Picture;
+  // Missing until the part is translated. Code never is.
+  translation?: { text: string; words: string[] };
+};
+
+// The size is missing until the picture has loaded, if the page doesn't give it.
+export type Picture = { url: string; urlsBySize: string; description: string; width?: number; height?: number };
+
+export type Article = { url: string; language: Settings["learningLanguage"]; parts: ArticlePart[] };
+
+// Kept until the browser closes, so refreshing the reading page doesn't pay for the translation again.
+export async function loadArticle(url: string): Promise<Article | undefined> {
+  const key = articleKey(url);
+  const stored = await chrome.storage.session.get<Record<string, Article | undefined>>(key);
+  return stored[key];
+}
+
+export async function saveArticle(article: Article): Promise<void> {
+  await chrome.storage.session.set({ [articleKey(article.url)]: article });
+}
+
+function articleKey(url: string): string {
+  return `article:${url}`;
+}
+
+export function extractArticle(html: string, url: string): ArticlePart[] {
+  const page = new DOMParser().parseFromString(html, "text/html");
+  // Without this, short picture addresses would lead to the extension instead of the site.
+  const base = page.createElement("base");
+  base.href = new URL(page.querySelector("base")?.getAttribute("href") ?? "", url).href;
+  page.head.prepend(base);
+  for (const swapped of page.querySelectorAll<HTMLElement>("[data-doublet]")) swapped.replaceWith(swapped.dataset.doublet!);
+  const heading = tidy(page.querySelector("h1")?.textContent ?? "");
+  keepMainArticle(page);
+  joinSplitText(page);
+
+  const found = new Readability<Node>(page, { serializer: (node) => node }).parse();
+  const parts = found?.content ? splitIntoParts(found.content) : [];
+  const length = parts.reduce((total, part) => total + part.text.length, 0);
+  if (!found || length < 500) throw new Error("Doublet couldn't find an article on this page.");
+
+  // Page titles often end with the site's name. The heading doesn't, but on some sites it is only the site's name.
+  const pageTitle = tidy(found.title ?? "");
+  const title = heading && pageTitle.startsWith(heading) ? heading : pageTitle;
+  return title ? [{ kind: "title", text: title }, ...parts] : parts;
+}
+
+// Some sites mark up an ad or another story as a second article, and Readability can pick that one.
+function keepMainArticle(page: Document) {
+  const main = [...page.querySelectorAll("article")].find((article) => article.querySelector("h1"));
+  if (main && paragraphLength(main) > 500) page.body.replaceChildren(main);
+}
+
+// Some sites split an article into blocks with ads between them, and Readability can keep only one of them.
+function joinSplitText(page: Document) {
+  const blocks = [...new Set([...page.querySelectorAll("p")].map((paragraph) => paragraph.parentElement!))].filter(
+    (block) => block.className && !block.closest("aside, footer") && block.querySelectorAll(":scope > p").length > 1,
+  );
+  const longest = Math.max(...blocks.map(paragraphLength));
+  const main = blocks.find((block) => paragraphLength(block) === longest);
+  if (!main) return;
+  const [first, ...others] = blocks.filter(
+    (block) =>
+      block.tagName === main.tagName &&
+      block.className === main.className &&
+      paragraphLength(block) > 300 &&
+      !block.parentElement!.closest(`${main.tagName}[class="${CSS.escape(main.className)}"]`),
+  );
+  for (const other of others) first.append(...other.childNodes);
+}
+
+function paragraphLength(element: Element): number {
+  return [...element.querySelectorAll("p")].reduce((total, paragraph) => total + paragraph.textContent.length, 0);
+}
+
+function splitIntoParts(content: Node): ArticlePart[] {
+  const parts: ArticlePart[] = [];
+  let text = "";
+
+  function finishPart(kind: ArticlePart["kind"]) {
+    // Brackets around a footnote number stay behind when the number is left out.
+    const partText = tidy(text.replace(/\[\s*\]|^\s*\]/g, ""));
+    text = "";
+    if (!/\p{L}/u.test(partText)) return;
+    // Such as "4 hours ago" or a photo credit.
+    const isStrayLine = kind === "paragraph" && partText.split(" ").length < 5 && !/[.!?:…]["”’)]*$/.test(partText);
+    if (!isStrayLine) parts.push({ kind, text: partText });
+  }
+
+  function addText(parent: Node, kind: ArticlePart["kind"]) {
+    for (const node of parent.childNodes) {
+      if (node.nodeType === Node.TEXT_NODE) text += node.nodeValue!.replace(/\s+/g, " ");
+      if (!(node instanceof Element) || node.matches("figcaption, table, svg, button")) continue;
+      if (node.matches("figure") && !node.querySelector("pre")) {
+        finishPart(kind);
+        const images = [...node.querySelectorAll("img")];
+        const caption = tidy(node.querySelector("figcaption")?.textContent ?? "");
+        images.forEach((image, index) => addPicture(image, index === images.length - 1 ? caption : ""));
+      } else if (node instanceof HTMLImageElement) {
+        finishPart(kind);
+        addPicture(node, "");
+      } else if (node.matches("pre")) {
+        finishPart(kind);
+        for (const lineBreak of node.querySelectorAll("br")) lineBreak.replaceWith("\n");
+        const code = node.textContent.replace(/^\n+|\s+$/g, "");
+        if (code) parts.push({ kind: "code", text: code });
+      } else if (node.matches("br")) {
+        // Older sites separate paragraphs with two line breaks.
+        if (/\n *$/.test(text)) finishPart(kind);
+        else text += "\n";
+      } else if (node.matches("a") && /^\[?\d+\]?$/.test(tidy(node.textContent))) {
+        continue; // A footnote number would end up in the middle of the translation.
+      } else if (node.matches("a, abbr, b, cite, code, del, em, font, i, ins, mark, q, s, small, span, strong, sub, sup, time, u")) {
+        addText(node, kind);
+      } else {
+        finishPart(kind);
+        const innerKind = kindOf(node) ?? kind;
+        addText(node, innerKind);
+        finishPart(innerKind);
+      }
+    }
+  }
+
+  function addPicture(image: HTMLImageElement, caption: string) {
+    const picture = readPicture(image);
+    if (!picture || parts.some((part) => part.picture?.url === picture.url)) return;
+    parts.push({ kind: "picture", text: caption, picture });
+  }
+
+  addText(content, "paragraph");
+  finishPart("paragraph");
+  return parts;
+}
+
+function readPicture(image: HTMLImageElement): Picture | undefined {
+  const width = Number(image.getAttribute("width")) || undefined;
+  const height = Number(image.getAttribute("height")) || undefined;
+  // Icons, avatars and tracking pixels.
+  if ((width && width < 100) || (height && height < 100)) return;
+  const source = image.closest("picture")?.querySelector("source[srcset]");
+  const urlsBySize = image.srcset || source?.getAttribute("srcset") || "";
+  // Some sites put an empty picture here until the reader scrolls to it.
+  const url = /^https?:/.test(image.src) ? image.src : "";
+  if (!url && !urlsBySize) return;
+  return { url, urlsBySize, description: image.alt, ...(width && height && { width, height }) };
+}
+
+function kindOf(element: Element): ArticlePart["kind"] | undefined {
+  if (element.matches("h1, h2, h3, h4, h5, h6")) return "heading";
+  if (element.matches("li")) return "list item";
+  if (element.matches("blockquote")) return "quote";
+}
+
+function tidy(text: string): string {
+  return text.replace(/\s+/g, " ").trim();
+}

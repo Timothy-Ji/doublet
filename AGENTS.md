@@ -6,9 +6,13 @@ A Chrome extension for learning languages, written in TypeScript and built with 
 - `src/background.ts`: opens the side panel when the toolbar icon, a swapped sentence or the right-click menu is clicked
 - `sidepanel.html` and `src/sidepanel.ts`: the side panel, which runs the sentence swap and the exercise
 - `src/page.ts`: the functions Chrome runs inside the article
+- `reader.html` and `src/reader.ts`: the reading page, which translates a whole article as the reader goes
+- `src/article.ts`: finds the text of an article in a page, and keeps it with its translation until the browser closes
+- `src/translate.ts`: the AI prompt for translating one part of an article
+- `src/words.ts` and `src/words.css`: Chinese text with clickable words, and the popup with their meanings
 - `src/exercise.ts`: the AI prompts for writing an exercise and reviewing an answer
 - `src/token-usage.ts`: counts the tokens each AI request uses, and keeps a list of recent requests
-- `src/dictionary.ts`: looks up the pinyin and meanings of a sentence's words, and splits it itself if the AI's word list is unusable
+- `src/dictionary.ts`: looks up the pinyin and meanings of a sentence's words, and splits it itself where the AI's word list is unusable
 - `public/cedict.txt`: the CC-CEDICT dictionary, kept unmodified (10 MB, so don't read it whole)
 - `src/panel-request.ts`: the message from the background script to the side panel
 - `options.html` and `src/options.ts`: the settings page

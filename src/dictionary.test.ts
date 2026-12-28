@@ -20,6 +20,7 @@ test.each([
   ["uses the AI's words", "他明天才能来", ["他", "明天", "才", "能", "来"], "他/明天/才/能/来"],
   ["ignores AI words that change the sentence", "酒店开门", ["旅店", "开门"], "酒店/开门"],
   ["ignores AI words that are all single characters", "市长说学校有老师", [..."市长说学校有老师"], "市长/说/学校/有/老师"],
+  ["keeps the AI's other words when it miscopies one", "斯塔默在酒店开门", ["斯塔默", "在", "旅店", "开门"], "斯塔默/在/酒店/开门"],
   ["keeps a name whole", "斯塔默在伦敦", ["斯塔默", "在", "伦敦"], "斯塔默/在/伦敦"],
 ])("%s", (_case, sentence, aiWords, expected) => {
   const words = lookUpSentence(dictionary, sentence, aiWords);

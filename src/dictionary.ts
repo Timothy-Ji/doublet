@@ -39,8 +39,7 @@ export function parseDictionary(text: string): Dictionary {
 }
 
 export function lookUpSentence(dictionary: Dictionary, sentence: string, aiWords: string[]): SentenceWord[] {
-  const words = isUsableSplit(aiWords, sentence) ? aiWords : splitWithoutAi(dictionary, sentence);
-  return words.map((word) => lookUpWord(dictionary, word));
+  return splitIntoWords(dictionary, sentence, aiWords).map((word) => lookUpWord(dictionary, word));
 }
 
 // Some entries are a paragraph long. The first few meanings are usually enough, and measure words are worth learning.
@@ -61,11 +60,21 @@ export function inOneScript(meaning: string, language: Settings["learningLanguag
   return meaning.replace(/(\p{Script=Han}+)\|(\p{Script=Han}+)/gu, language === "zh-Hant" ? "$1" : "$2");
 }
 
-// The AI understands the sentence, so it splits better, but it sometimes miscopies it or gives single characters.
-function isUsableSplit(aiWords: string[], sentence: string): boolean {
-  if (aiWords.join("") !== sentence) return false;
+// The AI understands the sentence, so it splits better, but it sometimes miscopies a character or gives single characters.
+function splitIntoWords(dictionary: Dictionary, sentence: string, aiWords: string[]): string[] {
   const chineseWords = aiWords.filter((word) => /\p{Script=Han}/u.test(word));
-  return chineseWords.length <= 6 || chineseWords.some((word) => [...word].length > 1);
+  if (chineseWords.length > 6 && chineseWords.every((word) => [...word].length === 1)) return splitWithoutAi(dictionary, sentence);
+
+  const words: string[] = [];
+  let position = 0;
+  for (const word of aiWords) {
+    const start = sentence.indexOf(word, position);
+    // A word found much further on is probably another use of it, not the one the AI meant.
+    if (!word.trim() || start === -1 || start > position + 10) continue;
+    words.push(...splitWithoutAi(dictionary, sentence.slice(position, start)), word);
+    position = start + word.length;
+  }
+  return [...words, ...splitWithoutAi(dictionary, sentence.slice(position))];
 }
 
 function splitWithoutAi(dictionary: Dictionary, sentence: string): string[] {

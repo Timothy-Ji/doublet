@@ -2,7 +2,7 @@
 
 A Chrome extension that helps you learn a language from what you're already reading online. Chinese is the first supported language.
 
-It's at an early stage: there is one exercise, written for beginners.
+It's at an early stage. You can practice single sentences inside an English article, or read the whole article in Chinese.
 
 ## Install
 
@@ -31,6 +31,17 @@ To choose sentences yourself, select up to three, right-click and choose "Swap w
 
 Each click on Find sentences sends up to 6,000 characters of sentences from the page to your AI server, then the full paragraph around each chosen sentence. Checking an answer sends that paragraph again. Swapping a selection sends the sentences you selected and the paragraphs around them. Don't use Doublet on private pages.
 
+## Read a whole article
+
+Click Read in Chinese in the side panel. A new tab opens with the article translated in full, without the site's menus and ads. Pictures keep their place, with translated captions, and code is shown unchanged.
+
+- Click a word for its pinyin and meaning, or show the pinyin for the whole article at the top.
+- Point at a paragraph and click Show English to see its original text.
+
+Doublet translates a little ahead of where you're reading, one paragraph per request, so you don't pay for the rest of an article you leave. Each request sends that paragraph, the one before it and the title to your AI server. Translations are kept until you close the browser, so refreshing or reopening the article doesn't translate it again.
+
+Finding the article's text doesn't work on every page. Tables, videos and interactive charts are always left out, and some pages lose a picture or a paragraph, or keep a stray line. Pictures load from the original site.
+
 ## Connect an AI model
 
 Click the Doublet icon, then Settings in the side panel. Doublet works with OpenAI, a local Ollama server, OpenRouter, or any other server with an OpenAI-compatible chat completions API.
@@ -56,6 +67,14 @@ The [Ollama FAQ](https://docs.ollama.com/faq) explains how to set it on each sys
 ## Dictionary
 
 Pinyin and word meanings come from [CC-CEDICT](https://cc-cedict.org/), licensed under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). `public/cedict.txt` is an unmodified copy. To update it, download a new one from [MDBG](https://www.mdbg.net/chinese/dictionary?page=cc-cedict).
+
+## Finding the article
+
+[Readability](https://github.com/mozilla/readability), the library behind Firefox's reader view, finds the text of an article. Its license is copied to `public/readability-license.txt`, so that it ships with the extension.
+
+## Chinese font
+
+Simplified Chinese is shown in [Noto Sans SC](https://fonts.google.com/noto/specimen/Noto+Sans+SC), through the `@fontsource-variable/noto-sans-sc` package. It's licensed under the SIL Open Font License, copied to `public/noto-sans-sc-license.txt` so that it ships with the extension.
 
 ## Icons
 

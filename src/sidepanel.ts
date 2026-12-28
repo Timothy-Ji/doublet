@@ -1,24 +1,19 @@
-import {
-  inOneScript,
-  loadDictionary,
-  lookUpSentence,
-  shortenMeanings,
-  type DictionaryEntry,
-  type SentenceWord,
-} from "./dictionary";
+import { extractArticle, loadArticle, saveArticle } from "./article";
+import { loadDictionary, lookUpSentence } from "./dictionary";
 import { chooseSentences, reviewAnswer, writeExercise, type AnswerReview, type Exercise, type PageSentence } from "./exercise";
 import { collectSelectedSentences, collectSentences, hasSwappedSentence, markFinished, swapSentence } from "./page";
 import type { PanelRequest } from "./panel-request";
 import { loadSettings, type Settings } from "./settings";
 import { showError, showStatus, showWorking } from "./status";
+import { fadeIn, hideWordMeaning, showWords } from "./words";
 
 const writingStatus = document.querySelector("#writing-status")!;
 const findSentencesButton = document.querySelector<HTMLButtonElement>("#find-sentences")!;
+const readArticleButton = document.querySelector<HTMLButtonElement>("#read-article")!;
 const exerciseSection = document.querySelector<HTMLElement>("#exercise")!;
 const translation = document.querySelector<HTMLElement>("#translation")!;
 const dictionaryError = document.querySelector<HTMLElement>("#dictionary-error")!;
 const togglePinyinButton = document.querySelector<HTMLButtonElement>("#toggle-pinyin")!;
-const wordMeaning = document.querySelector<HTMLElement>("#word-meaning")!;
 const originalSentence = document.querySelector<HTMLElement>("#original-sentence")!;
 const answerForm = document.querySelector<HTMLFormElement>("#answer-form")!;
 const answerInput = document.querySelector<HTMLTextAreaElement>("#answer")!;
@@ -101,6 +96,7 @@ async function followPage() {
   currentProgress = undefined;
   exerciseSection.hidden = true;
   findSentencesButton.hidden = !page;
+  readArticleButton.hidden = !page;
   findSentencesButton.disabled = false;
   findSentencesButton.textContent = "Find sentences";
   findSentencesButton.className = "primary icon search";
@@ -116,6 +112,24 @@ async function loadReadySettings() {
   const settings = await loadSettings();
   if (!settings.aiModel) throw new Error("Choose an AI model in Settings first.");
   return settings;
+}
+
+async function readArticle(visit: number) {
+  const { learningLanguage: language } = await loadReadySettings();
+  const { result: page } = await runInPage(
+    () => ({ url: location.href.split("#")[0], html: document.documentElement.outerHTML }),
+    [],
+  );
+  if (visit !== currentVisit || !page) return;
+  const parts = extractArticle(page.html, page.url);
+  const saved = await loadArticle(page.url);
+  const isAlreadySaved =
+    saved?.language === language &&
+    saved.parts.length === parts.length &&
+    saved.parts.every((part, index) => part.text === parts[index].text);
+  if (!isAlreadySaved) await saveArticle({ url: page.url, language, parts });
+  const readerUrl = chrome.runtime.getURL(`reader.html?url=${encodeURIComponent(page.url)}`);
+  await chrome.tabs.create({ url: readerUrl, openerTabId: tabId });
 }
 
 async function swapSelection(visit: number) {
@@ -219,18 +233,7 @@ async function showExercise(exercise: Exercise) {
   dictionaryError.hidden = Boolean(dictionary);
   if (dictionary) {
     const words = lookUpSentence(dictionary, exercise.translation, exercise.words);
-    translation.replaceChildren();
-    for (const word of words) {
-      const shownWord = showWord(word, learningLanguage);
-      // Without this, a comma or period can start a line, away from the word before it.
-      if (/^[\p{Pe}\p{Pf}\p{Po}]/u.test(word.text) && translation.lastElementChild) {
-        translation.lastElementChild.append(shownWord);
-      } else {
-        const unbroken = document.createElement("span");
-        unbroken.append(shownWord);
-        translation.append(unbroken);
-      }
-    }
+    showWords(translation, words, learningLanguage);
   } else {
     translation.textContent = exercise.translation;
   }
@@ -254,79 +257,9 @@ function showProgress({ answer, isChecking, isFinished, review }: Progress) {
   tryAgainButton.hidden = !isFinished;
 }
 
-function showWord(word: SentenceWord, language: Settings["learningLanguage"]): HTMLElement | string {
-  if (word.entries.length === 0 && word.parts.length === 0) return word.text;
-  const button = document.createElement("button");
-  button.className = "word";
-  button.ariaExpanded = "false";
-  const ruby = document.createElement("ruby");
-  const pinyin = document.createElement("rt");
-  pinyin.textContent = word.pinyin;
-  ruby.append(word.text, pinyin);
-  button.append(ruby);
-  button.addEventListener("click", () => {
-    const isOpen = button.ariaExpanded === "true";
-    hideWordMeaning();
-    if (isOpen) return;
-    button.ariaExpanded = "true";
-    showWordMeaning(word, language);
-    wordMeaning.showPopover();
-    wordMeaning.scrollTop = 0;
-    fadeIn(wordMeaning);
-  });
-  return button;
-}
-
-function hideWordMeaning() {
-  wordMeaning.hidePopover();
-  const openWord = translation.querySelector('[aria-expanded="true"]');
-  if (openWord) openWord.ariaExpanded = "false";
-}
-
-function fadeIn(element: HTMLElement) {
-  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  element.animate([{ opacity: 0 }, { opacity: 1 }], 150);
-}
-
 function setPinyinShown(isShown: boolean) {
   translation.classList.toggle("show-pinyin", isShown);
   togglePinyinButton.textContent = isShown ? "Hide pinyin" : "Show pinyin";
-}
-
-function showWordMeaning(word: SentenceWord, language: Settings["learningLanguage"]) {
-  const line = (text: string, entry: DictionaryEntry, meanings: string[]) =>
-    paragraph(`${text} ${entry.pinyin}`, inOneScript(meanings.join("; "), language));
-
-  if (word.parts.length > 0) {
-    wordMeaning.replaceChildren(
-      paragraph(`${word.text} ${word.pinyin}`, "Not in the dictionary. It may be a name. Its parts are:"),
-      ...word.parts
-        .filter((part) => part.entries.length > 0)
-        .map((part) => line(part.text, part.entries[0], shortenMeanings(part.entries[0]).short)),
-    );
-    return;
-  }
-
-  const [everydayEntry, ...otherEntries] = word.entries;
-  const { short, rest } = shortenMeanings(everydayEntry);
-  wordMeaning.replaceChildren(line(word.text, everydayEntry, short));
-  if (rest.length === 0 && otherEntries.length === 0) return;
-
-  const more = document.createElement("details");
-  const summary = document.createElement("summary");
-  summary.textContent = "More";
-  more.append(summary);
-  if (rest.length > 0) more.append(line(word.text, everydayEntry, rest));
-  more.append(...otherEntries.map((entry) => line(word.text, entry, entry.meanings)));
-  wordMeaning.append(more);
-}
-
-function paragraph(word: string, meaning: string): HTMLParagraphElement {
-  const element = document.createElement("p");
-  const strong = document.createElement("strong");
-  strong.textContent = word;
-  element.append(strong, ` ${meaning}`);
-  return element;
 }
 
 function showReview(review: AnswerReview, answer: string) {
@@ -367,6 +300,8 @@ async function runTask(task: (visit: number) => Promise<void>) {
 }
 
 findSentencesButton.addEventListener("click", () => runTask(findSentences));
+
+readArticleButton.addEventListener("click", () => runTask(readArticle));
 
 answerInput.addEventListener("input", () => {
   currentProgress!.answer = answerInput.value;
@@ -415,14 +350,6 @@ tryAgainButton.addEventListener("click", () => {
   const { exercise } = currentProgress!;
   progressBySentence.delete(exercise.originalSentence);
   showExercise(exercise);
-});
-
-document.addEventListener("click", ({ target }) => {
-  if (!(target as Element).closest(".word, #word-meaning")) hideWordMeaning();
-});
-
-document.addEventListener("keydown", ({ key }) => {
-  if (key === "Escape") hideWordMeaning();
 });
 
 togglePinyinButton.addEventListener("click", () => {

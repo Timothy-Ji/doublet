@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Doublet</title>
+    <link rel="icon" href="/icons/icon.svg" />
+    <link rel="stylesheet" href="/src/style.css" />
+    <link rel="stylesheet" href="/src/words.css" />
+    <style>
+      header,
+      main,
+      footer {
+        max-width: 72rem;
+        margin-inline: auto;
+      }
+      /* Stays in reach, because pinyin is mostly wanted partway through. */
+      header {
+        position: sticky;
+        top: 0;
+        z-index: 1;
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        gap: 0.5rem 1rem;
+        padding-block: 0.75rem;
+        border-bottom: 1px solid var(--border);
+        background: var(--background);
+      }
+      a {
+        color: var(--quiet-text);
+      }
+      main {
+        display: grid;
+        gap: 1.5rem;
+        padding-block: 1.5rem;
+      }
+      #article {
+        display: grid;
+        gap: 1.5rem;
+      }
+      .part,
+      .text {
+        display: grid;
+        gap: 0.5rem;
+        /* Lets long lines of code scroll instead of widening the page. */
+        grid-template-columns: minmax(0, 1fr);
+      }
+      img {
+        max-width: 100%;
+        height: auto;
+        max-height: 80vh;
+        object-fit: contain;
+        border-radius: 0.5rem;
+        /* Charts are often see-through with dark text, which would disappear in dark mode. */
+        background: white;
+      }
+      pre {
+        margin: 0;
+        padding: 0.75rem;
+        overflow-x: auto;
+        border-radius: 0.5rem;
+        background: var(--box);
+        font-size: 0.8125rem;
+      }
+      .chinese {
+        margin: 0;
+        font-size: 1.5rem;
+        line-height: 1.9;
+      }
+      .picture-caption {
+        font-size: 1rem;
+      }
+      h1.chinese {
+        font-size: 2rem;
+        line-height: 1.5;
+      }
+      :is(h1, h2) .word {
+        font-weight: inherit;
+      }
+      li.chinese {
+        margin-left: 1.5rem;
+      }
+      blockquote.chinese {
+        padding-left: 1rem;
+        border-left: 2px solid var(--border);
+      }
+      .english {
+        padding: 0.75rem;
+        border-radius: 0.5rem;
+        background: var(--box);
+      }
+      .show-english {
+        justify-self: start;
+        font-size: 0.8125rem;
+      }
+      /* With room beside the Chinese, the English opens there, so the two can be compared line by line. */
+      @media (min-width: 56rem) {
+        .text {
+          grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+          grid-template-rows: auto 1fr;
+          column-gap: 2rem;
+        }
+        .text .chinese {
+          grid-row: span 2;
+        }
+        .text .show-english {
+          /* Level with the first line of Chinese. */
+          margin-top: 0.75rem;
+        }
+        .text .english {
+          align-self: start;
+        }
+        /* Pictures, code and errors are as wide as the Chinese. */
+        .part > :not(.text) {
+          max-width: calc((100% - 2rem) * 2 / 3);
+        }
+      }
+      /* One beside every paragraph would distract from reading. */
+      @media (hover: hover) {
+        .part:not(:hover, :focus-within) .show-english[aria-expanded="false"] {
+          opacity: 0;
+        }
+      }
+      #article:not(.show-pinyin) rt {
+        display: none;
+      }
+      /* Otherwise the pinyin of neighboring words runs together. */
+      .show-pinyin .word {
+        margin-inline: 0.1875rem;
+      }
+      footer {
+        font-size: 0.8125rem;
+        color: var(--quiet-text);
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <a id="original-article">Original article</a>
+      <button id="toggle-pinyin" class="quiet icon pinyin" hidden>Show pinyin</button>
+    </header>
+    <main>
+      <p id="dictionary-error" class="error" hidden>
+        Pinyin and word meanings aren't available because the dictionary didn't load. Refresh this page to try again.
+      </p>
+      <div id="article"></div>
+      <p id="translating-status" role="status"></p>
+    </main>
+    <div id="word-meaning" role="status" popover="manual"></div>
+    <footer>
+      Pinyin and word meanings: <a href="https://cc-cedict.org/" target="_blank">CC-CEDICT</a>,
+      <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank">CC BY-SA 4.0</a>
+    </footer>
+    <script type="module" src="/src/reader.ts"></script>
+  </body>
+</html>

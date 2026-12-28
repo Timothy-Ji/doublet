@@ -4,6 +4,7 @@
     <meta charset="utf-8" />
     <title>Doublet</title>
     <link rel="stylesheet" href="/src/style.css" />
+    <link rel="stylesheet" href="/src/words.css" />
     <style>
       #exercise {
         display: grid;
@@ -16,30 +17,13 @@
         font-size: 1.5rem;
         line-height: 1.9;
       }
-      #translation > span {
-        white-space: nowrap;
-      }
       /* The underlines show that words can be clicked, and the gaps show where each one ends. */
       #translation .word {
         margin-inline: 0.125rem;
-        padding: 0;
-        border: 0;
         border-bottom: 2px solid var(--border);
-        border-radius: 0;
-        background: none;
-        line-height: 1.6;
-      }
-      #translation .word:hover,
-      #translation .word[aria-expanded="true"] {
-        background: color-mix(in srgb, var(--accent) 20%, transparent);
-      }
-      .word[aria-expanded="true"] {
-        anchor-name: --clicked-word;
       }
       /* Hidden pinyin keeps its space, so showing it doesn't move the sentence. */
       rt {
-        font-size: 0.75rem;
-        color: var(--quiet-text);
         visibility: hidden;
       }
       .show-pinyin rt {
@@ -48,31 +32,6 @@
       #toggle-pinyin,
       #try-again {
         justify-self: start;
-      }
-      /* It floats over the panel, so looking up a word doesn't move anything. Above the word, it covers what's already read. */
-      #word-meaning {
-        position-anchor: --clicked-word;
-        position-area: top span-all;
-        position-try-fallbacks: flip-block;
-        box-sizing: border-box;
-        width: max-content;
-        max-width: 15rem;
-        max-height: 10rem;
-        margin: 0.25rem 1rem;
-        overflow-y: auto;
-        padding: 0.5rem 0.75rem;
-        border: 1px solid var(--control-border);
-        border-radius: 0.5rem;
-        color: var(--text);
-        background: var(--background);
-      }
-      #word-meaning p + p,
-      #word-meaning details {
-        margin-top: 0.5rem;
-      }
-      summary {
-        color: var(--quiet-text);
-        cursor: pointer;
       }
       .actions {
         display: flex;
@@ -166,7 +125,10 @@
       <button id="try-again" class="icon rotate" hidden>Try again</button>
     </section>
     <p id="writing-status" role="status"></p>
-    <button id="find-sentences" class="primary icon search" hidden>Find sentences</button>
+    <div class="actions">
+      <button id="find-sentences" class="primary icon search" hidden>Find sentences</button>
+      <button id="read-article" class="icon book" hidden>Read in Chinese</button>
+    </div>
     <footer>
       <button id="open-settings" class="quiet icon settings">Settings</button>
       <p>

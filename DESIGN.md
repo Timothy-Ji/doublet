@@ -33,11 +33,12 @@ Use color names, not raw values, so light and dark mode stay in step.
 
 ## Typography
 
-Use the system font, with a line height of 1.5.
+Use the system font for English and pinyin, and Noto Sans SC for Chinese, with a line height of 1.5.
 
 | Size | Use |
 |---|---|
-| `1.5rem` | Featured text |
+| `2rem` | Article titles |
+| `1.5rem` | Featured text, Chinese to read |
 | `1.25rem` | Headings |
 | `1rem` | Body, buttons, fields |
 | `0.8125rem` | Captions, tables, footers |
@@ -59,7 +60,8 @@ Use this scale for gaps and padding: `0.25`, `0.5`, `0.75`, `1`, `1.5`, `2rem`.
 
 - Align everything left. The side panel is a single column.
 - Full pages are up to `72rem` wide, with sections in two columns when there is `56rem` or more.
-- Keep paragraphs to a maximum width of `36rem`.
+- A page for reading gives two thirds of the width to the text. The rest is for help with it, such as a translation, level with what it explains. Its controls show only when pointed at.
+- Keep English paragraphs to a maximum width of `36rem`. Large Chinese text can be wider, up to about 30 characters a line.
 - Layouts work down to 320 px wide without scrolling sideways.
 - Give content that changes in place a fixed height, so what's around it doesn't move.
 
@@ -99,6 +101,8 @@ Disabled buttons are at 50% opacity.
 **Figures:** a number in heading size over a caption, in a box.
 
 **Charts:** thin bars with a `2px` gap, on pale `1px` lines. Only the bars are colored, never the text. Always show a legend, give exact numbers on hover, and have the same numbers in a table.
+
+**Pictures:** at most the width of the text, with `0.5rem` corners and the caption below in body size. Always on white, because charts are often see-through with dark text.
 
 **Boxes:** `--box` background, `0.75rem` padding and no border.
 

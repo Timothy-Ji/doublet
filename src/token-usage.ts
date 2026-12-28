@@ -1,4 +1,4 @@
-export type AiTask = "choose" | "write" | "check";
+export type AiTask = "choose" | "write" | "check" | "read";
 
 export type TokenUsage = {
   date: string;
