@@ -47,6 +47,8 @@ rt {
   margin-left: 0.75rem;
 }
 #word-meaning .phrase-meaning {
+  /* Keeps its Listen button above the line after it. */
+  display: flow-root;
   padding-top: 0.5rem;
   border-top: 1px solid var(--border);
 }

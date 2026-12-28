@@ -44,7 +44,7 @@ function showWord(word: SentenceWord, language: Settings["learningLanguage"], ph
     if (isOpen) return;
     button.ariaExpanded = "true";
     showWordMeaning(word, language);
-    if (phrase?.meaning) addPhraseMeaning(phrase, word);
+    if (phrase?.meaning) addPhraseMeaning(phrase, word, language);
     wordMeaning.prepend(listenButton(word.text, language));
     wordMeaning.showPopover();
     wordMeaning.scrollTop = 0;
@@ -92,10 +92,12 @@ function showWordMeaning(word: SentenceWord, language: Settings["learningLanguag
   wordMeaning.append(more);
 }
 
-function addPhraseMeaning({ text, meaning }: Phrase, word: SentenceWord) {
+function addPhraseMeaning({ text, meaning }: Phrase, word: SentenceWord, language: Settings["learningLanguage"]) {
   const phraseText = text.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}%]+$/gu, "");
   const phraseMeaning = paragraph(phraseText === word.text ? "Here:" : phraseText, meaning);
   phraseMeaning.className = "phrase-meaning";
+  // The word has its own button already.
+  if (phraseText !== word.text) phraseMeaning.prepend(listenButton(phraseText, language));
   // Above the rarer meanings, which can be long.
   wordMeaning.insertBefore(phraseMeaning, wordMeaning.querySelector("details"));
 }
