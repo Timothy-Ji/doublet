@@ -19,6 +19,10 @@
   --input: #6366f1;
   --output: #dd5630;
 }
+html {
+  /* Keeps the content in place when the scrollbar appears or disappears. */
+  scrollbar-gutter: stable;
+}
 [hidden] {
   display: none !important;
 }
