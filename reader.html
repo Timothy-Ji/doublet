@@ -132,6 +132,28 @@
       #listening-problem {
         width: 100%;
       }
+      /* The browser's own highlight is taller on punctuation than on words, so this one is drawn instead. */
+      .chinese::selection,
+      .chinese *::selection {
+        background: transparent;
+      }
+      .chinese::highlight(selected),
+      .chinese *::highlight(selected) {
+        color: var(--text);
+        /* Light enough to read the pinyin, which it partly covers. */
+        background: light-dark(
+          color-mix(in srgb, Highlight 35%, var(--background)),
+          color-mix(in srgb, Highlight 65%, var(--background))
+        );
+      }
+      .chinese rt::highlight(selected) {
+        background: transparent;
+      }
+      /* The word under the mouse would stand out from the rest of the selection. */
+      .selecting .chinese .word:hover,
+      .selecting .chinese .phrase:has(.word:hover) {
+        background: none;
+      }
       #selection-menu {
         position: absolute;
         inset: auto;

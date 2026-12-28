@@ -31,13 +31,32 @@ export function connectSelectionMenu(
     placeMenu();
   }
 
+  // Edge shows its own menu over this one, unless the mouse release that ends the selecting is blocked.
+  // Other releases aren't, because clicking selected text clears the selection that way.
+  let hasSelected = false;
+  document.addEventListener("pointerdown", () => (hasSelected = false));
+  document.addEventListener("mouseup", (event) => {
+    if (hasSelected && selectedChinese().length > 0) event.preventDefault();
+  });
+
   // After the click, because clicking selected text clears the selection only then.
   document.addEventListener("pointerup", () => setTimeout(showMenu));
   document.addEventListener("keyup", ({ key, shiftKey, ctrlKey, metaKey }) => {
     if (shiftKey || ctrlKey || metaKey || ["Shift", "Control", "Meta"].includes(key)) showMenu();
   });
   document.addEventListener("selectionchange", () => {
-    if (getSelection()!.isCollapsed) menu.hidePopover();
+    hasSelected = true;
+    const selection = getSelection()!;
+    document.body.classList.toggle("selecting", !selection.isCollapsed);
+    if (selection.isCollapsed) {
+      menu.hidePopover();
+      CSS.highlights.delete("selected");
+      return;
+    }
+    const highlight = new Highlight(selection.getRangeAt(0));
+    // Over the listening highlights.
+    highlight.priority = 1;
+    CSS.highlights.set("selected", highlight);
   });
   document.addEventListener("keydown", ({ key }) => {
     if (key === "Escape" && menu.matches(":popover-open")) getSelection()!.removeAllRanges();
