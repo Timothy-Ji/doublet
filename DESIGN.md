@@ -78,6 +78,8 @@ Disabled buttons are at 50% opacity.
 
 **Boxes:** `--box` background, `0.75rem` padding and no border.
 
+**Popups:** for a short explanation of one thing on the screen. Attach it to what it explains, and highlight that. `--background` with a `--control-border` outline, at most `15rem` wide, so it hides as little as possible. It closes with Escape or a click anywhere else.
+
 **Highlights:** a light accent tint. Add an underline when the highlight sits inside other text.
 
 **Status:** `--text` for progress and instructions, `--missed` for errors, placed near what they relate to.

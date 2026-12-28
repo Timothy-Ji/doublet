@@ -16,15 +16,22 @@
         font-size: 1.75rem;
         line-height: 1.9;
       }
+      /* The underlines show that words can be clicked, and the gaps show where each one ends. */
       #translation .word {
+        margin-inline: 0.0625rem;
         padding: 0;
         border: 0;
-        border-radius: 0.25rem;
+        border-bottom: 2px dotted var(--control-border);
+        border-radius: 0;
         background: none;
+        line-height: 1.6;
       }
       #translation .word:hover,
-      #translation .word[aria-pressed="true"] {
+      #translation .word[aria-expanded="true"] {
         background: color-mix(in srgb, var(--accent) 20%, transparent);
+      }
+      .word[aria-expanded="true"] {
+        anchor-name: --clicked-word;
       }
       /* Hidden pinyin keeps its space, so showing it doesn't move the sentence. */
       rt {
@@ -39,14 +46,22 @@
       #try-again {
         justify-self: start;
       }
-      /* A fixed height, so looking up a word doesn't move the answer box. */
+      /* It floats over the panel, so looking up a word doesn't move anything. Above the word, it covers what's already read. */
       #word-meaning {
+        position-anchor: --clicked-word;
+        position-area: top span-all;
+        position-try-fallbacks: flip-block;
         box-sizing: border-box;
-        height: 8rem;
+        width: max-content;
+        max-width: 15rem;
+        max-height: 10rem;
+        margin: 0.25rem 1rem;
         overflow-y: auto;
-        padding: 0.75rem;
+        padding: 0.5rem 0.75rem;
+        border: 1px solid var(--control-border);
         border-radius: 0.5rem;
-        background: var(--box);
+        color: var(--text);
+        background: var(--background);
       }
       #word-meaning p + p,
       #word-meaning details {
@@ -110,8 +125,11 @@
   <body>
     <section id="exercise" hidden>
       <p id="translation"></p>
+      <div id="word-meaning" role="status" popover="manual"></div>
       <button id="toggle-pinyin" class="quiet">Show pinyin</button>
-      <div id="word-meaning" role="status"></div>
+      <p id="dictionary-error" class="error" hidden>
+        Pinyin and word meanings aren't available because the dictionary didn't load. Close and reopen this panel to try again.
+      </p>
       <form id="answer-form">
         <label for="answer">What does it mean in English?</label>
         <textarea id="answer" rows="2"></textarea>

@@ -16,6 +16,7 @@ const writingStatus = document.querySelector("#writing-status")!;
 const findSentencesButton = document.querySelector<HTMLButtonElement>("#find-sentences")!;
 const exerciseSection = document.querySelector<HTMLElement>("#exercise")!;
 const translation = document.querySelector<HTMLElement>("#translation")!;
+const dictionaryError = document.querySelector<HTMLElement>("#dictionary-error")!;
 const togglePinyinButton = document.querySelector<HTMLButtonElement>("#toggle-pinyin")!;
 const wordMeaning = document.querySelector<HTMLElement>("#word-meaning")!;
 const originalSentence = document.querySelector("#original-sentence")!;
@@ -162,15 +163,14 @@ async function showExercise(exercise: Exercise) {
   currentProgress = progress;
   translation.lang = learningLanguage;
   setPinyinShown(false);
+  hideWordMeaning();
   togglePinyinButton.hidden = !dictionary;
+  dictionaryError.hidden = Boolean(dictionary);
   if (dictionary) {
     const words = lookUpSentence(dictionary, exercise.translation, exercise.words);
     translation.replaceChildren(...words.map((word) => showWord(word, learningLanguage)));
-    wordMeaning.textContent = "Click a word to see what it means.";
   } else {
     translation.textContent = exercise.translation;
-    wordMeaning.textContent =
-      "Pinyin and word meanings aren't available because the dictionary didn't load. Close and reopen this panel to try again.";
   }
   originalSentence.textContent = exercise.originalSentence;
   answerInput.value = progress.answer;
@@ -195,18 +195,29 @@ function showWord(word: SentenceWord, language: Settings["learningLanguage"]): H
   if (word.entries.length === 0 && word.parts.length === 0) return word.text;
   const button = document.createElement("button");
   button.className = "word";
+  button.ariaExpanded = "false";
   const ruby = document.createElement("ruby");
   const pinyin = document.createElement("rt");
   pinyin.textContent = word.pinyin;
   ruby.append(word.text, pinyin);
   button.append(ruby);
   button.addEventListener("click", () => {
-    translation.querySelector('[aria-pressed="true"]')?.removeAttribute("aria-pressed");
-    button.setAttribute("aria-pressed", "true");
+    const isOpen = button.ariaExpanded === "true";
+    hideWordMeaning();
+    if (isOpen) return;
+    button.ariaExpanded = "true";
     showWordMeaning(word, language);
+    wordMeaning.showPopover();
     wordMeaning.scrollTop = 0;
+    fadeIn(wordMeaning);
   });
   return button;
+}
+
+function hideWordMeaning() {
+  wordMeaning.hidePopover();
+  const openWord = translation.querySelector('[aria-expanded="true"]');
+  if (openWord) openWord.ariaExpanded = "false";
 }
 
 function fadeIn(element: HTMLElement) {
@@ -337,6 +348,14 @@ tryAgainButton.addEventListener("click", () => {
   const { exercise } = currentProgress!;
   progressBySentence.delete(exercise.originalSentence);
   showExercise(exercise);
+});
+
+document.addEventListener("click", ({ target }) => {
+  if (!(target as Element).closest(".word, #word-meaning")) hideWordMeaning();
+});
+
+document.addEventListener("keydown", ({ key }) => {
+  if (key === "Escape") hideWordMeaning();
 });
 
 togglePinyinButton.addEventListener("click", () => {
