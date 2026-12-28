@@ -126,18 +126,17 @@ async function swapSelection(visit: number) {
   const { result: selectedSentences, documentId } = await runInPage(collectSelectedSentences, []);
   if (visit !== currentVisit) return;
   if (!selectedSentences?.length) throw new Error("Select some English text in the article first.");
+  // Kept small on purpose: the English around a swapped sentence is what helps the reader work it out.
+  if (selectedSentences.length > 3) throw new Error("Select up to three sentences at a time.");
 
   const swappable = selectedSentences.filter(({ sentence, canSwap }) => canSwap && sentence.length <= 500);
   if (swappable.length === 0) {
     throw new Error("Doublet can't swap sentences that are very long or have links or formatting in them. Select another one.");
   }
-  // Each sentence is an AI request, so selecting a whole page by accident could get expensive.
-  const picks = swappable.slice(0, 20);
   const skippedCount = selectedSentences.length - swappable.length;
-  if (skippedCount > 0) selectionNote = ` Skipped ${skippedCount} that were very long or had links or formatting.`;
-  if (picks.length < swappable.length) selectionNote += " Select the rest to add more.";
-  for (const { sentence } of picks) pickedSentences.add(sentence);
-  waitingSentences = [...picks, ...waitingSentences.filter((waiting) => !picks.some((pick) => pick.sentence === waiting.sentence))];
+  if (skippedCount > 0) selectionNote = ` Skipped ${skippedCount} (very long, or with links or formatting).`;
+  for (const { sentence } of swappable) pickedSentences.add(sentence);
+  waitingSentences = [...swappable, ...waitingSentences.filter((waiting) => !swappable.some((pick) => pick.sentence === waiting.sentence))];
   if (writing) showWorking(writingStatus, "Your selection is next…");
   await writeWaitingSentences(settings, documentId, visit);
 }
