@@ -1,10 +1,12 @@
 # Doublet
 
-A Chrome extension for learning languages, written in TypeScript and built with Vite. See `README.md` for setup and usage. Follow `DESIGN.md` for visual styling.
+A Chrome extension for learning Chinese by reading English articles in it, written in TypeScript and built with Vite. See `README.md` for setup and usage. Follow `DESIGN.md` for visual styling.
+
+Sentence practice, which swaps sentences inside an article and checks the reader's answers, is hidden for now but still works. The Find sentences button and the "Swap with Doublet" right-click menu were its only ways in.
 
 - `public/manifest.json`: the extension manifest, copied into `dist/` as is
-- `src/background.ts`: opens the side panel when the toolbar icon, a swapped sentence or the right-click menu is clicked
-- `sidepanel.html` and `src/sidepanel.ts`: the side panel, which runs the sentence swap and the exercise
+- `src/background.ts`: opens the side panel when the toolbar icon is clicked, or for sentence practice
+- `sidepanel.html` and `src/sidepanel.ts`: the side panel, which opens an article for reading and runs sentence practice
 - `src/page.ts`: the functions Chrome runs inside the article
 - `reader.html` and `src/reader.ts`: the reading page, which translates a whole article as the reader goes
 - `src/article.ts`: finds the text of an article in a page, and keeps it with its translation until the browser closes

@@ -28,6 +28,7 @@ const explanation = document.querySelector("#explanation")!;
 const tryAgainButton = document.querySelector<HTMLButtonElement>("#try-again")!;
 const openSettingsButton = document.querySelector("#open-settings")!;
 
+const introduction = "Read this article in Chinese, with help for the words you don't know.";
 const tabId = Number(new URLSearchParams(location.search).get("tabId"));
 
 // Without the dictionary the exercise still works, just without pinyin and word meanings.
@@ -95,7 +96,6 @@ async function followPage() {
   progressBySentence.clear();
   currentProgress = undefined;
   exerciseSection.hidden = true;
-  findSentencesButton.hidden = !page;
   readArticleButton.hidden = !page;
   findSentencesButton.disabled = false;
   findSentencesButton.textContent = "Find sentences";
@@ -103,7 +103,7 @@ async function followPage() {
   showStatus(
     writingStatus,
     page
-      ? "Turn a few sentences on this page into the language you're learning."
+      ? introduction
       : "To use Doublet on this page, click its icon in the toolbar.",
   );
 }
@@ -130,6 +130,8 @@ async function readArticle(visit: number) {
   if (!isAlreadySaved) await saveArticle({ url: page.url, language, parts });
   const readerUrl = chrome.runtime.getURL(`reader.html?url=${encodeURIComponent(page.url)}`);
   await chrome.tabs.create({ url: readerUrl, openerTabId: tabId });
+  // Clears an error from an earlier try.
+  showStatus(writingStatus, introduction);
 }
 
 async function swapSelection(visit: number) {

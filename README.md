@@ -1,8 +1,8 @@
 # Doublet
 
-A Chrome extension that helps you learn a language from what you're already reading online. Chinese is the first supported language.
+A Chrome extension that helps you learn Chinese from what you're already reading online. It turns an English article into Chinese on a clean page, with help for the words and phrases you don't know.
 
-It's at an early stage. You can practice single sentences inside an English article, or read the whole article in Chinese.
+It's at an early stage.
 
 ## Install
 
@@ -17,29 +17,15 @@ Then open `chrome://extensions`, turn on Developer mode, choose "Load unpacked" 
 
 After rebuilding, click the reload button on Doublet's card in `chrome://extensions`. Otherwise Chrome keeps using the old manifest, and new pages or permissions won't work.
 
-## Practice
+## Read an article
 
-1. Open an article in English and click the Doublet icon. The side panel opens for that tab.
-2. Click Find sentences. The AI chooses up to five good ones, spread from where you are to the end of the article, and Doublet swaps each for its translation in the language you're learning.
-3. Keep reading. When you reach an underlined sentence, use the text around it to work out what it means, then click it.
-4. In the side panel, click any word for its main meanings, with the rest under More, or show the pinyin if you need it.
-5. Write what the sentence means, or click Show answer. You get a verdict, the parts you understood or missed, and the original sentence.
-
-Finished sentences are colored by how well you did, from green to rose, or gray if you only looked at the answer. Click one to see your result, or Try again to redo it. Add more swaps extra sentences further down. Refreshing or leaving the page clears the panel.
-
-To choose sentences yourself, select up to three, right-click and choose "Swap with Doublet". Each is swapped separately. Selecting part of a sentence swaps all of it. Your picks go ahead of any sentences Doublet is still adding. Very long sentences, and ones with links or formatting in them, can't be swapped.
-
-Each click on Find sentences sends up to 6,000 characters of sentences from the page to your AI server, then the full paragraph around each chosen sentence. Checking an answer sends that paragraph again. Swapping a selection sends the sentences you selected and the paragraphs around them. Don't use Doublet on private pages.
-
-## Read a whole article
-
-Click Read in Chinese in the side panel. A new tab opens with the article translated in full, without the site's menus and ads. Pictures keep their place, with translated captions, and code is shown unchanged.
+Open an article in English, click the Doublet icon, then click Read in Chinese in the side panel. A new tab opens with the article translated in full, without the site's menus and ads. Pictures keep their place, with translated captions, and code is shown unchanged.
 
 - Click a word for its pinyin and meaning, and what the phrase around it means here. The AI writes the phrase's English, so it can be wrong now and then.
 - Click Display at the top to show the pinyin for the whole article or change the text size. Doublet remembers your choices.
 - Point at a paragraph and click Show original to see its original text.
 
-Doublet translates a little ahead of where you're reading, one paragraph per request, so you don't pay for the rest of an article you leave. Each request sends that paragraph, the one before it and the title to your AI server. Translations are kept until you close the browser, so refreshing or reopening the article doesn't translate it again.
+Doublet translates a little ahead of where you're reading, one paragraph per request, so you don't pay for the rest of an article you leave. Each request sends that paragraph, the one before it and the title to your AI server, so don't use Doublet on private pages. Translations are kept until you close the browser, so refreshing or reopening the article doesn't translate it again.
 
 Finding the article's text doesn't work on every page. Tables, videos and interactive charts are always left out, and some pages lose a picture or a paragraph, or keep a stray line. Pictures load from the original site.
 
@@ -51,7 +37,7 @@ Pick your server, enter its API key if it needs one, and click Refresh to choose
 
 Your API key is stored unencrypted in your browser profile and sent only to the AI server URL you enter.
 
-The Usage page, next to Settings, shows how many tokens Doublet has used, by task and model for each day, week or month, and lists the latest 200 requests. The list has no text from your articles or answers.
+The Usage page, next to Settings, shows how many tokens Doublet has used, by task and model for each day, week or month, and lists the latest 200 requests. The list has no text from your articles.
 
 ### Ollama
 

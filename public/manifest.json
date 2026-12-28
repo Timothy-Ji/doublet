@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Doublet",
   "version": "0.1.0",
-  "description": "An AI-powered language learning assistant.",
+  "description": "Read English articles in Chinese, with help for the words you don't know.",
   "icons": {
     "16": "icons/icon-16.png",
     "20": "icons/icon-20.png",

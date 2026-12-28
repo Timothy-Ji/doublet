@@ -15,12 +15,8 @@ chrome.action.onClicked.addListener((tab) => {
 });
 
 chrome.runtime.onInstalled.addListener(() => {
-  chrome.contextMenus.create({
-    id: "swap-selection",
-    title: "Swap with Doublet",
-    contexts: ["selection"],
-    documentUrlPatterns: ["http://*/*", "https://*/*"],
-  });
+  // Sentence practice is hidden for now. An older version may have added its menu item.
+  chrome.contextMenus.removeAll();
 });
 
 chrome.contextMenus.onClicked.addListener((_info, tab) => {
