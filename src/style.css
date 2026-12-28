@@ -1,0 +1,101 @@
+:root {
+  color-scheme: light dark;
+  --text: light-dark(#1f1b1a, #f3eeec);
+  --quiet-text: light-dark(#574f4c, #bdb3af);
+  --background: light-dark(#ffffff, #1d1a19);
+  --box: light-dark(#f1e9e5, #332d2a);
+  --border: light-dark(#cbbfba, #5a514d);
+  --control-border: light-dark(#857b76, #8c817b);
+  --accent: light-dark(#c2410c, #f97352);
+  --button: light-dark(#f9d3c3, #5c3526);
+  --button-text: light-dark(#7c2d12, #ffd0bf);
+  --good: light-dark(#15803d, #6cd08d);
+  --missed: light-dark(#b91c1c, #ff8f85);
+}
+[hidden] {
+  display: none !important;
+}
+body {
+  margin: 0;
+  padding: 1rem;
+  font: 1rem/1.5 system-ui, sans-serif;
+  color: var(--text);
+  background: var(--background);
+}
+p {
+  margin: 0;
+}
+button {
+  padding: 0.5rem 1rem;
+  border: 1px solid var(--control-border);
+  border-radius: 0.5rem;
+  font: inherit;
+  color: inherit;
+  background: none;
+  cursor: pointer;
+}
+button:hover {
+  background: var(--box);
+}
+button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+button.primary {
+  border-color: transparent;
+  color: var(--button-text);
+  background: var(--button);
+}
+button.quiet {
+  padding: 0;
+  border: 0;
+  color: var(--quiet-text);
+  background: none;
+  text-decoration: underline;
+}
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+h1,
+h2 {
+  margin: 0;
+  font-size: 1.25rem;
+}
+label {
+  display: block;
+  font-weight: 600;
+}
+input,
+select,
+textarea {
+  box-sizing: border-box;
+  width: 100%;
+  margin-top: 0.5rem;
+  padding: 0.5rem;
+  border: 1px solid var(--control-border);
+  border-radius: 0.5rem;
+  font: inherit;
+  font-weight: normal;
+  color: inherit;
+  background: var(--background);
+}
+textarea {
+  resize: vertical;
+}
+/* Chrome already indents the text in menus. */
+select {
+  padding-inline: 0.25rem;
+}
+/* Thinner than the usual outline, because fields already have an edge. */
+:is(input, select, textarea):focus-visible {
+  outline-width: 1px;
+  outline-offset: -1px;
+}
+/* Keeps an empty status on the page for screen readers, without leaving a gap for it. */
+[role="status"]:empty {
+  position: absolute;
+}
+.error {
+  color: var(--missed);
+}

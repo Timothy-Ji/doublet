@@ -1,5 +1,6 @@
 import { listAiModels } from "./ai";
 import { loadSettings, saveSettings, type Settings } from "./settings";
+import { showError, showStatus } from "./status";
 import { loadTokenUsage } from "./token-usage";
 
 const settingsForm = document.querySelector("#settings-form")!;
@@ -36,15 +37,16 @@ function showAiModels(models: string[], selectedModel: string) {
     ...models.map((model) => new Option(model, model)),
   );
   aiModelSelect.value = models.includes(selectedModel) ? selectedModel : "";
-  findAiModelsStatus.textContent = "";
+  showStatus(findAiModelsStatus, "");
 }
 
 async function findAiModels(getServerAccess: (access: chrome.permissions.Permissions) => Promise<boolean>) {
   const aiServerUrl = aiServerUrlInput.value.trim();
   const aiServerApiKey = aiServerApiKeyInput.value.trim();
-  findAiModelsStatus.textContent = "Finding models…";
+  showStatus(findAiModelsStatus, "Finding models…");
 
   let message: string;
+  let show = showStatus;
   try {
     if (!(await getServerAccess(serverAccess(aiServerUrl)))) {
       message = "Click Find models and allow access to see what this server offers.";
@@ -57,8 +59,9 @@ async function findAiModels(getServerAccess: (access: chrome.permissions.Permiss
     }
   } catch (error) {
     message = (error as Error).message;
+    show = showError;
   }
-  if (aiServerUrl === aiServerUrlInput.value.trim()) findAiModelsStatus.textContent = message;
+  if (aiServerUrl === aiServerUrlInput.value.trim()) show(findAiModelsStatus, message);
 }
 
 async function saveForm() {
@@ -76,7 +79,7 @@ async function saveForm() {
   await saveSettings(settings);
   if (!hasServerAccess) throw new Error(`Saved, but Doublet needs your permission to contact ${settings.aiServerUrl}.`);
 
-  saveStatus.textContent = "Saved.";
+  showStatus(saveStatus, "Saved.");
 }
 
 const taskNames = {
@@ -141,11 +144,11 @@ findAiModelsButton.addEventListener("click", () => findAiModels(chrome.permissio
 settingsForm.addEventListener("submit", async (event) => {
   event.preventDefault();
   saveButton.disabled = true;
-  saveStatus.textContent = "";
+  showStatus(saveStatus, "");
   try {
     await saveForm();
   } catch (error) {
-    saveStatus.textContent = (error as Error).message;
+    showError(saveStatus, (error as Error).message);
   } finally {
     saveButton.disabled = false;
   }

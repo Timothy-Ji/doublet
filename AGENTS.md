@@ -12,6 +12,8 @@ A Chrome extension for learning languages, written in TypeScript and built with 
 - `public/cedict.txt`: the CC-CEDICT dictionary, kept unmodified (10 MB, so don't read it whole)
 - `src/panel-request.ts`: the message from the background script to the side panel
 - `options.html` and `src/options.ts`: the settings page
+- `src/style.css`: the colors and basic styles both screens share
+- `src/status.ts`: shows status messages and errors
 - `src/settings.ts`: loads and saves the settings in `chrome.storage.local`
 - `src/ai.ts`: the only place that calls the AI provider
 

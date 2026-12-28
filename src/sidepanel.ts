@@ -10,6 +10,7 @@ import { chooseSentences, reviewAnswer, writeExercise, type AnswerReview, type E
 import { collectSentences, hasSwappedSentence, markFinished, swapSentence } from "./page";
 import type { PanelRequest } from "./panel-request";
 import { loadSettings, type Settings } from "./settings";
+import { showError, showStatus } from "./status";
 
 const writingStatus = document.querySelector("#writing-status")!;
 const findSentencesButton = document.querySelector<HTMLButtonElement>("#find-sentences")!;
@@ -77,9 +78,12 @@ async function followPage() {
   findSentencesButton.disabled = false;
   findSentencesButton.textContent = "Find sentences";
   findSentencesButton.className = "primary";
-  writingStatus.textContent = page
-    ? "Swap a few sentences on this page for simpler ones in the language you're learning."
-    : "To use Doublet on this page, click its icon in the toolbar.";
+  showStatus(
+    writingStatus,
+    page
+      ? "Swap a few sentences on this page for simpler ones in the language you're learning."
+      : "To use Doublet on this page, click its icon in the toolbar.",
+  );
 }
 
 async function loadReadySettings() {
@@ -94,11 +98,11 @@ async function practiceSelection(selectedText: string, request: number) {
   if (!/[a-z]/i.test(text)) throw new Error("Select some English text to practice.");
   if (text.length > 500) throw new Error("That's a lot of text. Select one or two sentences.");
 
-  writingStatus.textContent = "Writing a sentence from your selection…";
+  showStatus(writingStatus, "Writing a sentence from your selection…");
   const exercise = await writeExercise(settings, text, text);
   if (request !== latestRequest) return;
   await showExercise(exercise);
-  writingStatus.textContent = "";
+  showStatus(writingStatus, "");
 }
 
 async function findSentences(request: number) {
@@ -108,14 +112,14 @@ async function findSentences(request: number) {
     throw new Error("No suitable sentences from here down. Scroll up and try again, or select some text and right-click it.");
   }
 
-  writingStatus.textContent = "Choosing sentences from this page…";
+  showStatus(writingStatus, "Choosing sentences from this page…");
   const chosenSentences = await chooseSentences(settings, pageSentences);
   if (request !== latestRequest) return;
 
   let lastError: unknown;
   let addedCount = 0;
   for (const [index, { sentence, paragraph }] of chosenSentences.entries()) {
-    writingStatus.textContent = `Writing sentence ${index + 1} of ${chosenSentences.length}. You can start reading.`;
+    showStatus(writingStatus, `Writing sentence ${index + 1} of ${chosenSentences.length}. You can start reading.`);
     try {
       const exercise = await writeExercise(settings, sentence, paragraph);
       if (request !== latestRequest) return;
@@ -130,7 +134,7 @@ async function findSentences(request: number) {
   if (addedCount === 0) throw lastError ?? new Error("The page changed before the sentences were ready. Try again.");
   findSentencesButton.textContent = "Add more";
   findSentencesButton.className = "";
-  writingStatus.textContent = `Added ${addedCount} ${addedCount === 1 ? "sentence" : "sentences"} to the article. Keep reading, and click one when you reach it.`;
+  showStatus(writingStatus, `Added ${addedCount} ${addedCount === 1 ? "sentence" : "sentences"} to the article. Keep reading, and click one when you reach it.`);
 }
 
 async function showExercise(exercise: Exercise) {
@@ -157,7 +161,7 @@ async function showExercise(exercise: Exercise) {
   answerSection.hidden = true;
   answerInput.value = "";
   checkAnswerButton.disabled = false;
-  reviewStatus.textContent = "";
+  showStatus(reviewStatus, "");
   reviewSection.hidden = true;
   exerciseSection.hidden = false;
   fadeIn(exerciseSection);
@@ -259,7 +263,7 @@ async function runLatest(task: (request: number) => Promise<void>) {
   try {
     await task(request);
   } catch (error) {
-    if (request === latestRequest) writingStatus.textContent = (error as Error).message;
+    if (request === latestRequest) showError(writingStatus, (error as Error).message);
   }
   if (request === latestRequest) findSentencesButton.disabled = false;
 }
@@ -271,24 +275,23 @@ answerForm.addEventListener("submit", async (event) => {
   const exercise = currentExercise!;
   const answer = answerInput.value.trim();
   if (!answer) {
-    reviewStatus.textContent = "Write what you think it means first.";
+    showStatus(reviewStatus, "Write what you think it means first.");
     return;
   }
 
   checkAnswerButton.disabled = true;
-  reviewStatus.textContent = "Checking your answer…";
+  showStatus(reviewStatus, "Checking your answer…");
   reviewSection.hidden = true;
   let review: AnswerReview | undefined;
-  let errorMessage = "";
   try {
     review = await reviewAnswer(await loadSettings(), exercise, answer);
   } catch (error) {
-    errorMessage = (error as Error).message;
+    if (currentExercise === exercise) showError(reviewStatus, (error as Error).message);
   }
   // The reader may have moved on to another sentence while waiting.
   if (currentExercise !== exercise) return;
-  reviewStatus.textContent = errorMessage;
   if (review) {
+    showStatus(reviewStatus, "");
     showReview(review, answer);
     finishExercise();
   }

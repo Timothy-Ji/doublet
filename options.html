@@ -3,39 +3,38 @@
   <head>
     <meta charset="utf-8" />
     <title>Doublet settings</title>
+    <link rel="stylesheet" href="/src/style.css" />
     <style>
-      body {
+      main {
         max-width: 36rem;
-        margin: 2rem auto;
-        padding: 0 1rem;
-        font: 1rem system-ui, sans-serif;
+        margin: 1rem auto;
       }
-      label {
-        display: block;
-        margin-top: 1rem;
-      }
-      input,
-      select {
-        box-sizing: border-box;
-        width: 100%;
-        margin-top: 0.25rem;
-        padding: 0.5rem;
-        font: inherit;
-      }
-      button {
+      form,
+      section {
+        display: grid;
+        gap: 1rem;
         margin-top: 1.5rem;
-        padding: 0.5rem 1rem;
-        font: inherit;
+      }
+      section {
+        padding-top: 1.5rem;
+        border-top: 1px solid var(--border);
+      }
+      form button {
+        justify-self: start;
+      }
+      /* Long model names can make the table wider than a small window. */
+      #token-usage {
+        overflow-x: auto;
       }
       table {
         width: 100%;
         border-collapse: collapse;
-        font-size: 0.875rem;
+        font-size: 0.8125rem;
       }
       th,
       td {
-        padding: 0.375rem;
-        border-bottom: 1px solid #ccc;
+        padding: 0.5rem;
+        border-bottom: 1px solid var(--border);
         text-align: left;
       }
       .number {
@@ -45,53 +44,63 @@
       tfoot {
         font-weight: bold;
       }
+      .caption {
+        font-size: 0.8125rem;
+        color: var(--quiet-text);
+      }
     </style>
   </head>
   <body>
-    <h1>Doublet settings</h1>
-    <form id="settings-form" novalidate>
-      <label>
-        AI server
-        <select id="ai-server-preset">
-          <option value="http://localhost:11434/v1">Ollama (localhost:11434)</option>
-          <option value="https://api.openai.com/v1">OpenAI</option>
-          <option value="https://openrouter.ai/api/v1">OpenRouter</option>
-          <option value="">Other</option>
-        </select>
-      </label>
-      <label>AI server URL <input id="ai-server-url" type="url" /></label>
-      <label>AI server API key <input id="ai-server-api-key" type="password" autocomplete="off" /></label>
-      <p><small>Your key is stored unencrypted in this browser profile and sent only to the AI server above.</small></p>
-      <label>AI model <select id="ai-model"></select></label>
-      <button id="find-ai-models" type="button">Find models</button>
-      <span id="find-ai-models-status" role="status"></span>
-      <label>
-        Language you're learning
-        <select id="learning-language">
-          <option value="zh-Hans">Chinese (Simplified)</option>
-          <option value="zh-Hant">Chinese (Traditional)</option>
-        </select>
-      </label>
-      <button id="save-settings" disabled>Save</button>
-    </form>
-    <p id="save-status" role="status"></p>
-    <h2>Token usage</h2>
-    <p id="no-token-usage">Nothing yet. Usage appears here after your first exercise.</p>
-    <table id="token-usage" hidden>
-      <thead>
-        <tr>
-          <th>Date</th>
-          <th>Task</th>
-          <th>Model</th>
-          <th class="number">Requests</th>
-          <th class="number">Input</th>
-          <th class="number">Output</th>
-        </tr>
-      </thead>
-      <tbody id="token-usage-rows"></tbody>
-      <tfoot id="token-usage-total"></tfoot>
-    </table>
-    <p><small>Counted in this browser from what the AI server reports. Output includes hidden reasoning.</small></p>
+    <main>
+      <h1>Doublet settings</h1>
+      <form id="settings-form" novalidate>
+        <label>
+          AI server
+          <select id="ai-server-preset">
+            <option value="http://localhost:11434/v1">Ollama (localhost:11434)</option>
+            <option value="https://api.openai.com/v1">OpenAI</option>
+            <option value="https://openrouter.ai/api/v1">OpenRouter</option>
+            <option value="">Other</option>
+          </select>
+        </label>
+        <label>AI server URL <input id="ai-server-url" type="url" /></label>
+        <label>AI server API key <input id="ai-server-api-key" type="password" autocomplete="off" /></label>
+        <p>Your key is stored unencrypted in this browser profile and sent only to the AI server above.</p>
+        <label>AI model <select id="ai-model"></select></label>
+        <button id="find-ai-models" type="button">Find models</button>
+        <p id="find-ai-models-status" role="status"></p>
+        <label>
+          Language you're learning
+          <select id="learning-language">
+            <option value="zh-Hans">Chinese (Simplified)</option>
+            <option value="zh-Hant">Chinese (Traditional)</option>
+          </select>
+        </label>
+        <button id="save-settings" class="primary" disabled>Save</button>
+        <p id="save-status" role="status"></p>
+      </form>
+      <section>
+        <h2>Token usage</h2>
+        <p id="no-token-usage">Nothing yet. Usage appears here after your first exercise.</p>
+        <div id="token-usage" hidden>
+          <table>
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Task</th>
+                <th>Model</th>
+                <th class="number">Requests</th>
+                <th class="number">Input</th>
+                <th class="number">Output</th>
+              </tr>
+            </thead>
+            <tbody id="token-usage-rows"></tbody>
+            <tfoot id="token-usage-total"></tfoot>
+          </table>
+        </div>
+        <p class="caption">Counted in this browser from what the AI server reports. Output includes hidden reasoning.</p>
+      </section>
+    </main>
     <script type="module" src="/src/options.ts"></script>
   </body>
 </html>
