@@ -11,8 +11,10 @@ export function addWords(
   language: Settings["learningLanguage"],
   phrase?: Phrase,
 ) {
+  let start = 0;
   for (const word of words) {
-    const shownWord = showWord(word, language, phrase);
+    const shownWord = showWord(word, start, language, phrase);
+    start += word.text.length;
     // Without this, a comma or period can start a line, away from the word before it.
     if (/^[\p{Pe}\p{Pf}\p{Po}]/u.test(word.text) && container.lastChild instanceof Element) {
       container.lastChild.append(shownWord);
@@ -28,7 +30,12 @@ export function addWords(
   }
 }
 
-function showWord(word: SentenceWord, language: Settings["learningLanguage"], phrase?: Phrase): HTMLElement | string {
+function showWord(
+  word: SentenceWord,
+  start: number,
+  language: Settings["learningLanguage"],
+  phrase?: Phrase,
+): HTMLElement | string {
   if (word.entries.length === 0 && word.parts.length === 0) return word.text;
   const button = document.createElement("button");
   button.className = "word";
@@ -45,7 +52,7 @@ function showWord(word: SentenceWord, language: Settings["learningLanguage"], ph
     button.ariaExpanded = "true";
     showWordMeaning(word, language);
     wordMeaning.prepend(listenButton(word.text, language));
-    if (phrase?.meaning) addPhraseTab(phrase, language);
+    if (phrase?.meaning) addPhraseTab(phrase, word, start, language);
     wordMeaning.showPopover();
     wordMeaning.scrollTop = 0;
     fadeIn(wordMeaning);
@@ -92,13 +99,24 @@ function showWordMeaning(word: SentenceWord, language: Settings["learningLanguag
   wordMeaning.append(more);
 }
 
-function addPhraseTab({ text, meaning }: Phrase, language: Settings["learningLanguage"]) {
+function addPhraseTab(
+  { text, meaning }: Phrase,
+  word: SentenceWord,
+  wordStart: number,
+  language: Settings["learningLanguage"],
+) {
   const wordPart = document.createElement("div");
   wordPart.append(...wordMeaning.childNodes);
 
   const phraseText = text.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}%]+$/gu, "");
   const phrasePart = paragraph(phraseText, meaning);
   phrasePart.className = "phrase-meaning";
+  // By its place, because a phrase can have the same word twice.
+  const start = wordStart - text.search(/[\p{L}\p{N}]/u);
+  const end = start + word.text.length;
+  const clickedWord = document.createElement("mark");
+  clickedWord.textContent = word.text;
+  phrasePart.querySelector("strong")!.replaceChildren(phraseText.slice(0, start), clickedWord, phraseText.slice(end));
   phrasePart.prepend(listenButton(phraseText, language));
 
   const tabs = document.createElement("fieldset");
