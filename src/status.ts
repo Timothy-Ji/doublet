@@ -1,9 +1,14 @@
 export function showStatus(element: Element, message: string) {
   element.textContent = message;
-  element.classList.remove("error");
+  element.className = "";
+}
+
+export function showWorking(element: Element, message: string) {
+  element.textContent = message;
+  element.className = "working";
 }
 
 export function showError(element: Element, message: string) {
   element.textContent = message;
-  element.classList.add("error");
+  element.className = "error";
 }

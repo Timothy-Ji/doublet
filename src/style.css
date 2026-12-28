@@ -11,6 +11,11 @@
   --button-text: light-dark(#7c2d12, #ffd0bf);
   --good: light-dark(#15803d, #6cd08d);
   --missed: light-dark(#b91c1c, #ff8f85);
+  /* The same as in page.ts, which can't read these from inside an article. */
+  --correct: #1f9348;
+  --mostly-correct: #6b8e14;
+  --partly-correct: #b07d0c;
+  --not-quite: #cf4a68;
 }
 [hidden] {
   display: none !important;
@@ -26,7 +31,7 @@ p {
   margin: 0;
 }
 button {
-  padding: 0.5rem 1rem;
+  padding: 0.5rem 0.75rem;
   border: 1px solid var(--control-border);
   border-radius: 0.5rem;
   font: inherit;
@@ -97,5 +102,52 @@ select {
   position: absolute;
 }
 .error {
+  --icon: url("lucide-static/icons/circle-alert.svg");
   color: var(--missed);
+}
+.working {
+  --icon: url("lucide-static/icons/loader-circle.svg");
+}
+.icon,
+.error,
+.working {
+  display: flex;
+  gap: 0.5rem;
+}
+/* Used as a mask, so an icon takes the color of its text. One line tall, so it stays beside the first line. */
+:is(.icon, .error, .working)::before {
+  content: "";
+  flex: none;
+  width: max(1rem, 1em);
+  height: 1lh;
+  background: currentColor;
+  mask: var(--icon) center / contain no-repeat;
+}
+.search {
+  --icon: url("lucide-static/icons/search.svg");
+}
+.plus {
+  --icon: url("lucide-static/icons/plus.svg");
+}
+.pinyin {
+  --icon: url("./pinyin.svg");
+}
+.lightbulb {
+  --icon: url("lucide-static/icons/lightbulb.svg");
+}
+.rotate {
+  --icon: url("lucide-static/icons/rotate-ccw.svg");
+}
+.settings {
+  --icon: url("lucide-static/icons/settings.svg");
+}
+@media (prefers-reduced-motion: no-preference) {
+  .working::before {
+    animation: spin 1s linear infinite;
+  }
+}
+@keyframes spin {
+  to {
+    rotate: 1turn;
+  }
 }

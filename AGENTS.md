@@ -13,7 +13,8 @@ A Chrome extension for learning languages, written in TypeScript and built with 
 - `src/panel-request.ts`: the message from the background script to the side panel
 - `options.html` and `src/options.ts`: the settings page
 - `src/style.css`: the colors and basic styles both screens share
-- `src/status.ts`: shows status messages and errors
+- `src/status.ts`: shows status messages, progress and errors
+- `src/pinyin.svg`: the pinyin icon; the other icons come from the `lucide-static` package
 - `src/settings.ts`: loads and saves the settings in `chrome.storage.local`
 - `src/ai.ts`: the only place that calls the AI provider
 

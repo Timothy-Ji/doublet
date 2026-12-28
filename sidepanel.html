@@ -91,12 +91,34 @@
         padding: 0;
         list-style: none;
       }
-      .understood::before {
-        content: "✓ ";
+      #verdict[data-verdict="Correct"] {
+        --icon: url("lucide-static/icons/circle-check.svg");
+        --icon-color: var(--correct);
+      }
+      #verdict[data-verdict="Mostly correct"] {
+        --icon: url("lucide-static/icons/circle-check.svg");
+        --icon-color: var(--mostly-correct);
+      }
+      #verdict[data-verdict="Partly correct"] {
+        --icon: url("lucide-static/icons/contrast.svg");
+        --icon-color: var(--partly-correct);
+      }
+      #verdict[data-verdict="Not quite"] {
+        --icon: url("lucide-static/icons/circle-x.svg");
+        --icon-color: var(--not-quite);
+      }
+      #verdict::before {
+        color: var(--icon-color);
+      }
+      /* Screen readers say the text after the slash. Chrome skips it if there is no character before it, so that is a zero-width space. */
+      #sentence-parts .understood::before {
+        content: "\200b" / "Understood:";
+        --icon: url("lucide-static/icons/check.svg");
         color: var(--good);
       }
-      .missed::before {
-        content: "✗ ";
+      #sentence-parts .missed::before {
+        content: "\200b" / "Missed:";
+        --icon: url("lucide-static/icons/x.svg");
         color: var(--missed);
       }
       #original-sentence {
@@ -121,7 +143,7 @@
     <section id="exercise" hidden>
       <p id="translation"></p>
       <div id="word-meaning" role="status" popover="manual"></div>
-      <button id="toggle-pinyin" class="quiet">Show pinyin</button>
+      <button id="toggle-pinyin" class="quiet icon pinyin">Show pinyin</button>
       <p id="dictionary-error" class="error" hidden>
         Pinyin and word meanings aren't available because the dictionary didn't load. Close and reopen this panel to try again.
       </p>
@@ -130,23 +152,23 @@
         <textarea id="answer" rows="2"></textarea>
         <div class="actions">
           <button id="check-answer" class="primary">Check my answer</button>
-          <button id="show-answer" type="button">Show answer</button>
+          <button id="show-answer" type="button" class="icon lightbulb">Show answer</button>
         </div>
       </form>
       <p id="review-status" role="status"></p>
       <div id="review" hidden>
-        <h2 id="verdict"></h2>
+        <h2 id="verdict" class="icon"></h2>
         <p>You wrote: <span id="reviewed-answer"></span></p>
         <ul id="sentence-parts"></ul>
         <p id="explanation"></p>
       </div>
       <p id="original-sentence" hidden></p>
-      <button id="try-again" hidden>Try again</button>
+      <button id="try-again" class="icon rotate" hidden>Try again</button>
     </section>
     <p id="writing-status" role="status"></p>
-    <button id="find-sentences" class="primary" hidden>Find sentences</button>
+    <button id="find-sentences" class="primary icon search" hidden>Find sentences</button>
     <footer>
-      <button id="open-settings" class="quiet">Settings</button>
+      <button id="open-settings" class="quiet icon settings">Settings</button>
       <p>
         Pinyin and word meanings: <a href="https://cc-cedict.org/" target="_blank">CC-CEDICT</a>,
         <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank">CC BY-SA 4.0</a>

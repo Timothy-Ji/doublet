@@ -1,6 +1,6 @@
 import { listAiModels } from "./ai";
 import { loadSettings, saveSettings, type Settings } from "./settings";
-import { showError, showStatus } from "./status";
+import { showError, showStatus, showWorking } from "./status";
 import { loadTokenUsage } from "./token-usage";
 
 const settingsForm = document.querySelector("#settings-form")!;
@@ -43,7 +43,7 @@ function showAiModels(models: string[], selectedModel: string) {
 async function findAiModels(getServerAccess: (access: chrome.permissions.Permissions) => Promise<boolean>) {
   const aiServerUrl = aiServerUrlInput.value.trim();
   const aiServerApiKey = aiServerApiKeyInput.value.trim();
-  showStatus(findAiModelsStatus, "Finding models…");
+  showWorking(findAiModelsStatus, "Finding models…");
 
   let message: string;
   let show = showStatus;

@@ -10,7 +10,7 @@ import { chooseSentences, reviewAnswer, writeExercise, type AnswerReview, type E
 import { collectSentences, hasSwappedSentence, markFinished, swapSentence } from "./page";
 import type { PanelRequest } from "./panel-request";
 import { loadSettings, type Settings } from "./settings";
-import { showError, showStatus } from "./status";
+import { showError, showStatus, showWorking } from "./status";
 
 const writingStatus = document.querySelector("#writing-status")!;
 const findSentencesButton = document.querySelector<HTMLButtonElement>("#find-sentences")!;
@@ -26,7 +26,7 @@ const checkAnswerButton = document.querySelector<HTMLButtonElement>("#check-answ
 const showAnswerButton = document.querySelector("#show-answer")!;
 const reviewStatus = document.querySelector("#review-status")!;
 const reviewSection = document.querySelector<HTMLElement>("#review")!;
-const verdict = document.querySelector("#verdict")!;
+const verdict = document.querySelector<HTMLElement>("#verdict")!;
 const reviewedAnswer = document.querySelector("#reviewed-answer")!;
 const sentenceParts = document.querySelector("#sentence-parts")!;
 const explanation = document.querySelector("#explanation")!;
@@ -88,7 +88,7 @@ async function followPage() {
   findSentencesButton.hidden = !page;
   findSentencesButton.disabled = false;
   findSentencesButton.textContent = "Find sentences";
-  findSentencesButton.className = "primary";
+  findSentencesButton.className = "primary icon search";
   showStatus(
     writingStatus,
     page
@@ -109,7 +109,7 @@ async function practiceSelection(selectedText: string, request: number) {
   if (!/[a-z]/i.test(text)) throw new Error("Select some English text to practice.");
   if (text.length > 500) throw new Error("That's a lot of text. Select one or two sentences.");
 
-  showStatus(writingStatus, "Writing a sentence from your selection…");
+  showWorking(writingStatus, "Writing a sentence from your selection…");
   const exercise = await writeExercise(settings, text, text);
   if (request !== latestRequest) return;
   progressBySentence.delete(text);
@@ -124,14 +124,14 @@ async function findSentences(request: number) {
     throw new Error("No suitable sentences from here down. Scroll up and try again, or select some text and right-click it.");
   }
 
-  showStatus(writingStatus, "Choosing sentences from this page…");
+  showWorking(writingStatus, "Choosing sentences from this page…");
   const chosenSentences = await chooseSentences(settings, pageSentences);
   if (request !== latestRequest) return;
 
   let lastError: unknown;
   let addedCount = 0;
   for (const [index, { sentence, paragraph }] of chosenSentences.entries()) {
-    showStatus(writingStatus, `Writing sentence ${index + 1} of ${chosenSentences.length}…`);
+    showWorking(writingStatus, `Writing sentence ${index + 1} of ${chosenSentences.length}…`);
     try {
       const exercise = await writeExercise(settings, sentence, paragraph);
       if (request !== latestRequest) return;
@@ -145,7 +145,7 @@ async function findSentences(request: number) {
   }
   if (addedCount === 0) throw lastError ?? new Error("The page changed before the sentences were ready. Try again.");
   findSentencesButton.textContent = "Add more";
-  findSentencesButton.className = "";
+  findSentencesButton.className = "icon plus";
   showStatus(writingStatus, `Added ${addedCount} ${addedCount === 1 ? "sentence" : "sentences"}`);
 }
 
@@ -194,7 +194,8 @@ async function showExercise(exercise: Exercise) {
 function showProgress({ answer, isChecking, isFinished, review }: Progress) {
   answerForm.hidden = isFinished;
   checkAnswerButton.disabled = isChecking;
-  showStatus(reviewStatus, isChecking ? "Checking your answer…" : "");
+  if (isChecking) showWorking(reviewStatus, "Checking your answer…");
+  else showStatus(reviewStatus, "");
   reviewSection.hidden = !review;
   if (review) showReview(review, answer);
   originalSentence.hidden = !isFinished;
@@ -279,11 +280,12 @@ function paragraph(word: string, meaning: string): HTMLParagraphElement {
 function showReview(review: AnswerReview, answer: string) {
   reviewedAnswer.textContent = answer;
   verdict.textContent = review.verdict;
+  verdict.dataset.verdict = review.verdict;
   explanation.textContent = review.explanation;
   sentenceParts.replaceChildren(
     ...review.parts.map(({ words, meaning, understood }) => {
       const item = document.createElement("li");
-      item.className = understood ? "understood" : "missed";
+      item.className = understood ? "icon understood" : "icon missed";
       item.textContent = `${words}: ${meaning}`;
       return item;
     }),

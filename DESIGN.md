@@ -19,6 +19,10 @@ Use color names, not raw values, so light and dark mode stay in step.
 | `--button-text` | `#7c2d12` | `#ffd0bf` | Primary button text |
 | `--good` | `#15803d` | `#6cd08d` | Success |
 | `--missed` | `#b91c1c` | `#ff8f85` | Mistakes, errors |
+| `--correct` | `#1f9348` | same | Result icons, best to worst |
+| `--mostly-correct` | `#6b8e14` | same | |
+| `--partly-correct` | `#b07d0c` | same | |
+| `--not-quite` | `#cf4a68` | same | |
 
 - Most of the screen is neutral. Use the accent sparingly, for things people can interact with.
 - Use the full accent for thin lines and tints, not large filled areas.
@@ -62,6 +66,13 @@ Use this scale for gaps and padding: `0.25`, `0.5`, `0.75`, `1`, `1.5`, `2rem`.
 - Borders are `1px`.
 - Separate things with space first, then a box or a divider. No shadows or gradients.
 
+## Icons
+
+- Use an icon for an action, a result or a state, not for decoration.
+- Always put it before a text label, never in place of one.
+- Icons are thin, rounded outlines from [Lucide](https://lucide.dev). Draw missing ones on the same 24 px grid with a 2 px line.
+- They are `1rem`, or the size of the heading they sit in, in the color of their text. Results have their own colors.
+
 ## Components
 
 **Buttons**
@@ -84,11 +95,11 @@ Disabled buttons are at 50% opacity.
 
 **Results in an article:** a light tint and an underline, on a scale from green through yellow to rose, so progress shows at a glance. Gray means there is no result. Something new has only an accent underline.
 
-**Status:** `--text` for progress and instructions, `--missed` for errors, placed near what they relate to.
+**Status:** `--text` for progress and instructions, with a spinner while something is loading. `--missed` with a warning icon for errors. All are placed near what they relate to.
 
 ## Motion
 
-- New content fades in over 0.15 seconds. Nothing slides, scales or bounces.
+- New content fades in over 0.15 seconds. Nothing slides, scales or bounces. Only the spinner keeps moving.
 - Turn motion off when the system asks for reduced motion.
 
 ## Accessibility

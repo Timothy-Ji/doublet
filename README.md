@@ -56,3 +56,7 @@ The [Ollama FAQ](https://docs.ollama.com/faq) explains how to set it on each sys
 ## Dictionary
 
 Pinyin and word meanings come from [CC-CEDICT](https://cc-cedict.org/), licensed under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). `public/cedict.txt` is an unmodified copy. To update it, download a new one from [MDBG](https://www.mdbg.net/chinese/dictionary?page=cc-cedict).
+
+## Icons
+
+Icons come from [Lucide](https://lucide.dev), through the `lucide-static` package. Its license is copied to `public/lucide-license.txt`, so that it ships with the extension. The pinyin icon is our own.
