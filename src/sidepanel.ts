@@ -345,7 +345,7 @@ answerForm.addEventListener("submit", async (event) => {
 function finish(progress: Progress) {
   progress.isFinished = true;
   // The page may have closed or changed since, which doesn't matter here.
-  runInPage(markFinished, [progress.exercise.originalSentence]).catch(() => {});
+  runInPage(markFinished, [progress.exercise.originalSentence, progress.review?.verdict ?? "Answer shown"]).catch(() => {});
   if (progress !== currentProgress) return;
   showProgress(progress);
   fadeIn(reviewSection);

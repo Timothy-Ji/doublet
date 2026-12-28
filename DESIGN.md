@@ -82,6 +82,8 @@ Disabled buttons are at 50% opacity.
 
 **Highlights:** a light accent tint. Add an underline when the highlight sits inside other text.
 
+**Results in an article:** a light tint and an underline, on a scale from green through yellow to rose, so progress shows at a glance. Gray means there is no result. Something new has only an accent underline.
+
 **Status:** `--text` for progress and instructions, `--missed` for errors, placed near what they relate to.
 
 ## Motion

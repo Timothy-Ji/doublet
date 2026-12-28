@@ -1,4 +1,4 @@
-import type { Exercise, PageSentence } from "./exercise";
+import type { AnswerReview, Exercise, PageSentence } from "./exercise";
 
 // Chrome copies these functions into the page, so they can't use anything defined outside them.
 
@@ -60,7 +60,7 @@ export function swapSentence(exercise: Exercise, language: string): boolean {
       swapped.title = "Swapped by Doublet. Click to practice.";
       swapped.role = "button";
       swapped.tabIndex = 0;
-      swapped.style.cssText = "cursor: pointer; background: #f9735233; border-bottom: 2px solid #f97352;";
+      swapped.style.cssText = "cursor: pointer; border-bottom: 2px solid #dd5630;";
       swapped.addEventListener("click", () => chrome.runtime.sendMessage(exercise));
       swapped.addEventListener("keydown", (event) => {
         if (event.key === "Enter") chrome.runtime.sendMessage(exercise);
@@ -75,12 +75,20 @@ export function swapSentence(exercise: Exercise, language: string): boolean {
   return false;
 }
 
-export function markFinished(originalSentence: string) {
+export function markFinished(originalSentence: string, result: AnswerReview["verdict"] | "Answer shown") {
+  // Fixed colors that show up on both light and dark pages.
+  const color = {
+    Correct: "#1f9348",
+    "Mostly correct": "#6b8e14",
+    "Partly correct": "#b07d0c",
+    "Not quite": "#cf4a68",
+    "Answer shown": "#828282",
+  }[result];
   for (const swapped of document.querySelectorAll<HTMLElement>("[data-doublet]")) {
     if (swapped.dataset.doublet !== originalSentence) continue;
-    swapped.style.background = "none";
-    swapped.style.borderBottom = "2px dotted #999";
-    swapped.title = "You've practiced this one. Click to see it again.";
+    swapped.style.background = `${color}26`;
+    swapped.style.borderBottomColor = color;
+    swapped.title = `${result}. Click to see it again.`;
   }
 }
 
