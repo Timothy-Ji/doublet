@@ -36,7 +36,7 @@ Each click on Find sentences sends up to 6,000 characters of sentences from the 
 Click Read in Chinese in the side panel. A new tab opens with the article translated in full, without the site's menus and ads. Pictures keep their place, with translated captions, and code is shown unchanged.
 
 - Click a word for its pinyin and meaning, and what the phrase around it means here. The AI writes the phrase's English, so it can be wrong now and then.
-- Show the pinyin for the whole article at the top.
+- Click Display at the top to show the pinyin for the whole article or change the text size. Doublet remembers your choices.
 - Point at a paragraph and click Show original to see its original text.
 
 Doublet translates a little ahead of where you're reading, one paragraph per request, so you don't pay for the rest of an article you leave. Each request sends that paragraph, the one before it and the title to your AI server. Translations are kept until you close the browser, so refreshing or reopening the article doesn't translate it again.

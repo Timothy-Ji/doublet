@@ -3,10 +3,11 @@ import { loadDictionary, lookUpSentence } from "./dictionary";
 import { loadSettings } from "./settings";
 import { showError, showStatus, showWorking } from "./status";
 import { translatePart } from "./translate";
-import { addWords, fadeIn, hideWordMeaning } from "./words";
+import { addWords, fadeIn } from "./words";
 
 const originalArticleLink = document.querySelector<HTMLAnchorElement>("#original-article")!;
-const togglePinyinButton = document.querySelector<HTMLButtonElement>("#toggle-pinyin")!;
+const displayForm = document.querySelector<HTMLFormElement>("#display")!;
+const pinyinChoice = document.querySelector<HTMLElement>("#pinyin-choice")!;
 const dictionaryError = document.querySelector<HTMLElement>("#dictionary-error")!;
 const articleElement = document.querySelector<HTMLElement>("#article")!;
 const translatingStatus = document.querySelector("#translating-status")!;
@@ -23,7 +24,7 @@ const [article, dictionary] = await Promise.all([
     return undefined;
   }),
 ]);
-togglePinyinButton.hidden = !dictionary;
+pinyinChoice.hidden = !dictionary;
 dictionaryError.hidden = Boolean(dictionary);
 
 let isTranslating = false;
@@ -169,11 +170,24 @@ function originalText(part: ArticlePart): HTMLElement {
   return original;
 }
 
-togglePinyinButton.addEventListener("click", () => {
-  hideWordMeaning();
-  const isShown = articleElement.classList.toggle("show-pinyin");
-  togglePinyinButton.textContent = isShown ? "Hide pinyin" : "Show pinyin";
+// The browser's own storage, because it can be read before the article is first shown.
+for (const name of ["pinyin", "textSize"]) {
+  const choices = displayForm.elements.namedItem(name) as RadioNodeList;
+  choices.value = localStorage.getItem(name) ?? choices.value;
+}
+applyDisplay();
+
+displayForm.addEventListener("change", ({ target }) => {
+  const { name, value } = target as HTMLInputElement;
+  localStorage.setItem(name, value);
+  applyDisplay();
 });
+
+function applyDisplay() {
+  const choices = new FormData(displayForm);
+  articleElement.classList.toggle("show-pinyin", choices.get("pinyin") === "show");
+  articleElement.style.setProperty("--text-size", String(choices.get("textSize")));
+}
 
 if (article) {
   translateAhead(article);

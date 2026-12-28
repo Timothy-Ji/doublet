@@ -29,6 +29,27 @@
       a {
         color: var(--quiet-text);
       }
+      #open-display {
+        anchor-name: --open-display;
+      }
+      #display {
+        position-anchor: --open-display;
+        position-area: bottom span-left;
+        margin: 0.5rem 0;
+        padding: 0.75rem;
+        border: 1px solid var(--control-border);
+        border-radius: 0.5rem;
+        color: var(--text);
+        background: var(--background);
+      }
+      #display:popover-open {
+        display: grid;
+        gap: 0.75rem;
+      }
+      #display p {
+        margin-bottom: 0.25rem;
+        font-weight: 600;
+      }
       main {
         display: grid;
         gap: 1.5rem;
@@ -64,12 +85,13 @@
       }
       .chinese {
         margin: 0;
-        font-size: 1.5rem;
-        /* Room for pinyin, so lines stay put when it is turned on. */
-        line-height: 2;
+        font-size: var(--text-size);
+        /* Room for pinyin, so lines stay put when it is turned on. Small text needs more than twice its height. */
+        line-height: max(2em, 2.75rem);
       }
       .picture-caption {
         font-size: 1rem;
+        line-height: 2;
       }
       h1.chinese {
         font-size: 2rem;
@@ -87,6 +109,7 @@
       }
       .original {
         margin: 0;
+        font-size: max(0.875rem, var(--text-size) * 2 / 3);
       }
       .show-original {
         justify-self: start;
@@ -138,7 +161,24 @@
   <body>
     <header>
       <a id="original-article">Original article</a>
-      <button id="toggle-pinyin" class="quiet icon pinyin" hidden>Show pinyin</button>
+      <button id="open-display" class="quiet icon text-size" popovertarget="display">Display</button>
+      <form id="display" popover>
+        <div id="pinyin-choice" hidden>
+          <p id="pinyin-label">Pinyin</p>
+          <fieldset class="switch" aria-labelledby="pinyin-label">
+            <label><input type="radio" name="pinyin" value="hide" checked />Hide</label>
+            <label><input type="radio" name="pinyin" value="show" />Show</label>
+          </fieldset>
+        </div>
+        <div>
+          <p id="text-size-label">Text size</p>
+          <fieldset class="switch" aria-labelledby="text-size-label">
+            <label><input type="radio" name="textSize" value="1.25rem" />Small</label>
+            <label><input type="radio" name="textSize" value="1.5rem" checked />Medium</label>
+            <label><input type="radio" name="textSize" value="1.75rem" />Large</label>
+          </fieldset>
+        </div>
+      </form>
     </header>
     <main>
       <p id="dictionary-error" class="error" hidden>

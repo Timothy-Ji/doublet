@@ -111,6 +111,42 @@ select {
   outline-width: 1px;
   outline-offset: -1px;
 }
+.switch {
+  display: flex;
+  width: fit-content;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--control-border);
+  border-radius: 0.5rem;
+  overflow: hidden;
+}
+.switch label {
+  padding: 0.25rem 0.5rem;
+  font-size: 0.8125rem;
+  font-weight: normal;
+  cursor: pointer;
+}
+.switch label + label {
+  border-left: 1px solid var(--border);
+}
+.switch label:hover {
+  background: var(--box);
+}
+.switch label:has(:checked) {
+  color: var(--button-text);
+  background: var(--button);
+}
+.switch label:has(:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+/* Hidden from view only, so the keyboard and screen readers can still use it. */
+.switch input {
+  position: absolute;
+  width: 1px;
+  margin: 0;
+  opacity: 0;
+}
 /* Keeps an empty status on the page for screen readers, without leaving a gap for it. */
 [role="status"]:empty {
   position: absolute;
@@ -155,6 +191,9 @@ select {
 }
 .plus {
   --icon: url("lucide-static/icons/plus.svg");
+}
+.text-size {
+  --icon: url("lucide-static/icons/a-large-small.svg");
 }
 .pinyin {
   --icon: url("./pinyin.svg");

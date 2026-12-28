@@ -38,7 +38,7 @@ Use the system font for English and pinyin, and Noto Sans SC for Chinese, with a
 | Size | Use |
 |---|---|
 | `2rem` | Article titles |
-| `1.5rem` | Featured text, Chinese to read |
+| `1.5rem` | Featured text, Chinese to read (the reader can choose `1.25rem` or `1.75rem`) |
 | `1.25rem` | Headings |
 | `1rem` | Body, buttons, fields |
 | `0.8125rem` | Captions, tables, footers |
@@ -107,6 +107,8 @@ Disabled buttons are at 50% opacity.
 **Boxes:** `--box` background, `0.75rem` padding and no border.
 
 **Popups:** for a short explanation of one thing on the screen. Attach it to what it explains, and highlight that. `--background` with a `--control-border` outline, at most `15rem` wide, so it hides as little as possible. It closes with Escape or a click anywhere else.
+
+**Menus of settings:** a popup below its button, with a bold label over each choice. Changes apply at once, and the menu stays open so they can be compared.
 
 **Highlights:** a light accent tint. When one thing is part of another, such as a word in a phrase, the larger one has half the tint. Add an underline when the highlight sits inside other text.
 
