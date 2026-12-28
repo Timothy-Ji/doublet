@@ -46,9 +46,23 @@ rt {
   color: var(--text);
   background: var(--background);
 }
-#word-meaning .listen {
+#word-meaning > .listen {
   float: right;
   margin-left: 0.75rem;
+}
+#word-meaning .top-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 0.75rem;
+}
+/* Puts the button beside the tabs, and a problem with the voice on a line of its own. */
+#word-meaning .listening {
+  display: contents;
+}
+#word-meaning .listening .error {
+  width: 100%;
 }
 #word-meaning .parts {
   display: grid;

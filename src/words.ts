@@ -51,8 +51,8 @@ function showWord(
     if (isOpen) return;
     button.ariaExpanded = "true";
     showWordMeaning(word, language);
-    wordMeaning.prepend(listenButton(word.text, language));
     if (phrase?.meaning) addPhraseTab(phrase, word, start, language);
+    else wordMeaning.prepend(listenButton(word.text, language));
     wordMeaning.showPopover();
     wordMeaning.scrollTop = 0;
     fadeIn(wordMeaning);
@@ -117,7 +117,6 @@ function addPhraseTab(
   const clickedWord = document.createElement("mark");
   clickedWord.textContent = word.text;
   phrasePart.querySelector("strong")!.replaceChildren(phraseText.slice(0, start), clickedWord, phraseText.slice(end));
-  phrasePart.prepend(listenButton(phraseText, language));
 
   const tabs = document.createElement("fieldset");
   tabs.className = "switch";
@@ -125,24 +124,32 @@ function addPhraseTab(
   tabs.innerHTML = `
     <label><input type="radio" name="meaning" value="word" />Dictionary</label>
     <label><input type="radio" name="meaning" value="phrase" />In this article</label>`;
+  const listening = document.createElement("div");
+  listening.className = "listening";
   const showTab = (tab: string) => {
     tabs.querySelector<HTMLInputElement>(`[value=${tab}]`)!.checked = true;
     // Still takes up its space, so the popup keeps its height and the tabs stay under the mouse.
     wordPart.style.visibility = tab === "word" ? "" : "hidden";
     phrasePart.style.visibility = tab === "phrase" ? "" : "hidden";
+    listening.replaceChildren(listenButton(tab === "word" ? word.text : phraseText, language));
   };
   tabs.addEventListener("change", ({ target }) => {
     const { value } = target as HTMLInputElement;
     localStorage.setItem("meaningTab", value);
+    // Its Stop button is about to go.
+    listening.querySelector<HTMLButtonElement>(".stop")?.click();
     showTab(value);
   });
   // The one used last, so a reader who prefers one doesn't have to switch for every word.
   showTab(localStorage.getItem("meaningTab") ?? "word");
 
+  const topRow = document.createElement("div");
+  topRow.className = "top-row";
+  topRow.append(tabs, listening);
   const parts = document.createElement("div");
   parts.className = "parts";
   parts.append(wordPart, phrasePart);
-  wordMeaning.replaceChildren(tabs, parts);
+  wordMeaning.replaceChildren(topRow, parts);
 }
 
 function paragraph(word: string, meaning: string): HTMLParagraphElement {
