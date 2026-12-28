@@ -35,7 +35,8 @@
       .show-pinyin rt {
         visibility: visible;
       }
-      #toggle-pinyin {
+      #toggle-pinyin,
+      #try-again {
         justify-self: start;
       }
       /* A fixed height, so looking up a word doesn't move the answer box. */
@@ -137,6 +138,7 @@
         <dt>Original in full Chinese</dt>
         <dd id="regular-translation"></dd>
       </dl>
+      <button id="try-again" hidden>Try again</button>
     </section>
     <p id="writing-status" role="status"></p>
     <button id="find-sentences" class="primary" hidden>Find sentences</button>

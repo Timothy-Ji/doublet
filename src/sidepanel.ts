@@ -32,6 +32,7 @@ const reviewedAnswer = document.querySelector("#reviewed-answer")!;
 const sentenceParts = document.querySelector("#sentence-parts")!;
 const explanation = document.querySelector("#explanation")!;
 const answerSection = document.querySelector<HTMLElement>("#answer-section")!;
+const tryAgainButton = document.querySelector<HTMLButtonElement>("#try-again")!;
 const openSettingsButton = document.querySelector("#open-settings")!;
 
 const tabId = Number(new URLSearchParams(location.search).get("tabId"));
@@ -42,7 +43,17 @@ const dictionaryLoading = loadDictionary().catch((error) => {
   return undefined;
 });
 
-let currentExercise: Exercise | undefined;
+type Progress = {
+  exercise: Exercise;
+  answer: string;
+  isChecking: boolean;
+  isFinished: boolean;
+  review?: AnswerReview;
+};
+
+// Keyed by the original sentence, so the reader can leave a sentence and come back to it.
+const progressBySentence = new Map<string, Progress>();
+let currentProgress: Progress | undefined;
 // Changes when the page is refreshed or replaced. Undefined while Doublet can't use the page.
 let pageDocumentId: string | undefined;
 let hasAddedSentences = false;
@@ -73,6 +84,8 @@ async function followPage() {
   pageDocumentId = page?.documentId;
   latestRequest++;
   hasAddedSentences = false;
+  progressBySentence.clear();
+  currentProgress = undefined;
   exerciseSection.hidden = true;
   findSentencesButton.hidden = !page;
   findSentencesButton.disabled = false;
@@ -101,6 +114,7 @@ async function practiceSelection(selectedText: string, request: number) {
   showStatus(writingStatus, "Writing a sentence from your selection…");
   const exercise = await writeExercise(settings, text, text);
   if (request !== latestRequest) return;
+  progressBySentence.delete(text);
   await showExercise(exercise);
   showStatus(writingStatus, "");
 }
@@ -140,7 +154,14 @@ async function findSentences(request: number) {
 async function showExercise(exercise: Exercise) {
   const dictionary = await dictionaryLoading;
   const { learningLanguage } = await loadSettings();
-  currentExercise = exercise;
+  const progress = progressBySentence.get(exercise.originalSentence) ?? {
+    exercise,
+    answer: "",
+    isChecking: false,
+    isFinished: false,
+  };
+  progressBySentence.set(exercise.originalSentence, progress);
+  currentProgress = progress;
   adjustedTranslation.lang = learningLanguage;
   regularTranslation.lang = learningLanguage;
   setPinyinShown(false);
@@ -157,16 +178,22 @@ async function showExercise(exercise: Exercise) {
   adjustedMeaning.textContent = exercise.adjustedMeaning;
   regularTranslation.textContent = exercise.regularTranslation;
   originalSentence.textContent = exercise.originalSentence;
-  answerForm.hidden = false;
-  answerSection.hidden = true;
-  answerInput.value = "";
-  checkAnswerButton.disabled = false;
-  showStatus(reviewStatus, "");
-  reviewSection.hidden = true;
+  answerInput.value = progress.answer;
+  showProgress(progress);
   exerciseSection.hidden = false;
   fadeIn(exerciseSection);
   window.scrollTo(0, 0);
   answerInput.focus();
+}
+
+function showProgress({ answer, isChecking, isFinished, review }: Progress) {
+  answerForm.hidden = isFinished;
+  checkAnswerButton.disabled = isChecking;
+  showStatus(reviewStatus, isChecking ? "Checking your answer…" : "");
+  reviewSection.hidden = !review;
+  if (review) showReview(review, answer);
+  answerSection.hidden = !isFinished;
+  tryAgainButton.hidden = !isFinished;
 }
 
 function showWord(word: SentenceWord, language: Settings["learningLanguage"]): HTMLElement | string {
@@ -245,8 +272,6 @@ function showReview(review: AnswerReview, answer: string) {
       return item;
     }),
   );
-  reviewSection.hidden = false;
-  fadeIn(reviewSection);
 }
 
 async function handleRequest(panelRequest: PanelRequest) {
@@ -270,43 +295,54 @@ async function runLatest(task: (request: number) => Promise<void>) {
 
 findSentencesButton.addEventListener("click", () => runLatest(findSentences));
 
+answerInput.addEventListener("input", () => {
+  currentProgress!.answer = answerInput.value;
+});
+
 answerForm.addEventListener("submit", async (event) => {
   event.preventDefault();
-  const exercise = currentExercise!;
+  const progress = currentProgress!;
   const answer = answerInput.value.trim();
   if (!answer) {
     showStatus(reviewStatus, "Write what you think it means first.");
     return;
   }
 
-  checkAnswerButton.disabled = true;
-  showStatus(reviewStatus, "Checking your answer…");
-  reviewSection.hidden = true;
-  let review: AnswerReview | undefined;
+  progress.isChecking = true;
+  showProgress(progress);
+  let errorMessage = "";
   try {
-    review = await reviewAnswer(await loadSettings(), exercise, answer);
+    progress.review = await reviewAnswer(await loadSettings(), progress.exercise, answer);
+    progress.answer = answer;
   } catch (error) {
-    if (currentExercise === exercise) showError(reviewStatus, (error as Error).message);
+    errorMessage = (error as Error).message;
   }
+  progress.isChecking = false;
+  if (progress.review) finish(progress);
   // The reader may have moved on to another sentence while waiting.
-  if (currentExercise !== exercise) return;
-  if (review) {
-    showStatus(reviewStatus, "");
-    showReview(review, answer);
-    finishExercise();
+  else if (progress === currentProgress) {
+    showProgress(progress);
+    showError(reviewStatus, errorMessage);
   }
-  checkAnswerButton.disabled = false;
 });
 
-function finishExercise() {
-  answerForm.hidden = true;
-  answerSection.hidden = false;
-  fadeIn(answerSection);
+function finish(progress: Progress) {
+  progress.isFinished = true;
   // The page may have closed or changed since, which doesn't matter here.
-  runInPage(markFinished, [currentExercise!.originalSentence]).catch(() => {});
+  runInPage(markFinished, [progress.exercise.originalSentence]).catch(() => {});
+  if (progress !== currentProgress) return;
+  showProgress(progress);
+  fadeIn(reviewSection);
+  fadeIn(answerSection);
 }
 
-showAnswerButton.addEventListener("click", finishExercise);
+showAnswerButton.addEventListener("click", () => finish(currentProgress!));
+
+tryAgainButton.addEventListener("click", () => {
+  const { exercise } = currentProgress!;
+  progressBySentence.delete(exercise.originalSentence);
+  showExercise(exercise);
+});
 
 togglePinyinButton.addEventListener("click", () => {
   setPinyinShown(!adjustedTranslation.classList.contains("show-pinyin"));

@@ -25,7 +25,7 @@ After rebuilding, click the reload button on Doublet's card in `chrome://extensi
 4. In the side panel, click any word for its main meanings, with the rest under More, or show the pinyin if you need it.
 5. Write what the sentence means, or click Show answer. You get a verdict, the parts you understood or missed, the meaning of the simplified sentence, and the original with a full translation.
 
-Finished sentences lose their highlight. Add more swaps extra sentences further down. Refreshing or leaving the page clears the panel.
+Finished sentences lose their highlight. Click one to see your result, or Try again to redo it. Add more swaps extra sentences further down. Refreshing or leaving the page clears the panel.
 
 To practice something specific, select one or two English sentences, right-click and choose "Practice with Doublet". The exercise opens in the side panel straight away.
 
