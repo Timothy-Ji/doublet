@@ -12,6 +12,7 @@ Sentence practice, which swaps sentences inside an article and checks the reader
 - `src/article.ts`: finds the text of an article in a page, and keeps it with its translation until the reader removes it
 - `src/translate.ts`: the AI prompt for translating one part of an article
 - `src/words.ts` and `src/words.css`: Chinese text with clickable words, and the popup with their meanings
+- `src/listen.ts`: the Listen button, which reads Chinese aloud with one of the browser's voices
 - `src/exercise.ts`: the AI prompts for writing an exercise and reviewing an answer
 - `src/token-usage.ts`: counts the tokens each AI request uses, and keeps a list of recent requests
 - `src/dictionary.ts`: looks up the pinyin and meanings of a sentence's words, and splits it itself where the AI's word list is unusable

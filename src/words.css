@@ -42,6 +42,10 @@ rt {
   color: var(--text);
   background: var(--background);
 }
+#word-meaning .listen {
+  float: right;
+  margin-left: 0.75rem;
+}
 #word-meaning .phrase-meaning {
   padding-top: 0.5rem;
   border-top: 1px solid var(--border);

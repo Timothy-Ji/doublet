@@ -1,6 +1,7 @@
 import { loadArticle, onArticleRemoved, saveArticle, type Article, type ArticlePart, type Picture } from "./article";
 import "./article-sidebar";
 import { loadDictionary, lookUpSentence } from "./dictionary";
+import { listenButton } from "./listen";
 import { loadSettings } from "./settings";
 import { connectDisplayChoices } from "./display-choices";
 import { showError, showStatus, showWorking } from "./status";
@@ -118,9 +119,12 @@ function showPart(article: Article, part: ArticlePart, partElement: HTMLElement)
     showOriginalButton.ariaExpanded = String(!original.hidden);
     if (!original.hidden) fadeIn(original);
   });
+  const controls = document.createElement("div");
+  controls.className = "text-controls";
+  controls.append(showOriginalButton, listenButton(text, article.language));
   const textElement = document.createElement("div");
   textElement.className = "text";
-  textElement.append(chinese, showOriginalButton, original);
+  textElement.append(chinese, controls, original);
   partElement.append(textElement);
 }
 

@@ -70,6 +70,11 @@ button.quiet {
   background: none;
   text-decoration: underline;
 }
+.listen {
+  /* Room for either label, so the text around it stays put. */
+  min-width: 4rem;
+  font-size: 0.8125rem;
+}
 :focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
@@ -231,6 +236,12 @@ dialog .actions {
 }
 .library {
   --icon: url("lucide-static/icons/library.svg");
+}
+.volume {
+  --icon: url("lucide-static/icons/volume-2.svg");
+}
+.stop {
+  --icon: url("lucide-static/icons/square.svg");
 }
 .settings {
   --icon: url("lucide-static/icons/settings.svg");

@@ -1,5 +1,6 @@
 import type { Phrase } from "./article";
 import { inOneScript, shortenMeanings, type DictionaryEntry, type SentenceWord } from "./dictionary";
+import { listenButton } from "./listen";
 import type { Settings } from "./settings";
 
 const wordMeaning = document.querySelector<HTMLElement>("#word-meaning")!;
@@ -44,6 +45,7 @@ function showWord(word: SentenceWord, language: Settings["learningLanguage"], ph
     button.ariaExpanded = "true";
     showWordMeaning(word, language);
     if (phrase?.meaning) addPhraseMeaning(phrase, word);
+    wordMeaning.prepend(listenButton(word.text, language));
     wordMeaning.showPopover();
     wordMeaning.scrollTop = 0;
     fadeIn(wordMeaning);

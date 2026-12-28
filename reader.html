@@ -190,8 +190,12 @@
         margin: 0;
         font-size: max(0.875rem, var(--text-size) * 2 / 3);
       }
+      .text-controls {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.25rem 1rem;
+      }
       .show-original {
-        justify-self: start;
         font-size: 0.8125rem;
       }
       /* With room beside the Chinese, the original opens there. It is usually no taller than the Chinese, so what's below stays in place. */
@@ -204,7 +208,7 @@
         .text .chinese {
           grid-row: span 2;
         }
-        .text .show-original {
+        .text-controls {
           /* Level with the first line of Chinese. */
           margin-top: 0.75rem;
         }
@@ -216,9 +220,9 @@
           max-width: calc((100% - 2rem) * 3 / 5);
         }
       }
-      /* One beside every paragraph would distract from reading. */
+      /* Beside every paragraph, they would distract from reading. */
       @media (hover: hover) {
-        .part:not(:hover, :focus-within) .show-original[aria-expanded="false"] {
+        .part:not(:hover, :focus-within) :is(.show-original[aria-expanded="false"], .listen:not(.stop)) {
           opacity: 0;
         }
       }
