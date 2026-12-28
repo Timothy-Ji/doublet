@@ -59,7 +59,7 @@ rt {
   overflow-y: auto;
   padding: 0.75rem;
 }
-#word-meaning > .listen {
+#word-meaning > :is(.listen, .bookmark) {
   float: right;
   margin-left: 0.75rem;
 }
@@ -67,14 +67,17 @@ rt {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem 0.75rem;
+  gap: 0.5rem 0;
+}
+#word-meaning .top-row fieldset {
+  margin-right: auto;
 }
 /* Puts the button beside the tabs, and a problem with the voice on a line of its own. */
 #word-meaning .listening {
   display: contents;
 }
-#word-meaning .listening .error {
+#word-meaning .top-row .error {
+  order: 1;
   width: 100%;
 }
 #word-meaning .parts {

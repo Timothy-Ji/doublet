@@ -12,23 +12,27 @@ Sentence practice, which swaps sentences inside an article and checks the reader
 - `src/article.ts`: finds the text of an article in a page, and keeps it with its translation until the reader removes it
 - `src/translate.ts`: the AI prompt for translating one part of an article
 - `src/words.ts` and `src/words.css`: Chinese text with clickable words, and the popup with their meanings
+- `src/word-meaning.ts`: shows the meanings of a word, in the popup and on the Words page
 - `src/listen.ts`: reads Chinese aloud with one of the browser's voices and highlights it, and the Listen button
 - `src/selection-menu.ts`: the menu for selected text in an article, for listening to it or adding a note
 - `src/notes.ts`: saves the notes of an article, and finds the text they're about
 - `src/note-cards.ts`: shows, adds and edits notes on the reading page
+- `src/saved-words.ts`: saves words with the sentence they were found in, apart from their article
+- `src/bookmark-button.ts`: the button that saves or removes a word
 - `src/exercise.ts`: the AI prompts for writing an exercise and reviewing an answer
 - `src/token-usage.ts`: counts the tokens each AI request uses, and keeps a list of recent requests
 - `src/dictionary.ts`: looks up the pinyin and meanings of a sentence's words, and splits it itself where the AI's word list is unusable
 - `public/cedict.txt`: the CC-CEDICT dictionary, kept unmodified (10 MB, so don't read it whole)
 - `src/panel-request.ts`: the message from the background script to the side panel
 - `articles.html` and `src/articles.ts`: the list of kept articles
+- `words.html` and `src/words-page.ts`: the list of saved words
 - `src/article-sidebar.ts`: the reading page's sidebar, for switching between kept articles
 - `src/remove-article.ts`: the Remove button for an article
 - `src/confirm.ts`: the dialog that confirms something that can't be undone
 - `src/article-links.ts`: what that list and the sidebar share
 - `options.html` and `src/options.ts`: the settings page
 - `usage.html` and `src/usage.ts`: the token usage page
-- `src/settings-pages.css`: the layout those three pages share
+- `src/settings-pages.css`: the layout the articles, words, settings and usage pages share
 - `public/theme.js`: applies the light or dark theme the reader chose, on every page
 - `src/display-choices.ts`: remembers the pinyin, text size, theme and voice choices, which the reading page and Settings share
 - `src/style.css`: the colors and basic styles every screen shares

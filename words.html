@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Doublet words</title>
+    <script src="/theme.js"></script>
+    <link rel="stylesheet" href="/src/style.css" />
+    <link rel="stylesheet" href="/src/settings-pages.css" />
+    <style>
+      ul {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
+        gap: 1rem;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+      li {
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        border: 1px solid var(--border);
+        border-radius: 0.75rem;
+        overflow-wrap: anywhere;
+      }
+      .face {
+        padding: 1rem;
+        background: color-mix(in srgb, var(--accent) 10%, var(--background));
+      }
+      .face strong {
+        display: block;
+        font-size: 2.5rem;
+        line-height: 1.25;
+      }
+      .details {
+        display: grid;
+        gap: 1rem;
+        padding: 1rem;
+      }
+      /* Something to read, with its buttons. */
+      .row {
+        display: flex;
+        align-items: start;
+        gap: 0.25rem;
+      }
+      .row > div {
+        flex: 1;
+        min-width: 0;
+      }
+      .row button {
+        flex: none;
+      }
+      .row:has(.error) {
+        flex-wrap: wrap;
+      }
+      .row .error {
+        order: 1;
+        width: 100%;
+      }
+      .sentence {
+        font-size: 1.25rem;
+        margin-bottom: 0.25rem;
+      }
+      .pronunciation,
+      summary {
+        color: var(--quiet-text);
+      }
+      .meaning {
+        display: block;
+      }
+      summary {
+        cursor: pointer;
+      }
+      .meanings > * + *,
+      details p {
+        margin-top: 0.5rem;
+      }
+      /* The part of the sentence that the English below is for. */
+      .phrase {
+        text-decoration: underline 1px var(--accent);
+        text-underline-offset: 0.3em;
+      }
+      mark {
+        color: inherit;
+        border-radius: 0.25rem;
+        background: color-mix(in srgb, var(--accent) 25%, var(--background));
+      }
+      .source {
+        display: flex;
+        justify-content: space-between;
+        gap: 1rem;
+        margin-top: auto;
+        padding: 0 1rem 1rem;
+        white-space: nowrap;
+      }
+      .source a {
+        overflow: hidden;
+        color: inherit;
+        text-overflow: ellipsis;
+      }
+      footer {
+        font-size: 0.8125rem;
+        color: var(--quiet-text);
+      }
+      footer a {
+        color: inherit;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <img src="/icons/icon.svg" alt="" />
+        <h1>Doublet</h1>
+        <nav>
+          <a href="articles.html">Articles</a>
+          <a href="words.html" aria-current="page">Words</a>
+          <a href="options.html">Settings</a>
+          <a href="usage.html">Usage</a>
+        </nav>
+      </header>
+      <h2>Saved words</h2>
+      <p id="no-words" hidden>None yet. While reading an article, click a word, then the bookmark.</p>
+      <ul id="saved-words"></ul>
+      <footer>
+        Pinyin and word meanings: <a href="https://cc-cedict.org/" target="_blank">CC-CEDICT</a>,
+        <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank">CC BY-SA 4.0</a>
+      </footer>
+    </main>
+    <script type="module" src="/src/words-page.ts"></script>
+  </body>
+</html>

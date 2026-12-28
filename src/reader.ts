@@ -1,9 +1,13 @@
 import { loadArticle, onArticleRemoved, saveArticle, type Article, type ArticlePart, type Picture } from "./article";
-import { addedOn, siteName } from "./article-links";
+import { addedOn, articleLink, siteName } from "./article-links";
 import "./article-sidebar";
+import { bookmarkButton } from "./bookmark-button";
 import { loadDictionary, lookUpSentence } from "./dictionary";
 import { connectSelectionMenu } from "./selection-menu";
 import { connectNotes } from "./note-cards";
+import { textRanges } from "./listen";
+import { findPart, type NotePlace } from "./notes";
+import { loadSavedWord, sentenceAt } from "./saved-words";
 import { loadSettings } from "./settings";
 import { connectDisplayChoices } from "./display-choices";
 import { showError, showStatus, showWorking } from "./status";
@@ -18,7 +22,8 @@ const articleDetails = document.querySelector<HTMLElement>("#article-details")!;
 const articleElement = document.querySelector<HTMLElement>("#article")!;
 const translatingStatus = document.querySelector("#translating-status")!;
 
-const url = new URLSearchParams(location.search).get("url") ?? "";
+const searchParams = new URLSearchParams(location.search);
+const url = searchParams.get("url") ?? "";
 const placeKey = `place:${url}`;
 if (/^https?:/.test(url)) originalArticleLink.href = url;
 
@@ -101,10 +106,25 @@ function showPart(article: Article, part: ArticlePart, partElement: HTMLElement)
   chinese.className = part.picture ? "chinese picture-caption" : "chinese";
   chinese.lang = article.language;
   if (dictionary) {
+    let phraseStart = 0;
     for (const phrase of phrases) {
+      const start = phraseStart;
+      phraseStart += phrase.text.length;
       const phraseElement = document.createElement("span");
       phraseElement.className = "phrase";
-      addWords(phraseElement, lookUpSentence(dictionary, phrase.text, phrase.words), article.language, phrase);
+      addWords(phraseElement, lookUpSentence(dictionary, phrase.text, phrase.words), article.language, phrase, (word, startInPhrase) => {
+        const wordStart = start + startInPhrase;
+        const { sentence, start: sentenceStart } = sentenceAt(text, wordStart, article.language);
+        return bookmarkButton({
+          word,
+          language: article.language,
+          place: { part: article.parts.indexOf(part), original: part.text, start: sentenceStart, quote: sentence },
+          wordStart: wordStart - sentenceStart,
+          phrase: { text: phrase.text, meaning: phrase.meaning },
+          article: { url: article.url, title: articleLink(article).textContent },
+          savedAt: Date.now(),
+        });
+      });
       chinese.append(phraseElement);
     }
   } else {
@@ -182,6 +202,20 @@ function originalText(part: ArticlePart): HTMLElement {
   return original;
 }
 
+// For the links on the Words page. Selecting the sentence marks it until the reader clicks somewhere.
+function showSentence(article: Article, place: NotePlace) {
+  const chinese = articleElement.children[findPart(article.parts, place)]?.querySelector(".chinese");
+  if (!chinese) return;
+  const ranges = textRanges(chinese, place.start, place.quote.length);
+  const { startContainer, startOffset } = ranges[0];
+  const { endContainer, endOffset } = ranges.at(-1)!;
+  getSelection()!.setBaseAndExtent(startContainer, startOffset, endContainer, endOffset);
+  window.scrollBy(0, ranges[0].getBoundingClientRect().top - window.innerHeight / 3);
+  // A refresh should go back to the reader's place, not to this sentence again.
+  searchParams.delete("word");
+  history.replaceState(null, "", `?${searchParams}`);
+}
+
 connectDisplayChoices(displayForm, article?.language ?? "zh-Hans", applyDisplay);
 
 function applyDisplay() {
@@ -205,6 +239,8 @@ if (article) {
   });
   window.addEventListener("scroll", () => translateAhead(article), { passive: true });
   window.addEventListener("resize", () => translateAhead(article));
+  const savedWord = await loadSavedWord(searchParams.get("word") ?? "");
+  if (savedWord) showSentence(article, savedWord.place);
 } else {
   showError(translatingStatus, "This article isn't in Doublet anymore. Open the original article and click Read in Chinese again.");
 }

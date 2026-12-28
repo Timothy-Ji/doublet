@@ -41,6 +41,7 @@ Use the system font for English and pinyin, and Noto Sans SC for Chinese, with a
 
 | Size | Use |
 |---|---|
+| `2.5rem` | The word on a saved word's card |
 | `2rem` | Article titles |
 | `1.5rem` | Featured text, Chinese to read (the reader can choose `1.25rem` or `1.75rem`) |
 | `1.25rem` | Headings |
@@ -71,7 +72,7 @@ Use this scale for gaps and padding: `0.25`, `0.5`, `0.75`, `1`, `1.5`, `2rem`.
 
 ## Shape
 
-- Corners are `0.5rem`, `0.25rem` for small inline elements, or `0.75rem` for popups, menus and dialogs.
+- Corners are `0.5rem`, `0.25rem` for small inline elements, or `0.75rem` for cards, popups, menus and dialogs.
 - Borders are `1px`.
 - Separate things with space first, then a box or a divider. No gradients.
 - Only what floats over the page has a shadow, a soft one, so it stands apart from the text it covers. In dark mode it's also lighter than the page, where a shadow barely shows.
@@ -110,6 +111,8 @@ Disabled buttons are at 50% opacity.
 **Pictures:** at most the width of the text, with `0.5rem` corners and the caption below in body size. Always on white, because charts are often see-through with dark text.
 
 **Boxes:** `--box` background, `0.75rem` padding and no border.
+
+**Cards:** for a collection to browse, such as saved words, in as many columns as fit at `18rem` or wider. A `--border` outline with `0.75rem` corners and no shadow. The top is a 10% `--accent` tint with the word large, its pinyin and its buttons. Below are the meaning and an example, with the word tinted and its translated phrase underlined, then the source in caption size at the bottom.
 
 **Popups:** for a short explanation of one thing on the screen. Attach it to what it explains, and highlight that. `--popup` with a `--border` outline and a shadow, like everything that floats, and at most `20rem` wide, so it hides as little as possible. For a word, the Chinese comes first in heading size, then its pinyin in `--quiet-text`, with the meaning below. It closes with Escape or a click anywhere else. If it has two parts, a switch at the top shows one at a time, without changing its height.
 

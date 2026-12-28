@@ -9,7 +9,7 @@ export function removeButton(article: Article, onRemoved?: () => void): HTMLButt
   button.textContent = "Remove";
   button.ariaLabel = `Remove ${title}`;
   button.addEventListener("click", async () => {
-    const warning = "Its translation and your notes will be deleted too. Reading it again means translating it again.";
+    const warning = "Its translation and your notes will be deleted too, but not your saved words. Reading it again means translating it again.";
     if (!(await confirmAction("Remove this article?", title, warning, "Remove"))) return;
     localStorage.removeItem(`place:${article.url}`);
     await removeArticle(article.url);

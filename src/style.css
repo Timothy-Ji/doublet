@@ -246,7 +246,7 @@ dialog .actions {
 }
 /* For small actions next to what they act on. The text is still there for screen readers, and a title shows it to everyone else. */
 button.icon-only,
-#word-meaning .listen {
+:is(#word-meaning, #saved-words) .listen {
   align-self: start;
   gap: 0;
   min-width: 0;
@@ -254,11 +254,11 @@ button.icon-only,
   border-radius: 0.375rem;
   font-size: 0;
 }
-:is(.icon-only, #word-meaning .listen)::before {
+:is(.icon-only, #word-meaning .listen, #saved-words .listen)::before {
   width: 1rem;
   height: 1rem;
 }
-:is(.icon-only, #word-meaning .listen):hover {
+:is(.icon-only, #word-meaning .listen, #saved-words .listen):hover {
   color: var(--text);
   background: color-mix(in srgb, var(--text) 10%, transparent);
 }
@@ -291,6 +291,12 @@ button.icon-only,
 }
 .note-icon {
   --icon: url("lucide-static/icons/message-square-plus.svg");
+}
+.bookmark {
+  --icon: url("lucide-static/icons/bookmark.svg");
+}
+.bookmark.saved {
+  --icon: url("./bookmark-filled.svg");
 }
 .pencil {
   --icon: url("lucide-static/icons/pencil.svg");

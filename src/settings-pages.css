@@ -1,4 +1,4 @@
-/* The layout that the Articles, Settings and Usage pages share. */
+/* The layout that the Articles, Words, Settings and Usage pages share. */
 main {
   display: grid;
   gap: 1.5rem;

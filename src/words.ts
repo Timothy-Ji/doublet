@@ -1,19 +1,24 @@
 import type { Phrase } from "./article";
-import { inOneScript, shortenMeanings, type DictionaryEntry, type SentenceWord } from "./dictionary";
+import type { SentenceWord } from "./dictionary";
 import { listenButton } from "./listen";
 import type { Settings } from "./settings";
+import { describeWord, paragraph } from "./word-meaning";
 
 const wordMeaning = document.querySelector<HTMLElement>("#word-meaning")!;
+
+// Makes the button that saves a word, which starts this many characters into its phrase.
+type Bookmark = (word: SentenceWord, start: number) => HTMLElement;
 
 export function addWords(
   container: HTMLElement,
   words: SentenceWord[],
   language: Settings["learningLanguage"],
   phrase?: Phrase,
+  bookmark?: Bookmark,
 ) {
   let start = 0;
   for (const word of words) {
-    const shownWord = showWord(word, start, language, phrase);
+    const shownWord = showWord(word, start, language, phrase, bookmark);
     start += word.text.length;
     // Without this, a comma or period can start a line, away from the word before it.
     if (/^[\p{Pe}\p{Pf}\p{Po}]/u.test(word.text) && container.lastChild instanceof Element) {
@@ -35,6 +40,7 @@ function showWord(
   start: number,
   language: Settings["learningLanguage"],
   phrase?: Phrase,
+  bookmark?: Bookmark,
 ): HTMLElement | string {
   if (word.entries.length === 0 && word.parts.length === 0) return word.text;
   // Not a real button, because Chrome can't select text in those.
@@ -66,9 +72,10 @@ function showWord(
     hideWordMeaning();
     if (isOpen) return;
     button.ariaExpanded = "true";
-    showWordMeaning(word, language);
-    if (phrase?.meaning) addPhraseTab(phrase, word, start, button, language);
-    else wordMeaning.prepend(listenToWord(word, wordMeaning, button, language));
+    wordMeaning.replaceChildren(...describeWord(word, language));
+    const bookmarkButton = bookmark?.(word, start) ?? "";
+    if (phrase?.meaning) addPhraseTab(phrase, word, start, button, language, bookmarkButton);
+    else wordMeaning.prepend(bookmarkButton, listenToWord(word, wordMeaning, button, language));
     wordMeaning.showPopover();
     wordMeaning.scrollTop = 0;
     fadeIn(wordMeaning);
@@ -85,34 +92,6 @@ export function hideWordMeaning() {
 export function fadeIn(element: HTMLElement) {
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   element.animate([{ opacity: 0 }, { opacity: 1 }], 150);
-}
-
-function showWordMeaning(word: SentenceWord, language: Settings["learningLanguage"]) {
-  const line = (text: string, entry: DictionaryEntry, meanings: string[]) =>
-    paragraph(text, inOneScript(meanings.join("; "), language), language, entry.pinyin);
-
-  if (word.parts.length > 0) {
-    wordMeaning.replaceChildren(
-      paragraph(word.text, "Not in the dictionary. It may be a name. Its parts are:", language, word.pinyin),
-      ...word.parts
-        .filter((part) => part.entries.length > 0)
-        .map((part) => line(part.text, part.entries[0], shortenMeanings(part.entries[0]).short)),
-    );
-    return;
-  }
-
-  const [everydayEntry, ...otherEntries] = word.entries;
-  const { short, rest } = shortenMeanings(everydayEntry);
-  wordMeaning.replaceChildren(line(word.text, everydayEntry, short));
-  if (rest.length === 0 && otherEntries.length === 0) return;
-
-  const more = document.createElement("details");
-  const summary = document.createElement("summary");
-  summary.textContent = "More";
-  more.append(summary);
-  if (rest.length > 0) more.append(line(word.text, everydayEntry, rest));
-  more.append(...otherEntries.map((entry) => line(word.text, entry, entry.meanings)));
-  wordMeaning.append(more);
 }
 
 function listenToWord(
@@ -132,6 +111,7 @@ function addPhraseTab(
   wordStart: number,
   wordButton: HTMLElement,
   language: Settings["learningLanguage"],
+  bookmarkButton: HTMLElement | "",
 ) {
   const wordPart = document.createElement("div");
   wordPart.append(...wordMeaning.childNodes);
@@ -181,35 +161,11 @@ function addPhraseTab(
 
   const topRow = document.createElement("div");
   topRow.className = "top-row";
-  topRow.append(tabs, listening);
+  topRow.append(tabs, listening, bookmarkButton);
   const parts = document.createElement("div");
   parts.className = "parts";
   parts.append(wordPart, phrasePart);
   wordMeaning.replaceChildren(topRow, parts);
-}
-
-function paragraph(
-  chinese: string,
-  meaning: string,
-  language: Settings["learningLanguage"],
-  pinyin?: string,
-): HTMLParagraphElement {
-  const element = document.createElement("p");
-  const strong = document.createElement("strong");
-  strong.lang = language;
-  strong.textContent = chinese;
-  element.append(strong, " ");
-  if (pinyin) {
-    const pronunciation = document.createElement("span");
-    pronunciation.className = "pronunciation";
-    pronunciation.textContent = pinyin;
-    element.append(pronunciation, " ");
-  }
-  const meaningElement = document.createElement("span");
-  meaningElement.className = "meaning";
-  meaningElement.textContent = meaning;
-  element.append(meaningElement);
-  return element;
 }
 
 document.addEventListener("click", ({ target }) => {
