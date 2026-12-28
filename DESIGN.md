@@ -10,6 +10,7 @@ Use color names, not raw values, so light and dark mode stay in step.
 |---|---|---|---|
 | `--background` | `#ffffff` | `#1d1a19` | Page |
 | `--box` | `#f1e9e5` | `#332d2a` | Grouped content, hover |
+| `--popup` | `#ffffff` | `#2a2523` | What floats over the page |
 | `--border` | `#cbbfba` | `#5a514d` | Dividers |
 | `--control-border` | `#857b76` | `#8c817b` | Secondary buttons, text boxes, menus |
 | `--text` | `#1f1b1a` | `#f3eeec` | Main text, instructions, status |
@@ -69,9 +70,10 @@ Use this scale for gaps and padding: `0.25`, `0.5`, `0.75`, `1`, `1.5`, `2rem`.
 
 ## Shape
 
-- Corners are `0.5rem`, or `0.25rem` for small inline elements.
+- Corners are `0.5rem`, `0.25rem` for small inline elements, or `0.75rem` for popups, menus and dialogs.
 - Borders are `1px`.
-- Separate things with space first, then a box or a divider. No shadows or gradients.
+- Separate things with space first, then a box or a divider. No gradients.
+- Only what floats over the page has a shadow, a soft one, so it stands apart from the text it covers. In dark mode it's also lighter than the page, where a shadow barely shows.
 
 ## Icons
 
@@ -108,7 +110,7 @@ Disabled buttons are at 50% opacity.
 
 **Boxes:** `--box` background, `0.75rem` padding and no border.
 
-**Popups:** for a short explanation of one thing on the screen. Attach it to what it explains, and highlight that. `--background` with a `--control-border` outline, at most `15rem` wide, so it hides as little as possible. It closes with Escape or a click anywhere else. If it has two parts, a switch at the top shows one at a time, without changing its height.
+**Popups:** for a short explanation of one thing on the screen. Attach it to what it explains, and highlight that. `--popup` with a `--border` outline and a shadow, like everything that floats, and at most `20rem` wide, so it hides as little as possible. For a word, the Chinese comes first in heading size, then its pinyin in `--quiet-text`, with the meaning below. It closes with Escape or a click anywhere else. If it has two parts, a switch at the top shows one at a time, without changing its height.
 
 **Selection menu:** actions for the selected text, as icons in a row just above it. It closes when the selection is cleared.
 
@@ -118,9 +120,9 @@ Disabled buttons are at 50% opacity.
 
 **Sidebar:** a list for switching between pages. It slides out along the left edge, under a top bar as wide as the window. From `64rem` it sits beside the page and stays open; below that it covers the page and closes after a choice. The current page is bold on `--box`.
 
-**Dialogs:** only to confirm something that can't be undone. At most `26rem` wide, over a dimmed page. The heading asks the question, the text says what will be lost, and the main button names the action. Cancel has the focus, and Escape or a click outside also cancels.
+**Dialogs:** only to confirm something that can't be undone. At most `26rem` wide with `1.5rem` padding, over a dimmed page. The heading asks the question, the text says what will be lost, and the main button names the action. Cancel has the focus, and Escape or a click outside also cancels.
 
-**Menus of settings:** a popup below its button, with a bold label over each choice. Changes apply at once, and the menu stays open so they can be compared.
+**Menus of settings:** a popup below its button, with a bold label over each choice and switches as wide as the menu. Changes apply at once, and the menu stays open so they can be compared.
 
 **Highlights:** a tint of a color that says what it's for: `--accent` for looking up, `--listening` for text being read aloud, `--note` for text with a note. The tint is 50%, or 20% for the larger thing around it, such as the phrase around a word. Notes are 45%, or 25% in dark mode. They're mixed with `--background`, not see-through, so one covers another instead of making a third color. From top to bottom: the word looked up, the word being spoken, the phrase around the first, the sentence around the second, then anything that stays on the page, such as a note. What's looked up also gets a `--listening` underline while it's spoken, thin for the phrase and thick for the word. Add an underline when a highlight sits inside other text.
 

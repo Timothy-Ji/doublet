@@ -5,6 +5,8 @@
   --quiet-text: light-dark(#574f4c, #bdb3af);
   --background: light-dark(#ffffff, #1d1a19);
   --box: light-dark(#f1e9e5, #332d2a);
+  --popup: light-dark(#ffffff, #2a2523);
+  --popup-shadow: 0 0.25rem 1rem light-dark(rgb(31 27 26 / 16%), rgb(0 0 0 / 50%));
   --border: light-dark(#cbbfba, #5a514d);
   --control-border: light-dark(#857b76, #8c817b);
   --accent: light-dark(#c2410c, #f97352);
@@ -172,14 +174,20 @@ select {
   margin: 0;
   opacity: 0;
 }
+/* What floats over the page. */
+[popover],
 dialog {
   box-sizing: border-box;
-  width: min(26rem, 100vw - 2rem);
-  padding: 1rem;
-  border: 1px solid var(--control-border);
-  border-radius: 0.5rem;
+  border: 1px solid var(--border);
+  border-radius: 0.75rem;
   color: var(--text);
-  background: var(--background);
+  background: var(--popup);
+  box-shadow: var(--popup-shadow);
+  scrollbar-width: thin;
+}
+dialog {
+  width: min(26rem, 100vw - 2rem);
+  padding: 1.5rem;
 }
 dialog::backdrop {
   background: rgb(0 0 0 / 40%);
@@ -296,8 +304,18 @@ button.icon-only,
   --icon: url("lucide-static/icons/settings.svg");
 }
 @media (prefers-reduced-motion: no-preference) {
+  [popover]:popover-open,
+  dialog[open],
+  dialog[open]::backdrop {
+    animation: fade-in 0.15s;
+  }
   .working::before {
     animation: spin 1s linear infinite;
+  }
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
   }
 }
 @keyframes spin {

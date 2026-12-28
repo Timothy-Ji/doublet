@@ -89,11 +89,11 @@ export function fadeIn(element: HTMLElement) {
 
 function showWordMeaning(word: SentenceWord, language: Settings["learningLanguage"]) {
   const line = (text: string, entry: DictionaryEntry, meanings: string[]) =>
-    paragraph(`${text} ${entry.pinyin}`, inOneScript(meanings.join("; "), language));
+    paragraph(text, inOneScript(meanings.join("; "), language), language, entry.pinyin);
 
   if (word.parts.length > 0) {
     wordMeaning.replaceChildren(
-      paragraph(`${word.text} ${word.pinyin}`, "Not in the dictionary. It may be a name. Its parts are:"),
+      paragraph(word.text, "Not in the dictionary. It may be a name. Its parts are:", language, word.pinyin),
       ...word.parts
         .filter((part) => part.entries.length > 0)
         .map((part) => line(part.text, part.entries[0], shortenMeanings(part.entries[0]).short)),
@@ -137,7 +137,7 @@ function addPhraseTab(
   wordPart.append(...wordMeaning.childNodes);
 
   const phraseText = text.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}%]+$/gu, "");
-  const phrasePart = paragraph(phraseText, meaning);
+  const phrasePart = paragraph(phraseText, meaning, language);
   phrasePart.className = "phrase-meaning";
   // By its place, because a phrase can have the same word twice.
   const phraseStart = text.search(/[\p{L}\p{N}]/u);
@@ -188,11 +188,27 @@ function addPhraseTab(
   wordMeaning.replaceChildren(topRow, parts);
 }
 
-function paragraph(word: string, meaning: string): HTMLParagraphElement {
+function paragraph(
+  chinese: string,
+  meaning: string,
+  language: Settings["learningLanguage"],
+  pinyin?: string,
+): HTMLParagraphElement {
   const element = document.createElement("p");
   const strong = document.createElement("strong");
-  strong.textContent = word;
-  element.append(strong, ` ${meaning}`);
+  strong.lang = language;
+  strong.textContent = chinese;
+  element.append(strong, " ");
+  if (pinyin) {
+    const pronunciation = document.createElement("span");
+    pronunciation.className = "pronunciation";
+    pronunciation.textContent = pinyin;
+    element.append(pronunciation, " ");
+  }
+  const meaningElement = document.createElement("span");
+  meaningElement.className = "meaning";
+  meaningElement.textContent = meaning;
+  element.append(meaningElement);
   return element;
 }
 
