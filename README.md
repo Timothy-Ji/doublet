@@ -22,8 +22,8 @@ After rebuilding, click the reload button on Doublet's card in `chrome://extensi
 1. Open an article in English and click the Doublet icon. The side panel opens for that tab.
 2. Click Find sentences. The AI chooses up to five good ones, spread from where you are to the end of the article, and Doublet swaps each for a simpler one in the language you're learning.
 3. Keep reading. When you reach a highlighted sentence, use the text around it to work out what it means, then click it.
-4. In the side panel, click any word for its main meanings, with the rest under More, or open Pinyin if you need it.
-5. Write what the sentence means. You get a verdict, the parts you understood or missed, the meaning of the simplified sentence, and the original with a full translation.
+4. In the side panel, click any word for its main meanings, with the rest under More, or show the pinyin if you need it.
+5. Write what the sentence means, or click Show answer. You get a verdict, the parts you understood or missed, the meaning of the simplified sentence, and the original with a full translation.
 
 Finished sentences lose their highlight. Add more swaps extra sentences further down. Refreshing or leaving the page clears the panel.
 

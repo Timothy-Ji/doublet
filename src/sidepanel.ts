@@ -14,22 +14,23 @@ import { loadSettings, type Settings } from "./settings";
 const writingStatus = document.querySelector("#writing-status")!;
 const findSentencesButton = document.querySelector<HTMLButtonElement>("#find-sentences")!;
 const exerciseSection = document.querySelector<HTMLElement>("#exercise")!;
-const adjustedTranslation = document.querySelector("#adjusted-translation")!;
-const adjustedPinyin = document.querySelector("#adjusted-pinyin")!;
+const adjustedTranslation = document.querySelector<HTMLElement>("#adjusted-translation")!;
+const togglePinyinButton = document.querySelector<HTMLButtonElement>("#toggle-pinyin")!;
 const wordMeaning = document.querySelector<HTMLElement>("#word-meaning")!;
 const adjustedMeaning = document.querySelector("#adjusted-meaning")!;
-const regularTranslation = document.querySelector("#regular-translation")!;
+const regularTranslation = document.querySelector<HTMLElement>("#regular-translation")!;
 const originalSentence = document.querySelector("#original-sentence")!;
 const answerForm = document.querySelector<HTMLFormElement>("#answer-form")!;
 const answerInput = document.querySelector<HTMLTextAreaElement>("#answer")!;
 const checkAnswerButton = document.querySelector<HTMLButtonElement>("#check-answer")!;
+const showAnswerButton = document.querySelector("#show-answer")!;
 const reviewStatus = document.querySelector("#review-status")!;
 const reviewSection = document.querySelector<HTMLElement>("#review")!;
 const verdict = document.querySelector("#verdict")!;
+const reviewedAnswer = document.querySelector("#reviewed-answer")!;
 const sentenceParts = document.querySelector("#sentence-parts")!;
 const explanation = document.querySelector("#explanation")!;
-const revealSections = document.querySelectorAll("details");
-const answerSection = document.querySelector<HTMLDetailsElement>("#answer-section")!;
+const answerSection = document.querySelector<HTMLElement>("#answer-section")!;
 const openSettingsButton = document.querySelector("#open-settings")!;
 
 const tabId = Number(new URLSearchParams(location.search).get("tabId"));
@@ -75,6 +76,7 @@ async function followPage() {
   findSentencesButton.hidden = !page;
   findSentencesButton.disabled = false;
   findSentencesButton.textContent = "Find sentences";
+  findSentencesButton.className = "primary";
   writingStatus.textContent = page
     ? "Swap a few sentences on this page for simpler ones in the language you're learning."
     : "To use Doublet on this page, click its icon in the toolbar.";
@@ -127,6 +129,7 @@ async function findSentences(request: number) {
   }
   if (addedCount === 0) throw lastError ?? new Error("The page changed before the sentences were ready. Try again.");
   findSentencesButton.textContent = "Add more";
+  findSentencesButton.className = "";
   writingStatus.textContent = `Added ${addedCount} ${addedCount === 1 ? "sentence" : "sentences"} to the article. Keep reading, and click one when you reach it.`;
 }
 
@@ -134,23 +137,24 @@ async function showExercise(exercise: Exercise) {
   const dictionary = await dictionaryLoading;
   const { learningLanguage } = await loadSettings();
   currentExercise = exercise;
+  adjustedTranslation.lang = learningLanguage;
+  regularTranslation.lang = learningLanguage;
+  setPinyinShown(false);
+  togglePinyinButton.hidden = !dictionary;
   if (dictionary) {
     const words = lookUpSentence(dictionary, exercise.adjustedTranslation, exercise.adjustedWords);
     adjustedTranslation.replaceChildren(...words.map((word) => showWord(word, learningLanguage)));
-    adjustedPinyin.textContent = words
-      .map((word) => word.pinyin || word.text)
-      .join(" ")
-      .replace(/ (?=\p{P})/gu, "");
+    wordMeaning.textContent = "Click a word to see what it means.";
   } else {
     adjustedTranslation.textContent = exercise.adjustedTranslation;
-    adjustedPinyin.textContent =
+    wordMeaning.textContent =
       "Pinyin and word meanings aren't available because the dictionary didn't load. Close and reopen this panel to try again.";
   }
-  wordMeaning.hidden = true;
   adjustedMeaning.textContent = exercise.adjustedMeaning;
   regularTranslation.textContent = exercise.regularTranslation;
   originalSentence.textContent = exercise.originalSentence;
-  for (const section of revealSections) section.open = false;
+  answerForm.hidden = false;
+  answerSection.hidden = true;
   answerInput.value = "";
   checkAnswerButton.disabled = false;
   reviewStatus.textContent = "";
@@ -164,21 +168,32 @@ function showWord(word: SentenceWord, language: Settings["learningLanguage"]): H
   if (word.entries.length === 0 && word.parts.length === 0) return word.text;
   const button = document.createElement("button");
   button.className = "word";
-  button.textContent = word.text;
+  const ruby = document.createElement("ruby");
+  const pinyin = document.createElement("rt");
+  pinyin.textContent = word.pinyin;
+  ruby.append(word.text, pinyin);
+  button.append(ruby);
   button.addEventListener("click", () => {
+    adjustedTranslation.querySelector('[aria-pressed="true"]')?.removeAttribute("aria-pressed");
+    button.setAttribute("aria-pressed", "true");
     showWordMeaning(word, language);
-    wordMeaning.hidden = false;
+    wordMeaning.scrollTop = 0;
   });
   return button;
 }
 
+function setPinyinShown(isShown: boolean) {
+  adjustedTranslation.classList.toggle("show-pinyin", isShown);
+  togglePinyinButton.textContent = isShown ? "Hide pinyin" : "Show pinyin";
+}
+
 function showWordMeaning(word: SentenceWord, language: Settings["learningLanguage"]) {
   const line = (text: string, entry: DictionaryEntry, meanings: string[]) =>
-    paragraph(`${text} ${entry.pinyin}: ${inOneScript(meanings.join("; "), language)}`);
+    paragraph(`${text} ${entry.pinyin}`, inOneScript(meanings.join("; "), language));
 
   if (word.parts.length > 0) {
     wordMeaning.replaceChildren(
-      paragraph(`${word.text} ${word.pinyin}: not in the dictionary. It may be a name. Its parts are:`),
+      paragraph(`${word.text} ${word.pinyin}`, "Not in the dictionary. It may be a name. Its parts are:"),
       ...word.parts
         .filter((part) => part.entries.length > 0)
         .map((part) => line(part.text, part.entries[0], shortenMeanings(part.entries[0]).short)),
@@ -200,19 +215,23 @@ function showWordMeaning(word: SentenceWord, language: Settings["learningLanguag
   wordMeaning.append(more);
 }
 
-function paragraph(text: string): HTMLParagraphElement {
+function paragraph(word: string, meaning: string): HTMLParagraphElement {
   const element = document.createElement("p");
-  element.textContent = text;
+  const strong = document.createElement("strong");
+  strong.textContent = word;
+  element.append(strong, ` ${meaning}`);
   return element;
 }
 
-function showReview(review: AnswerReview) {
+function showReview(review: AnswerReview, answer: string) {
+  reviewedAnswer.textContent = answer;
   verdict.textContent = review.verdict;
   explanation.textContent = review.explanation;
   sentenceParts.replaceChildren(
     ...review.parts.map(({ words, meaning, understood }) => {
       const item = document.createElement("li");
-      item.textContent = `${understood ? "✓" : "✗"} ${words}: ${meaning}`;
+      item.className = understood ? "understood" : "missed";
+      item.textContent = `${words}: ${meaning}`;
       return item;
     }),
   );
@@ -250,7 +269,7 @@ answerForm.addEventListener("submit", async (event) => {
   }
 
   checkAnswerButton.disabled = true;
-  reviewStatus.textContent = "Checking…";
+  reviewStatus.textContent = "Checking your answer…";
   reviewSection.hidden = true;
   let review: AnswerReview | undefined;
   let errorMessage = "";
@@ -263,17 +282,23 @@ answerForm.addEventListener("submit", async (event) => {
   if (currentExercise !== exercise) return;
   reviewStatus.textContent = errorMessage;
   if (review) {
-    showReview(review);
-    answerSection.open = true;
+    showReview(review, answer);
+    finishExercise();
   }
   checkAnswerButton.disabled = false;
 });
 
-// The answer opens by itself after a check, so this covers both ways of finishing a sentence.
-answerSection.addEventListener("toggle", () => {
-  if (!answerSection.open) return;
+function finishExercise() {
+  answerForm.hidden = true;
+  answerSection.hidden = false;
   // The page may have closed or changed since, which doesn't matter here.
   runInPage(markFinished, [currentExercise!.originalSentence]).catch(() => {});
+}
+
+showAnswerButton.addEventListener("click", finishExercise);
+
+togglePinyinButton.addEventListener("click", () => {
+  setPinyinShown(!adjustedTranslation.classList.contains("show-pinyin"));
 });
 
 openSettingsButton.addEventListener("click", () => chrome.runtime.openOptionsPage());
