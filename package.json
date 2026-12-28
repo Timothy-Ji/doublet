@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "build": "tsc && vite build",
-    "test": "vitest run",
+    "test": "vitest run --dir src",
     "lint": "eslint ."
   },
   "devDependencies": {

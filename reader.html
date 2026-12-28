@@ -299,6 +299,8 @@
       }
       .chinese {
         margin: 0;
+        /* Words move a little within their line when the font loads. Chrome would scroll along with them, and lose the reader's place bit by bit. */
+        overflow-anchor: none;
         font-size: var(--text-size);
         /* Room for pinyin, so lines stay put when it is turned on. Small text needs more than twice its height. */
         line-height: max(2em, 2.75rem);
