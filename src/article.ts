@@ -1,4 +1,5 @@
 import { Readability } from "@mozilla/readability";
+import { notesKey } from "./notes";
 import type { Settings } from "./settings";
 
 export type ArticlePart = {
@@ -51,7 +52,7 @@ export function onArticleRemoved(url: string, react: () => void) {
 }
 
 export async function removeArticle(url: string): Promise<void> {
-  await chrome.storage.local.remove(keyStart + url);
+  await chrome.storage.local.remove([keyStart + url, notesKey(url)]);
 }
 
 // Sites often edit an article after publishing it, so what hasn't changed keeps its translation.

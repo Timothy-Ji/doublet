@@ -149,6 +149,79 @@
       .chinese rt::highlight(selected) {
         background: transparent;
       }
+      ::highlight(note) {
+        background: light-dark(
+          color-mix(in srgb, var(--note) 45%, var(--background)),
+          color-mix(in srgb, var(--note) 25%, var(--background))
+        );
+      }
+      ::highlight(chosen-note) {
+        background: light-dark(
+          color-mix(in srgb, var(--note) 80%, var(--background)),
+          color-mix(in srgb, var(--note) 50%, var(--background))
+        );
+      }
+      .notes,
+      #changed-notes,
+      .note form {
+        display: grid;
+        gap: 0.5rem;
+      }
+      .notes:empty {
+        display: none;
+      }
+      .note {
+        padding: 0.5rem 0.75rem;
+        border-radius: 0.5rem;
+        background: var(--box);
+        font-size: 0.875rem;
+        overflow-wrap: anywhere;
+      }
+      .note-time {
+        font-size: 0.8125rem;
+        color: var(--quiet-text);
+      }
+      .note.chosen {
+        outline: 2px solid var(--note);
+      }
+      /* The buttons are beside the text, so they don't leave a gap below it while they're hidden. */
+      .note-text {
+        display: flex;
+        gap: 0.75rem;
+        justify-content: space-between;
+      }
+      .note-text p {
+        min-width: 0;
+        white-space: pre-wrap;
+      }
+      .note-text .quiet {
+        align-self: start;
+        font-size: 0.8125rem;
+      }
+      .note textarea {
+        margin: 0;
+        /* Grows with the text. */
+        field-sizing: content;
+        max-height: 50vh;
+      }
+      .note-actions {
+        display: flex;
+        flex: none;
+        gap: 0.5rem 0.75rem;
+      }
+      .note form button {
+        padding: 0.25rem 0.5rem;
+      }
+      @media (hover: hover) {
+        .note:not(:hover, :focus-within) .note-actions {
+          opacity: 0;
+        }
+      }
+      #changed-notes > div {
+        display: grid;
+        gap: 0.25rem;
+        max-width: 42rem;
+      }
       /* The word under the mouse would stand out from the rest of the selection. */
       .selecting .chinese .word:hover,
       .selecting .chinese .phrase:has(.word:hover) {
@@ -241,17 +314,17 @@
       @container (min-width: 52rem) {
         .text {
           grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
-          grid-template-rows: auto 1fr;
+          grid-template-rows: auto auto 1fr;
           gap: 0.25rem 2rem;
         }
         .text .chinese {
-          grid-row: span 2;
+          grid-row: span 3;
         }
         .text .show-original {
           /* Level with the first line of Chinese. */
           margin-top: 0.75rem;
         }
-        .text .original {
+        .text :is(.original, .notes) {
           align-self: start;
         }
         /* Pictures, code and errors are as wide as the Chinese. */
@@ -338,6 +411,9 @@
           </p>
           <div id="article"></div>
           <p id="translating-status" role="status"></p>
+          <section id="changed-notes" aria-labelledby="changed-notes-heading" hidden>
+            <h2 id="changed-notes-heading">Notes on text that has changed</h2>
+          </section>
         </main>
         <footer>
           Pinyin and word meanings: <a href="https://cc-cedict.org/" target="_blank">CC-CEDICT</a>,
@@ -349,6 +425,7 @@
     <div id="selection-menu" role="toolbar" aria-label="Selected text" popover="manual">
       <button id="listen" class="quiet icon volume">Listen to selection</button>
       <button id="listen-from-here" class="quiet icon play">Listen from here</button>
+      <button id="add-note" class="quiet icon note-icon">Add note</button>
     </div>
     <script type="module" src="/src/reader.ts"></script>
   </body>

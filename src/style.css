@@ -18,6 +18,7 @@
   --partly-correct: #b07d0c;
   --not-quite: #cf4a68;
   --listening: #6366f1;
+  --note: light-dark(#facc15, #eab308);
   --input: #6366f1;
   --output: #dd5630;
 }
@@ -187,7 +188,12 @@ dialog form {
   display: grid;
   gap: 0.75rem;
 }
-dialog .article-title {
+dialog .subject {
+  /* Enough to recognize a long note. */
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
   font-weight: 600;
   overflow-wrap: anywhere;
 }
@@ -258,6 +264,9 @@ dialog .actions {
 }
 .play {
   --icon: url("lucide-static/icons/play.svg");
+}
+.note-icon {
+  --icon: url("lucide-static/icons/sticky-note.svg");
 }
 .stop {
   --icon: url("lucide-static/icons/square.svg");

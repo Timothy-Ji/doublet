@@ -2,6 +2,7 @@ import { loadArticle, onArticleRemoved, saveArticle, type Article, type ArticleP
 import "./article-sidebar";
 import { loadDictionary, lookUpSentence } from "./dictionary";
 import { connectSelectionMenu } from "./selection-menu";
+import { connectNotes } from "./note-cards";
 import { loadSettings } from "./settings";
 import { connectDisplayChoices } from "./display-choices";
 import { showError, showStatus, showWorking } from "./status";
@@ -30,6 +31,8 @@ const [article, dictionary] = await Promise.all([
 ]);
 pinyinChoice.hidden = !dictionary;
 dictionaryError.hidden = Boolean(dictionary);
+
+const notes = article && (await connectNotes(article));
 
 let translating: Promise<void> | undefined;
 let failuresInARow = 0;
@@ -143,8 +146,11 @@ function showPart(article: Article, part: ArticlePart, partElement: HTMLElement)
   });
   const textElement = document.createElement("div");
   textElement.className = "text";
-  textElement.append(chinese, showOriginalButton, original);
+  const notesElement = document.createElement("div");
+  notesElement.className = "notes";
+  textElement.append(chinese, showOriginalButton, original, notesElement);
   partElement.append(textElement);
+  notes?.showNotes(article.parts.indexOf(part), chinese);
 }
 
 function pictureElement(article: Article, picture: Picture): HTMLImageElement {
@@ -206,7 +212,7 @@ function applyDisplay() {
 
 if (article) {
   translateAhead(article);
-  connectSelectionMenu(article.language, (element) => nextChinese(article, element));
+  connectSelectionMenu(article.language, (element) => nextChinese(article, element), notes!.addNote);
   // Chrome can't keep the reader's place on a refresh, because the text appears only after the page has loaded.
   window.scrollTo(0, Number(localStorage.getItem(placeKey)));
   const savePlace = () => localStorage.setItem(placeKey, String(window.scrollY));

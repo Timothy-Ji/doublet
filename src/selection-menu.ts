@@ -6,15 +6,17 @@ import { hideWordMeaning } from "./words";
 const menu = document.querySelector<HTMLElement>("#selection-menu")!;
 const listenButton = document.querySelector("#listen")!;
 const listenFromHereButton = document.querySelector("#listen-from-here")!;
+const addNoteButton = document.querySelector("#add-note")!;
 const stopButton = document.querySelector<HTMLElement>("#stop-listening")!;
 const problem = document.querySelector<HTMLElement>("#listening-problem")!;
 
-type SelectedText = { element: Element; start: number; end: number };
+export type SelectedText = { element: Element; start: number; end: number };
 
 // The menu for selected Chinese text. Reading on needs the next Chinese text after the one it's at, until there is none.
 export function connectSelectionMenu(
   language: Settings["learningLanguage"],
   nextChinese: (element: Element) => Promise<Element | undefined>,
+  addNote: (selected: SelectedText[]) => void,
 ) {
   loadVoices();
   let selected: SelectedText[] = [];
@@ -81,6 +83,10 @@ export function connectSelectionMenu(
   listenButton.addEventListener("click", () => start(selected.map(passage)));
   listenFromHereButton.addEventListener("click", () => start(readOn(selected[0])));
   stopButton.addEventListener("click", stopListening);
+  addNoteButton.addEventListener("click", () => {
+    getSelection()!.removeAllRanges();
+    addNote(selected);
+  });
 
   async function* readOn({ element, start }: SelectedText) {
     yield passage({ element, start });

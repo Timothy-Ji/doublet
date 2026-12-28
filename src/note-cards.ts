@@ -1,0 +1,247 @@
+import type { Article } from "./article";
+import { confirmAction } from "./confirm";
+import { textRanges } from "./listen";
+import { deleteNote, findPart, loadNotes, saveNote, type Note } from "./notes";
+import type { SelectedText } from "./selection-menu";
+import { showError } from "./status";
+import { fadeIn } from "./words";
+
+// The parts are the numbers of the article's parts its places are in, or -1 for text that has changed.
+type ShownNote = { note: Note; parts: number[]; card: HTMLElement; ranges: Range[] };
+
+const changedSection = document.querySelector<HTMLElement>("#changed-notes")!;
+
+// The notes of an article, beside its paragraphs. The text they're about is marked.
+export async function connectNotes(article: Article) {
+  const chineseByPart: Element[] = [];
+  const notes: ShownNote[] = (await loadNotes(article.url)).map((note) => {
+    const shownNote = createNote(note, note.places.map((place) => findPart(article.parts, place)));
+    showText(shownNote);
+    return shownNote;
+  });
+  let clicked: ShownNote | undefined;
+  let pointedAt: ShownNote | undefined;
+
+  for (const { note, parts, card } of notes) {
+    if (parts.some((part) => part !== -1)) continue;
+    const quote = document.createElement("p");
+    quote.className = "quote";
+    quote.lang = note.language ?? article.language;
+    quote.textContent = note.places.map(({ quote }) => quote).join(" … ");
+    const item = document.createElement("div");
+    item.append(quote, card);
+    changedSection.append(item);
+    changedSection.hidden = false;
+  }
+
+  function createNote(note: Note, parts: number[]): ShownNote {
+    const card = document.createElement("div");
+    card.className = "note";
+    const shownNote = { note, parts, card, ranges: [] };
+    card.addEventListener("pointerenter", () => {
+      pointedAt = shownNote;
+      markText();
+    });
+    card.addEventListener("pointerleave", () => {
+      pointedAt = undefined;
+      markText();
+    });
+    card.addEventListener("focusin", () => choose(shownNote));
+    return shownNote;
+  }
+
+  // Called for each part once its Chinese is on the page.
+  function showNotes(part: number, chinese: Element) {
+    chineseByPart[part] = chinese;
+    for (const shownNote of notes) {
+      if (!shownNote.parts.includes(part)) continue;
+      if (firstPart(shownNote) === part) placeCard(shownNote);
+      findRanges(shownNote);
+    }
+    markText();
+  }
+
+  function addNote(selected: SelectedText[]) {
+    const places = selected.map(({ element, start, end }) => {
+      const part = chineseByPart.indexOf(element);
+      const { text, translation } = article.parts[part];
+      return { part, original: text, start, quote: translation!.text.slice(start, end) };
+    });
+    const shownNote = createNote({ id: crypto.randomUUID(), text: "", places, language: article.language }, places.map(({ part }) => part));
+    notes.push(shownNote);
+    findRanges(shownNote);
+    placeCard(shownNote);
+    showForm(shownNote);
+    fadeIn(shownNote.card);
+  }
+
+  // In the order of the text.
+  function placeCard({ note, parts, card }: ShownNote) {
+    const start = ({ note, parts }: Pick<ShownNote, "note" | "parts">) => note.places[parts.findIndex((part) => part !== -1)].start;
+    const container = chineseByPart[firstPart({ parts })!].parentElement!.querySelector(".notes")!;
+    const next = [...container.children].find((other) => start(notes.find((shown) => shown.card === other)!) > start({ note, parts }));
+    container.insertBefore(card, next ?? null);
+  }
+
+  function findRanges(shownNote: ShownNote) {
+    shownNote.ranges = shownNote.note.places.flatMap(({ start, quote }, index) => {
+      const chinese = chineseByPart[shownNote.parts[index]];
+      return chinese ? textRanges(chinese, start, quote.length) : [];
+    });
+  }
+
+  function showText(shownNote: ShownNote) {
+    const { note, card } = shownNote;
+    const text = document.createElement("p");
+    text.textContent = note.text;
+    const editButton = document.createElement("button");
+    editButton.className = "quiet";
+    editButton.textContent = "Edit";
+    editButton.addEventListener("click", () => showForm(shownNote));
+    const deleteButton = document.createElement("button");
+    deleteButton.className = "quiet";
+    deleteButton.textContent = "Delete";
+    const problem = document.createElement("p");
+    problem.hidden = true;
+    deleteButton.addEventListener("click", async () => {
+      if (!(await confirmAction("Delete this note?", note.text, "You can't undo this.", "Delete"))) return;
+      try {
+        await deleteNote(article.url, note.id);
+      } catch (error) {
+        console.error("Could not delete the note.", error);
+        problem.hidden = false;
+        showError(problem, "Couldn't delete the note. Try again.");
+        return;
+      }
+      remove(shownNote);
+    });
+    const actions = document.createElement("div");
+    actions.className = "note-actions";
+    actions.append(editButton, deleteButton);
+    const textRow = document.createElement("div");
+    textRow.className = "note-text";
+    textRow.append(text, actions);
+    card.replaceChildren(textRow, noteTime(note), problem);
+  }
+
+  function showForm(shownNote: ShownNote) {
+    const { note, card } = shownNote;
+    const form = document.createElement("form");
+    form.innerHTML = `
+      <textarea aria-label="Note" rows="2" required></textarea>
+      <div class="note-actions">
+        <button class="primary">Save</button>
+        <button type="button">Cancel</button>
+      </div>
+      <p hidden></p>`;
+    const textBox = form.querySelector("textarea")!;
+    const [saveButton, cancelButton] = form.querySelectorAll("button");
+    const problem = form.querySelector("p")!;
+    textBox.value = note.text;
+    textBox.addEventListener("keydown", (event) => {
+      if (event.key === "Enter" && (event.ctrlKey || event.metaKey)) form.requestSubmit();
+    });
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      textBox.value = textBox.value.trim();
+      if (!form.reportValidity()) return;
+      saveButton.disabled = true;
+      const text = textBox.value;
+      if (text === note.text) {
+        showText(shownNote);
+        return;
+      }
+      const time = note.text ? { editedAt: Date.now() } : { createdAt: Date.now() };
+      try {
+        await saveNote(article.url, { ...note, ...time, text });
+      } catch (error) {
+        console.error("Could not save the note.", error);
+        problem.hidden = false;
+        showError(problem, "Couldn't save the note. Try again.");
+        saveButton.disabled = false;
+        return;
+      }
+      Object.assign(note, time, { text });
+      showText(shownNote);
+    });
+    cancelButton.addEventListener("click", () => {
+      if (note.text) showText(shownNote);
+      else remove(shownNote);
+    });
+    card.replaceChildren(form);
+    textBox.focus();
+  }
+
+  function remove(shownNote: ShownNote) {
+    notes.splice(notes.indexOf(shownNote), 1);
+    const item = shownNote.card.parentElement!;
+    shownNote.card.remove();
+    if (item.parentElement === changedSection) {
+      item.remove();
+      changedSection.hidden = !changedSection.querySelector(".note");
+    }
+    if (pointedAt === shownNote) pointedAt = undefined;
+    if (clicked === shownNote) clicked = undefined;
+    markText();
+  }
+
+  function choose(shownNote: ShownNote | undefined) {
+    clicked?.card.classList.remove("chosen");
+    clicked = shownNote;
+    clicked?.card.classList.add("chosen");
+    markText();
+  }
+
+  function markText() {
+    const chosen = pointedAt ?? clicked;
+    const marked = new Highlight(...notes.flatMap(({ ranges }) => ranges));
+    const markedStronger = new Highlight(...(chosen?.ranges ?? []));
+    // Under everything that shows only for a moment.
+    marked.priority = -2;
+    markedStronger.priority = -1;
+    CSS.highlights.set("note", marked);
+    CSS.highlights.set("chosen-note", markedStronger);
+  }
+
+  document.addEventListener("click", ({ target, clientX, clientY }) => {
+    // The end of selecting text.
+    if (!(target instanceof Element) || !getSelection()!.isCollapsed) return;
+    const card = target.closest(".note");
+    if (card) choose(notes.find((shownNote) => shownNote.card === card));
+    // Pressing a button in a card or the menu can take that button off the page, and the click isn't on the article then.
+    else if (target.isConnected && !target.closest("#selection-menu, dialog")) {
+      choose(notes.filter(({ ranges }) => ranges.some((range) => isAt(range, clientX, clientY))).at(-1));
+    }
+  });
+
+  window.addEventListener("beforeunload", (event) => {
+    const hasUnsavedText = notes.some(({ note, card }) => {
+      const textBox = card.querySelector("textarea");
+      return textBox && textBox.value.trim() !== note.text;
+    });
+    if (hasUnsavedText) event.preventDefault();
+  });
+
+  return { showNotes, addNote };
+}
+
+function firstPart({ parts }: Pick<ShownNote, "parts">): number | undefined {
+  return parts.find((part) => part !== -1);
+}
+
+function noteTime({ createdAt, editedAt }: Note): HTMLElement | string {
+  const date = (time?: number) => time && new Date(time).toLocaleDateString(undefined, { dateStyle: "medium" });
+  const created = date(createdAt);
+  const edited = date(editedAt);
+  if (!created && !edited) return "";
+  const element = document.createElement("p");
+  element.className = "note-time";
+  if (!edited) element.textContent = `${created}`;
+  else if (!created) element.textContent = `Edited ${edited}`;
+  else element.textContent = created === edited ? `${created}, edited` : `${created}, edited ${edited}`;
+  return element;
+}
+
+function isAt(range: Range, x: number, y: number): boolean {
+  return [...range.getClientRects()].some(({ left, right, top, bottom }) => x >= left && x <= right && y >= top && y <= bottom);
+}

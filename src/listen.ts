@@ -143,29 +143,33 @@ export function textsWithoutPinyin(element: Element): Text[] {
   return texts;
 }
 
+// Where some of an element's text is, counted in characters without pinyin.
+export function textRanges(element: Element, start: number, length: number): Range[] {
+  const ranges: Range[] = [];
+  let position = 0;
+  for (const text of textsWithoutPinyin(element)) {
+    const from = Math.max(start - position, 0);
+    const to = Math.min(start + length - position, text.length);
+    if (from < to) {
+      const range = document.createRange();
+      range.setStart(text, from);
+      range.setEnd(text, to);
+      ranges.push(range);
+    }
+    position += text.length;
+  }
+  return ranges;
+}
+
 // Marks the text without changing the page, so an open word popup isn't disturbed. Gives back where it is in the last place.
 function highlight(name: string, places: Place[], start: number, length: number): Range | undefined {
-  const highlighted = new Highlight();
-  let range: Range | undefined;
-  for (const place of places) {
-    range = undefined;
-    let position = -place.start;
-    for (const text of textsWithoutPinyin(place.element)) {
-      const from = Math.max(start - position, 0);
-      const to = Math.min(start + length - position, text.length);
-      if (from < to) {
-        highlighted.add(new StaticRange({ startContainer: text, startOffset: from, endContainer: text, endOffset: to }));
-        if (!range) {
-          range = document.createRange();
-          range.setStart(text, from);
-        }
-        range.setEnd(text, to);
-      }
-      position += text.length;
-    }
-  }
-  CSS.highlights.set(name, highlighted);
-  return range;
+  const ranges = places.map((place) => textRanges(place.element, place.start + start, length));
+  CSS.highlights.set(name, new Highlight(...ranges.flat()));
+  const last = ranges.at(-1);
+  if (!last?.length) return undefined;
+  const whole = last[0].cloneRange();
+  whole.setEnd(last.at(-1)!.endContainer, last.at(-1)!.endOffset);
+  return whole;
 }
 
 function showPlaying(button: HTMLButtonElement, isPlaying: boolean) {

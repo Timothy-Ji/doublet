@@ -13,7 +13,9 @@ Sentence practice, which swaps sentences inside an article and checks the reader
 - `src/translate.ts`: the AI prompt for translating one part of an article
 - `src/words.ts` and `src/words.css`: Chinese text with clickable words, and the popup with their meanings
 - `src/listen.ts`: reads Chinese aloud with one of the browser's voices and highlights it, and the Listen button
-- `src/selection-menu.ts`: the menu for selected text in an article, for listening to it or from there on
+- `src/selection-menu.ts`: the menu for selected text in an article, for listening to it or from there on, or adding a note
+- `src/notes.ts`: saves the notes of an article, and finds the text they're about
+- `src/note-cards.ts`: shows, adds and edits notes on the reading page
 - `src/exercise.ts`: the AI prompts for writing an exercise and reviewing an answer
 - `src/token-usage.ts`: counts the tokens each AI request uses, and keeps a list of recent requests
 - `src/dictionary.ts`: looks up the pinyin and meanings of a sentence's words, and splits it itself where the AI's word list is unusable
@@ -21,7 +23,8 @@ Sentence practice, which swaps sentences inside an article and checks the reader
 - `src/panel-request.ts`: the message from the background script to the side panel
 - `articles.html` and `src/articles.ts`: the list of kept articles
 - `src/article-sidebar.ts`: the reading page's sidebar, for switching between kept articles
-- `src/remove-article.ts`: the Remove button for an article, and the dialog that confirms it
+- `src/remove-article.ts`: the Remove button for an article
+- `src/confirm.ts`: the dialog that confirms something that can't be undone
 - `src/article-links.ts`: what that list and the sidebar share
 - `options.html` and `src/options.ts`: the settings page
 - `usage.html` and `src/usage.ts`: the token usage page

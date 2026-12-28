@@ -15,6 +15,13 @@
 .phrase:has(.word:hover, .word[aria-expanded="true"]) {
   background: color-mix(in srgb, var(--accent) 20%, var(--background));
 }
+/* Notes are drawn over these, so what's looked up hides them for the moment. */
+body:not(.selecting) .phrase:has(.word:hover, .word[aria-expanded="true"])::highlight(note),
+body:not(.selecting) .phrase:has(.word:hover, .word[aria-expanded="true"]) *::highlight(note),
+body:not(.selecting) .phrase:has(.word:hover, .word[aria-expanded="true"])::highlight(chosen-note),
+body:not(.selecting) .phrase:has(.word:hover, .word[aria-expanded="true"]) *::highlight(chosen-note) {
+  background: transparent;
+}
 /* Listening highlights are drawn over these. What's looked up keeps its own color and gets a line while it's spoken,
    mixed with the text color to stand out. */
 .phrase:has(.word:hover, .word[aria-expanded="true"])::highlight(spoken-sentence),
