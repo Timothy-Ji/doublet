@@ -76,3 +76,7 @@ export function swapSentence(exercise: Exercise, language: string) {
     }
   }
 }
+
+export function hasSwappedSentence(): boolean {
+  return document.querySelector("[data-doublet]") !== null;
+}

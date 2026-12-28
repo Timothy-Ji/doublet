@@ -7,11 +7,12 @@ import {
   type SentenceWord,
 } from "./dictionary";
 import { chooseSentences, reviewAnswer, writeExercise, type AnswerReview, type Exercise } from "./exercise";
-import { collectSentences, swapSentence } from "./page";
+import { collectSentences, hasSwappedSentence, swapSentence } from "./page";
 import type { PanelRequest } from "./panel-request";
 import { loadSettings, type Settings } from "./settings";
 
 const writingStatus = document.querySelector("#writing-status")!;
+const findSentencesButton = document.querySelector<HTMLButtonElement>("#find-sentences")!;
 const exerciseOptions = document.querySelector("#exercise-options")!;
 const exerciseSection = document.querySelector<HTMLElement>("#exercise")!;
 const adjustedTranslation = document.querySelector("#adjusted-translation")!;
@@ -32,6 +33,8 @@ const revealSections = document.querySelectorAll("details");
 const answerSection = document.querySelector<HTMLDetailsElement>("#answer-section")!;
 const openSettingsButton = document.querySelector("#open-settings")!;
 
+const tabId = Number(new URLSearchParams(location.search).get("tabId"));
+
 // Without the dictionary the exercise still works, just without pinyin and word meanings.
 const dictionaryLoading = loadDictionary().catch((error) => {
   console.error("Could not load the dictionary.", error);
@@ -39,19 +42,42 @@ const dictionaryLoading = loadDictionary().catch((error) => {
 });
 
 let currentExercise: Exercise | undefined;
-let isWriting = false;
+// Changes when the page is refreshed or replaced. Undefined while Doublet can't use the page.
+let pageDocumentId: string | undefined;
+// Lets a newer request, or a page change, stop the one before it.
+let latestRequest = 0;
 
 async function runInPage<Args extends unknown[], Result>(
-  tabId: number,
   func: (...args: Args) => Result,
   args: Args,
+  documentId?: string,
 ) {
   try {
-    const [{ result }] = await chrome.scripting.executeScript({ target: { tabId }, func, args });
-    return result;
+    const target = documentId ? { tabId, documentIds: [documentId] } : { tabId };
+    const [injection] = await chrome.scripting.executeScript({ target, func, args });
+    return injection;
   } catch {
     throw new Error("Doublet can't use this page. Open an article and click the Doublet icon there.");
   }
+}
+
+// Starts the panel afresh when the page is refreshed or replaced.
+async function followPage() {
+  const page = await runInPage(hasSwappedSentence, []).catch(() => undefined);
+  // Some sites change articles without loading a new document, which removes the swapped sentences.
+  const isSameArticle = page?.result || exerciseOptions.childElementCount === 0;
+  if (page && page.documentId === pageDocumentId && isSameArticle) return;
+
+  pageDocumentId = page?.documentId;
+  latestRequest++;
+  exerciseOptions.replaceChildren();
+  exerciseSection.hidden = true;
+  findSentencesButton.hidden = !page;
+  findSentencesButton.disabled = false;
+  findSentencesButton.textContent = "Find sentences";
+  writingStatus.textContent = page
+    ? "Swap a few sentences on this page for simpler ones in the language you're learning."
+    : "To use Doublet on this page, click its icon in the toolbar.";
 }
 
 async function loadReadySettings() {
@@ -60,41 +86,46 @@ async function loadReadySettings() {
   return settings;
 }
 
-async function practiceSelection(selectedText: string) {
+async function practiceSelection(selectedText: string, request: number) {
   const settings = await loadReadySettings();
   const text = selectedText.trim();
   if (!/[a-z]/i.test(text)) throw new Error("Select some English text to practice.");
   if (text.length > 500) throw new Error("That's a lot of text. Select one or two sentences.");
 
   writingStatus.textContent = "Writing a sentence from your selection…";
-  await showExercise(await writeExercise(settings, text, text));
-  writingStatus.textContent = "For more sentences, click the Doublet icon, or select text and right-click it.";
+  const exercise = await writeExercise(settings, text, text);
+  if (request !== latestRequest) return;
+  await showExercise(exercise);
+  writingStatus.textContent = "";
 }
 
-async function swapSentences(tabId: number) {
+async function findSentences(request: number) {
   const settings = await loadReadySettings();
-  exerciseOptions.replaceChildren();
-
-  const pageSentences = await runInPage(tabId, collectSentences, []);
+  const { result: pageSentences, documentId } = await runInPage(collectSentences, []);
   if (!pageSentences?.length) {
     throw new Error("No suitable sentences found on this page. Try selecting some text and right-clicking it.");
   }
 
   writingStatus.textContent = "Choosing sentences from this page…";
   const chosenSentences = await chooseSentences(settings, pageSentences);
+  if (request !== latestRequest) return;
+  exerciseOptions.replaceChildren();
 
   let lastError: unknown;
   for (const [index, { sentence, paragraph }] of chosenSentences.entries()) {
     writingStatus.textContent = `Writing sentence ${index + 1} of ${chosenSentences.length}…`;
     try {
       const exercise = await writeExercise(settings, sentence, paragraph);
-      await runInPage(tabId, swapSentence, [exercise, settings.learningLanguage]);
+      if (request !== latestRequest) return;
+      await runInPage(swapSentence, [exercise, settings.learningLanguage], documentId);
       exerciseOptions.append(exerciseOption(exercise));
     } catch (error) {
       lastError = error;
     }
+    if (request !== latestRequest) return;
   }
   if (exerciseOptions.childElementCount === 0) throw lastError;
+  findSentencesButton.textContent = "Find other sentences";
   writingStatus.textContent = "Pick a sentence here, or click a highlighted one as you read.";
 }
 
@@ -197,25 +228,24 @@ function showReview(review: AnswerReview) {
 
 async function handleRequest(panelRequest: PanelRequest) {
   await chrome.storage.session.remove("panelRequest");
-  if (panelRequest.action === "practice") {
-    await showExercise(panelRequest.exercise);
-    return;
-  }
-
-  if (isWriting) {
-    writingStatus.textContent = "Still writing. Try again in a moment.";
-    return;
-  }
-  isWriting = true;
-  try {
-    if (panelRequest.action === "write") await practiceSelection(panelRequest.selectedText);
-    else await swapSentences(panelRequest.tabId);
-  } catch (error) {
-    writingStatus.textContent = (error as Error).message;
-  } finally {
-    isWriting = false;
-  }
+  if (panelRequest.action === "practice") await showExercise(panelRequest.exercise);
+  // Clicking the icon is what gives Doublet access to a new site.
+  else if (panelRequest.action === "open") await followPage();
+  else await runLatest((request) => practiceSelection(panelRequest.selectedText, request));
 }
+
+async function runLatest(task: (request: number) => Promise<void>) {
+  const request = ++latestRequest;
+  findSentencesButton.disabled = true;
+  try {
+    await task(request);
+  } catch (error) {
+    if (request === latestRequest) writingStatus.textContent = (error as Error).message;
+  }
+  if (request === latestRequest) findSentencesButton.disabled = false;
+}
+
+findSentencesButton.addEventListener("click", () => runLatest(findSentences));
 
 answerForm.addEventListener("submit", async (event) => {
   event.preventDefault();
@@ -248,12 +278,16 @@ answerForm.addEventListener("submit", async (event) => {
 
 openSettingsButton.addEventListener("click", () => chrome.runtime.openOptionsPage());
 
-const { id: panelWindowId } = await chrome.windows.getCurrent();
+await followPage();
+
+chrome.tabs.onUpdated.addListener((updatedTabId, { status }) => {
+  if (updatedTabId === tabId && status) followPage();
+});
 
 chrome.storage.session.onChanged.addListener(({ panelRequest }) => {
   const newRequest = panelRequest?.newValue as PanelRequest | undefined;
-  if (newRequest && newRequest.windowId === panelWindowId) handleRequest(newRequest);
+  if (newRequest?.tabId === tabId) handleRequest(newRequest);
 });
 
 const { panelRequest } = await chrome.storage.session.get<{ panelRequest?: PanelRequest }>("panelRequest");
-if (panelRequest && panelRequest.windowId === panelWindowId) handleRequest(panelRequest);
+if (panelRequest?.tabId === tabId) handleRequest(panelRequest);

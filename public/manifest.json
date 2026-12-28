@@ -11,9 +11,8 @@
     "48": "icons/icon-48.png",
     "128": "icons/icon-128.png"
   },
-  "action": { "default_title": "Swap a sentence" },
+  "action": { "default_title": "Open Doublet" },
   "background": { "service_worker": "background.js", "type": "module" },
-  "side_panel": { "default_path": "sidepanel.html" },
   "options_page": "options.html",
   "permissions": ["activeTab", "contextMenus", "scripting", "sidePanel", "storage"],
   "optional_host_permissions": ["http://*/*", "https://*/*"]
