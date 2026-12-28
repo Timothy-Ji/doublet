@@ -64,7 +64,8 @@ let waitingSentences: PageSentence[] = [];
 // So that Doublet doesn't translate a sentence again when the AI chooses it too.
 const pickedSentences = new Set<string>();
 let writing: Promise<void> | undefined;
-let skippedCount = 0;
+// What to say about a selection once its sentences are added.
+let selectionNote = "";
 
 async function runInPage<Args extends unknown[], Result>(
   func: (...args: Args) => Result,
@@ -94,7 +95,7 @@ async function followPage() {
   waitingSentences = [];
   pickedSentences.clear();
   writing = undefined;
-  skippedCount = 0;
+  selectionNote = "";
   hasAddedSentences = false;
   progressBySentence.clear();
   currentProgress = undefined;
@@ -125,16 +126,18 @@ async function swapSelection(visit: number) {
   const { result: selectedSentences, documentId } = await runInPage(collectSelectedSentences, []);
   if (visit !== currentVisit) return;
   if (!selectedSentences?.length) throw new Error("Select some English text in the article first.");
-  if (selectedSentences.length > 3) throw new Error("Select up to three sentences at a time.");
-  if (selectedSentences.some(({ sentence }) => sentence.length > 500)) {
-    throw new Error("That's a very long sentence. Select a shorter one.");
-  }
 
-  const swappable = selectedSentences.filter(({ canSwap }) => canSwap);
-  if (swappable.length === 0) throw new Error("Doublet can't swap a sentence with links or formatting in it. Select another one.");
-  skippedCount += selectedSentences.length - swappable.length;
-  for (const { sentence } of swappable) pickedSentences.add(sentence);
-  waitingSentences = [...swappable, ...waitingSentences.filter(({ sentence }) => !pickedSentences.has(sentence))];
+  const swappable = selectedSentences.filter(({ sentence, canSwap }) => canSwap && sentence.length <= 500);
+  if (swappable.length === 0) {
+    throw new Error("Doublet can't swap sentences that are very long or have links or formatting in them. Select another one.");
+  }
+  // Each sentence is an AI request, so selecting a whole page by accident could get expensive.
+  const picks = swappable.slice(0, 20);
+  const skippedCount = selectedSentences.length - swappable.length;
+  if (skippedCount > 0) selectionNote = ` Skipped ${skippedCount} that were very long or had links or formatting.`;
+  if (picks.length < swappable.length) selectionNote += " Select the rest to add more.";
+  for (const { sentence } of picks) pickedSentences.add(sentence);
+  waitingSentences = [...picks, ...waitingSentences.filter((waiting) => !picks.some((pick) => pick.sentence === waiting.sentence))];
   if (writing) showWorking(writingStatus, "Your selection is next…");
   await writeWaitingSentences(settings, documentId, visit);
 }
@@ -195,8 +198,8 @@ async function writeSentences(settings: Settings, documentId: string, visit: num
     return;
   }
   const added = `Added ${addedCount} ${addedCount === 1 ? "sentence" : "sentences"}`;
-  showStatus(writingStatus, skippedCount > 0 ? `${added}. Skipped ${skippedCount} with links or formatting.` : added);
-  skippedCount = 0;
+  showStatus(writingStatus, selectionNote ? `${added}.${selectionNote}` : added);
+  selectionNote = "";
 }
 
 async function showExercise(exercise: Exercise) {

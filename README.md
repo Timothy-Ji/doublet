@@ -27,7 +27,7 @@ After rebuilding, click the reload button on Doublet's card in `chrome://extensi
 
 Finished sentences are colored by how well you did, from green to rose, or gray if you only looked at the answer. Click one to see your result, or Try again to redo it. Add more swaps extra sentences further down. Refreshing or leaving the page clears the panel.
 
-To choose sentences yourself, select up to three, right-click and choose "Swap with Doublet". Selecting part of a sentence swaps all of it. Your picks go ahead of any sentences Doublet is still adding. Sentences with links or formatting in them can't be swapped.
+To choose sentences yourself, select some text, right-click and choose "Swap with Doublet". Each sentence is swapped separately, up to 20 at a time. Selecting part of a sentence swaps all of it. Your picks go ahead of any sentences Doublet is still adding. Very long sentences, and ones with links or formatting in them, can't be swapped.
 
 Each click on Find sentences sends up to 6,000 characters of sentences from the page to your AI server, then the full paragraph around each chosen sentence. Checking an answer sends that paragraph again. Swapping a selection sends the sentences you selected and the paragraphs around them. Don't use Doublet on private pages.
 
