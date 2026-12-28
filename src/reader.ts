@@ -2,6 +2,7 @@ import { loadArticle, onArticleRemoved, saveArticle, type Article, type ArticleP
 import "./article-sidebar";
 import { loadDictionary, lookUpSentence } from "./dictionary";
 import { loadSettings } from "./settings";
+import { connectDisplayChoices } from "./display-choices";
 import { showError, showStatus, showWorking } from "./status";
 import { translatePart } from "./translate";
 import { addWords, fadeIn } from "./words";
@@ -172,18 +173,7 @@ function originalText(part: ArticlePart): HTMLElement {
   return original;
 }
 
-// The browser's own storage, because it can be read before the article is first shown.
-for (const name of ["pinyin", "textSize"]) {
-  const choices = displayForm.elements.namedItem(name) as RadioNodeList;
-  choices.value = localStorage.getItem(name) ?? choices.value;
-}
-applyDisplay();
-
-displayForm.addEventListener("change", ({ target }) => {
-  const { name, value } = target as HTMLInputElement;
-  localStorage.setItem(name, value);
-  applyDisplay();
-});
+connectDisplayChoices(displayForm, applyDisplay);
 
 function applyDisplay() {
   const choices = new FormData(displayForm);

@@ -4,6 +4,7 @@
     <meta charset="utf-8" />
     <title>Doublet</title>
     <link rel="icon" href="/icons/icon.svg" />
+    <script src="/theme.js"></script>
     <link rel="stylesheet" href="/src/style.css" />
     <link rel="stylesheet" href="/src/words.css" />
     <style>
@@ -255,6 +256,14 @@
             <label><input type="radio" name="textSize" value="1.25rem" />Small</label>
             <label><input type="radio" name="textSize" value="1.5rem" checked />Medium</label>
             <label><input type="radio" name="textSize" value="1.75rem" />Large</label>
+          </fieldset>
+        </div>
+        <div>
+          <p id="theme-label">Theme</p>
+          <fieldset class="switch" aria-labelledby="theme-label">
+            <label><input type="radio" name="theme" value="light dark" checked />System</label>
+            <label><input type="radio" name="theme" value="light" />Light</label>
+            <label><input type="radio" name="theme" value="dark" />Dark</label>
           </fieldset>
         </div>
       </form>

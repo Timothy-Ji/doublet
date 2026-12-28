@@ -3,12 +3,18 @@
   <head>
     <meta charset="utf-8" />
     <title>Doublet settings</title>
+    <script src="/theme.js"></script>
     <link rel="stylesheet" href="/src/style.css" />
     <link rel="stylesheet" href="/src/settings-pages.css" />
     <style>
-      form {
+      form,
+      .stack {
         display: grid;
         gap: 1.5rem;
+      }
+      .choice-label {
+        margin-bottom: 0.25rem;
+        font-weight: 600;
       }
       .with-button {
         display: flex;
@@ -68,16 +74,47 @@
             </div>
             <p id="find-ai-models-status" role="status"></p>
           </section>
-          <section>
-            <h2>Language</h2>
-            <label>
-              You're learning
-              <select id="learning-language">
-                <option value="zh-Hans">Chinese (Simplified)</option>
-                <option value="zh-Hant">Chinese (Traditional)</option>
-              </select>
-            </label>
-          </section>
+          <div class="stack">
+            <section>
+              <h2>Language</h2>
+              <label>
+                You're learning
+                <select id="learning-language">
+                  <option value="zh-Hans">Chinese (Simplified)</option>
+                  <option value="zh-Hant">Chinese (Traditional)</option>
+                </select>
+              </label>
+            </section>
+            <section>
+              <div>
+                <h2>Display</h2>
+                <p class="caption">Also in the Display menu while reading. Changes apply right away, without saving.</p>
+              </div>
+              <div>
+                <p class="choice-label" id="pinyin-label">Pinyin</p>
+                <fieldset class="switch" aria-labelledby="pinyin-label">
+                  <label><input type="radio" name="pinyin" value="hide" checked />Hide</label>
+                  <label><input type="radio" name="pinyin" value="show" />Show</label>
+                </fieldset>
+              </div>
+              <div>
+                <p class="choice-label" id="text-size-label">Text size</p>
+                <fieldset class="switch" aria-labelledby="text-size-label">
+                  <label><input type="radio" name="textSize" value="1.25rem" />Small</label>
+                  <label><input type="radio" name="textSize" value="1.5rem" checked />Medium</label>
+                  <label><input type="radio" name="textSize" value="1.75rem" />Large</label>
+                </fieldset>
+              </div>
+              <div>
+                <p class="choice-label" id="theme-label">Theme</p>
+                <fieldset class="switch" aria-labelledby="theme-label">
+                  <label><input type="radio" name="theme" value="light dark" checked />System</label>
+                  <label><input type="radio" name="theme" value="light" />Light</label>
+                  <label><input type="radio" name="theme" value="dark" />Dark</label>
+                </fieldset>
+              </div>
+            </section>
+          </div>
         </div>
         <div class="save">
           <button id="save-settings" class="primary" disabled>Save</button>

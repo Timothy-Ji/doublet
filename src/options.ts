@@ -1,8 +1,9 @@
 import { listAiModels } from "./ai";
+import { connectDisplayChoices } from "./display-choices";
 import { loadSettings, saveSettings, type Settings } from "./settings";
 import { showError, showStatus, showSuccess, showWorking } from "./status";
 
-const settingsForm = document.querySelector("#settings-form")!;
+const settingsForm = document.querySelector<HTMLFormElement>("#settings-form")!;
 const aiServerPresetSelect = document.querySelector<HTMLSelectElement>("#ai-server-preset")!;
 const aiServerUrlField = document.querySelector<HTMLElement>("#ai-server-url-field")!;
 const aiServerUrlInput = document.querySelector<HTMLInputElement>("#ai-server-url")!;
@@ -119,6 +120,8 @@ settingsForm.addEventListener("submit", async (event) => {
     saveButton.disabled = false;
   }
 });
+
+connectDisplayChoices(settingsForm);
 
 const savedSettings = await loadSettings();
 aiServerUrlInput.value = savedSettings.aiServerUrl;
