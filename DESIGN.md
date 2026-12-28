@@ -25,7 +25,8 @@ Use color names, not raw values, so light and dark mode stay in step.
 | `--partly-correct` | `#b07d0c` | same | |
 | `--not-quite` | `#cf4a68` | same | |
 | `--listening` | `#6366f1` | same | Text being read aloud |
-| `--note` | `#facc15` | `#eab308` | Text with a note |
+| `--note` | `#facc15` | `#eab308` | Fill of a chosen note |
+| `--note-line` | `#b7860b` | `#eab308` | Text with a note |
 | `--input` | `#6366f1` | same | Input tokens in charts |
 | `--output` | `#dd5630` | same | Output tokens in charts |
 
@@ -116,7 +117,7 @@ Disabled buttons are at 50% opacity.
 
 **Stop listening:** a button floating at the bottom center of the window while the article is read aloud, so it stays in reach as the page scrolls.
 
-**Notes:** boxes beside the paragraph they're about, or below it without room beside it, in the order of the text. The one the reader points at or clicked has stronger yellow text, and a clicked one has a yellow outline too. Edit and Delete show only then.
+**Notes:** boxes beside the paragraph they're about, or below it without room beside it, in the order of the text. The one the reader points at or clicked has a thicker line and a faint fill on its text, and a clicked one has an outline in the same color too. Edit and Delete show only then.
 
 **Sidebar:** a list for switching between pages. It slides out along the left edge, under a top bar as wide as the window. From `64rem` it sits beside the page and stays open; below that it covers the page and closes after a choice. The current page is bold on `--box`.
 
@@ -124,7 +125,17 @@ Disabled buttons are at 50% opacity.
 
 **Menus of settings:** a popup below its button, with a bold label over each choice and switches as wide as the menu. Changes apply at once, and the menu stays open so they can be compared.
 
-**Highlights:** a tint of a color that says what it's for: `--accent` for looking up, `--listening` for text being read aloud, `--note` for text with a note. The tint is 50%, or 20% for the larger thing around it, such as the phrase around a word. Notes are 45%, or 25% in dark mode. They're mixed with `--background`, not see-through, so one covers another instead of making a third color. From top to bottom: the word looked up, the word being spoken, the phrase around the first, the sentence around the second, then anything that stays on the page, such as a note. What's looked up also gets a `--listening` underline while it's spoken, thin for the phrase and thick for the word. Add an underline when a highlight sits inside other text.
+**Highlights:** what stays on the page is a line under the text, and what's happening right now is a fill. That way they can overlap without hiding each other, and a page at rest is easy to read.
+
+| What | Look |
+|---|---|
+| Text with a note | `2px` `--note-line` line, or `4px` with a 25% `--note` fill for the note pointed at or clicked |
+| Word pointed at | 25% `--accent` fill, with 10% for its phrase |
+| Word looked up | 45% `--accent` fill, with 15% for its phrase |
+| Text being read aloud | 20% `--listening` fill for the sentence, 50% for the word |
+| Selected text | The system's selection color |
+
+Fills are mixed with `--background`, not see-through, so one covers another instead of making a third color. From top to bottom: selected text, the word being spoken, the word looked up or pointed at, the sentence around the spoken word, the phrase, then the chosen note.
 
 **Results in an article:** a light tint and an underline, on a scale from green through yellow to rose, so progress shows at a glance. Gray means there is no result. Something new has only an accent underline.
 

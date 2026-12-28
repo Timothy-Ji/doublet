@@ -166,17 +166,17 @@
       .chinese rt::highlight(selected) {
         background: transparent;
       }
+      /* Lines, because notes stay on the page while fills come and go over them. Only a chosen one also has a fill. */
       ::highlight(note) {
-        background: light-dark(
-          color-mix(in srgb, var(--note) 45%, var(--background)),
-          color-mix(in srgb, var(--note) 25%, var(--background))
-        );
+        text-decoration: underline 2px var(--note-line);
+        text-underline-offset: 0.25em;
+        text-decoration-skip-ink: none;
       }
       ::highlight(chosen-note) {
-        background: light-dark(
-          color-mix(in srgb, var(--note) 80%, var(--background)),
-          color-mix(in srgb, var(--note) 50%, var(--background))
-        );
+        background: color-mix(in srgb, var(--note) 25%, var(--background));
+        text-decoration: underline 4px var(--note-line);
+        text-underline-offset: 0.25em;
+        text-decoration-skip-ink: none;
       }
       .notes,
       #changed-notes,
@@ -199,7 +199,7 @@
         color: var(--quiet-text);
       }
       .note.chosen {
-        outline: 2px solid var(--note);
+        outline: 2px solid var(--note-line);
       }
       /* The buttons are beside the text, so they don't leave a gap below it while they're hidden. */
       .note-text {
@@ -363,6 +363,10 @@
       }
       #article:not(.show-pinyin) rt {
         display: none;
+      }
+      /* Covers the pinyin too, as the word's own color does. */
+      .show-pinyin .phrase:has(.word:is(:hover, [aria-expanded="true"])) {
+        padding-top: 0.375rem;
       }
       /* Turning pinyin on should move the text as little as possible, so only words with wide pinyin get wider. */
       rt {

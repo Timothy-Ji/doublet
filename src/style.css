@@ -21,6 +21,7 @@
   --not-quite: #cf4a68;
   --listening: #6366f1;
   --note: light-dark(#facc15, #eab308);
+  --note-line: light-dark(#b7860b, #eab308);
   --input: #6366f1;
   --output: #dd5630;
 }
