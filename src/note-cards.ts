@@ -194,6 +194,17 @@ export async function connectNotes(article: Article) {
     markText();
   }
 
+  // By word, as clicking looks up words, so all of a word and its pinyin counts. Between words, it's what's at the click.
+  function noteAt(target: Element, x: number, y: number): ShownNote | undefined {
+    const word = target.closest(".word");
+    const found = notes.filter(({ ranges }) =>
+      ranges.some((range) => (word ? range.intersectsNode(word) : target.closest(".chinese") && isAt(range, x, y))),
+    );
+    // The shortest, because a longer one around it can still be clicked elsewhere.
+    const length = ({ note }: ShownNote) => note.places.reduce((total, { quote }) => total + quote.length, 0);
+    return found.sort((a, b) => length(a) - length(b))[0];
+  }
+
   function markText() {
     const chosen = pointedAt ?? clicked;
     const marked = new Highlight(...notes.flatMap(({ ranges }) => ranges));
@@ -211,9 +222,8 @@ export async function connectNotes(article: Article) {
     const card = target.closest(".note");
     if (card) choose(notes.find((shownNote) => shownNote.card === card));
     // Pressing a button in a card or the menu can take that button off the page, and the click isn't on the article then.
-    else if (target.isConnected && !target.closest("#selection-menu, dialog")) {
-      choose(notes.filter(({ ranges }) => ranges.some((range) => isAt(range, clientX, clientY))).at(-1));
-    }
+    // Popups can be over the text of a note, and using one isn't a click on that text.
+    else if (target.isConnected && !target.closest("[popover], dialog")) choose(noteAt(target, clientX, clientY));
   });
 
   window.addEventListener("beforeunload", (event) => {
