@@ -1,4 +1,5 @@
 import { articleLink, loadLatestArticles, siteName, translatedShare } from "./article-links";
+import { removeButton } from "./remove-article";
 
 const sidebar = document.querySelector<HTMLElement>("#articles")!;
 const list = sidebar.querySelector("ul")!;
@@ -18,7 +19,7 @@ async function showArticles() {
       details.textContent = `${siteName(article)} · ${translatedShare(article)}`;
       link.append(details);
       const item = document.createElement("li");
-      item.append(link);
+      item.append(link, removeButton(article, showArticles));
       return item;
     }),
   );
@@ -54,11 +55,13 @@ toggleButton.addEventListener("click", () => {
 });
 
 document.addEventListener("click", ({ target }) => {
-  const isOutside = !(target as Element).closest("#articles, #toggle-articles");
+  const isOutside = !(target as Element).closest("#articles, #toggle-articles, dialog");
   if (isOutside && !hasRoom.matches && toggleButton.ariaExpanded === "true") close();
 });
 
 document.addEventListener("keydown", ({ key }) => {
+  // In a dialog, Escape only closes the dialog.
+  if (document.querySelector("dialog[open]")) return;
   if (key === "Escape" && !hasRoom.matches && toggleButton.ariaExpanded === "true") close();
 });
 

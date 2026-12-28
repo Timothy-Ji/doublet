@@ -42,6 +42,14 @@ export async function saveArticle(article: Article): Promise<void> {
   await chrome.storage.local.set({ [keyStart + article.url]: article });
 }
 
+// Also when it's removed in another tab.
+export function onArticleRemoved(url: string, react: () => void) {
+  chrome.storage.local.onChanged.addListener((changes) => {
+    const change = changes[keyStart + url];
+    if (change && !change.newValue) react();
+  });
+}
+
 export async function removeArticle(url: string): Promise<void> {
   await chrome.storage.local.remove(keyStart + url);
 }

@@ -19,6 +19,7 @@ Sentence practice, which swaps sentences inside an article and checks the reader
 - `src/panel-request.ts`: the message from the background script to the side panel
 - `articles.html` and `src/articles.ts`: the list of kept articles
 - `src/article-sidebar.ts`: the reading page's sidebar, for switching between kept articles
+- `src/remove-article.ts`: the Remove button for an article, and the dialog that confirms it
 - `src/article-links.ts`: what that list and the sidebar share
 - `options.html` and `src/options.ts`: the settings page
 - `usage.html` and `src/usage.ts`: the token usage page

@@ -110,6 +110,8 @@ Disabled buttons are at 50% opacity.
 
 **Sidebar:** a list for switching between pages. It slides out along the left edge, under a top bar as wide as the window. From `64rem` it sits beside the page and stays open; below that it covers the page and closes after a choice. The current page is bold on `--box`.
 
+**Dialogs:** only to confirm something that can't be undone. At most `26rem` wide, over a dimmed page. The heading asks the question, the text says what will be lost, and the main button names the action. Cancel has the focus, and Escape or a click outside also cancels.
+
 **Menus of settings:** a popup below its button, with a bold label over each choice. Changes apply at once, and the menu stays open so they can be compared.
 
 **Highlights:** a light accent tint. When one thing is part of another, such as a word in a phrase, the larger one has half the tint. Add an underline when the highlight sits inside other text.

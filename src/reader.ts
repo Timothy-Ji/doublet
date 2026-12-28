@@ -1,4 +1,4 @@
-import { loadArticle, saveArticle, type Article, type ArticlePart, type Picture } from "./article";
+import { loadArticle, onArticleRemoved, saveArticle, type Article, type ArticlePart, type Picture } from "./article";
 import "./article-sidebar";
 import { loadDictionary, lookUpSentence } from "./dictionary";
 import { loadSettings } from "./settings";
@@ -195,7 +195,13 @@ if (article) {
   translateAhead(article);
   // Chrome can't keep the reader's place on a refresh, because the text appears only after the page has loaded.
   window.scrollTo(0, Number(localStorage.getItem(placeKey)));
-  window.addEventListener("pagehide", () => localStorage.setItem(placeKey, String(window.scrollY)));
+  const savePlace = () => localStorage.setItem(placeKey, String(window.scrollY));
+  window.addEventListener("pagehide", savePlace);
+  // Staying would save it again with the next translated part.
+  onArticleRemoved(url, () => {
+    window.removeEventListener("pagehide", savePlace);
+    location.replace("articles.html");
+  });
   window.addEventListener("scroll", () => translateAhead(article), { passive: true });
   window.addEventListener("resize", () => translateAhead(article));
 } else {

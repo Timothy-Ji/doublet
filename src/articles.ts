@@ -1,5 +1,6 @@
-import { removeArticle, type Article } from "./article";
+import type { Article } from "./article";
 import { articleLink, loadLatestArticles, siteName, translatedShare } from "./article-links";
+import { removeButton } from "./remove-article";
 
 const noArticles = document.querySelector<HTMLElement>("#no-articles")!;
 const articleList = document.querySelector("#articles")!;
@@ -11,7 +12,7 @@ async function showArticles() {
 }
 
 function articleItem(article: Article): HTMLLIElement {
-  const { url, openedAt, parts } = article;
+  const { openedAt, parts } = article;
   const [title] = parts;
   const addedOn = new Date(openedAt).toLocaleDateString(undefined, { dateStyle: "medium" });
   const details = document.createElement("div");
@@ -19,18 +20,8 @@ function articleItem(article: Article): HTMLLIElement {
   if (title.translation) details.append(paragraph(title.text));
   details.append(paragraph(`${siteName(article)} · Added ${addedOn} · ${translatedShare(article)}`, "caption"));
 
-  const removeButton = document.createElement("button");
-  removeButton.className = "quiet";
-  removeButton.textContent = "Remove";
-  removeButton.ariaLabel = `Remove ${title.text}`;
-  removeButton.addEventListener("click", async () => {
-    if (!confirm(`Remove “${title.text}” and its translation?`)) return;
-    await removeArticle(url);
-    localStorage.removeItem(`place:${url}`);
-  });
-
   const item = document.createElement("li");
-  item.append(details, removeButton);
+  item.append(details, removeButton(article));
   return item;
 }
 
