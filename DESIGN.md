@@ -1,0 +1,93 @@
+# Design guide
+
+Doublet's visual style is calm and plain: warm neutrals, one soft accent color, clear text and plenty of space.
+
+## Color
+
+Use color names, not raw values, so light and dark mode stay in step.
+
+| Name | Light | Dark | Use |
+|---|---|---|---|
+| `--background` | `#ffffff` | `#1d1a19` | Page |
+| `--box` | `#f1e9e5` | `#332d2a` | Grouped content, hover |
+| `--border` | `#cbbfba` | `#5a514d` | Dividers |
+| `--control-border` | `#857b76` | `#8c817b` | Secondary buttons, text boxes, menus |
+| `--text` | `#1f1b1a` | `#f3eeec` | Main text |
+| `--quiet-text` | `#574f4c` | `#bdb3af` | Hints, captions, status |
+| `--accent` | `#c2410c` | `#f97352` | Focus, selection |
+| `--button` | `#f9d3c3` | `#5c3526` | Primary button |
+| `--button-text` | `#7c2d12` | `#ffd0bf` | Primary button text |
+| `--good` | `#15803d` | `#6cd08d` | Success |
+| `--missed` | `#b91c1c` | `#ff8f85` | Mistakes, errors |
+
+- Most of the screen is neutral. Use the accent sparingly, for things people can interact with.
+- Use the full accent for thin lines and tints, not large filled areas.
+- Pair color with text, a symbol or a line style, so meaning never depends on color alone.
+
+## Typography
+
+Use the system font, with a line height of 1.5.
+
+| Size | Use |
+|---|---|
+| `1.75rem` | Featured text |
+| `1.25rem` | Headings |
+| `1rem` | Body, buttons, fields |
+| `0.8125rem` | Captions, tables, footers |
+| `0.75rem` | Annotations, such as pinyin |
+
+- Use regular weight for body text, and bold for headings, labels and key terms.
+- Create hierarchy with size and space before adding weight or color.
+- Give text with annotations above it a taller line height, about 1.9.
+
+## Spacing
+
+Use this scale for gaps and padding: `0.25`, `0.5`, `0.75`, `1`, `1.5`, `2rem`.
+
+- Within a group: up to `0.5rem`
+- Between groups: `1rem`
+- Between sections: `1.5rem` or more
+
+## Layout
+
+- Use a single column, aligned left.
+- Keep text to a maximum width of `36rem`.
+- Layouts work down to 320 px wide without scrolling sideways.
+- Give content that changes in place a fixed height, so what's around it doesn't move.
+
+## Shape
+
+- Corners are `0.5rem`, or `0.25rem` for small inline elements.
+- Borders are `1px`.
+- Separate things with space first, then a box or a divider. No shadows or gradients.
+
+## Components
+
+**Buttons**
+
+| Kind | Style | Use |
+|---|---|---|
+| Primary | `--button` background, no border | The main action, one per view |
+| Secondary | `--control-border` outline, no background | Other actions |
+| Quiet | Underlined `--quiet-text` | Minor controls |
+
+Disabled buttons are at 50% opacity.
+
+**Fields:** full width, with a `--control-border` outline. The label goes above in bold, and hints go below in `--quiet-text`. A text box in use has a `1px` accent edge.
+
+**Boxes:** `--box` background, `0.75rem` padding and no border.
+
+**Highlights:** a light accent tint. Add an underline when the highlight sits inside other text.
+
+**Status:** `--quiet-text` for progress and hints, `--missed` for errors, placed near what they relate to.
+
+## Motion
+
+- New content fades in over 0.15 seconds. Nothing slides, scales or bounces.
+- Turn motion off when the system asks for reduced motion.
+
+## Accessibility
+
+- Text contrast is at least 4.5:1. Edges of buttons and fields, and focus outlines, are at least 3:1.
+- Everything clickable works with the keyboard and shows a clear focus outline: `2px` in the accent color, except text boxes.
+- Set `lang` on text in another language, so the right characters and pronunciation are used.

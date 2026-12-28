@@ -160,6 +160,7 @@ async function showExercise(exercise: Exercise) {
   reviewStatus.textContent = "";
   reviewSection.hidden = true;
   exerciseSection.hidden = false;
+  fadeIn(exerciseSection);
   window.scrollTo(0, 0);
   answerInput.focus();
 }
@@ -180,6 +181,11 @@ function showWord(word: SentenceWord, language: Settings["learningLanguage"]): H
     wordMeaning.scrollTop = 0;
   });
   return button;
+}
+
+function fadeIn(element: HTMLElement) {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  element.animate([{ opacity: 0 }, { opacity: 1 }], 150);
 }
 
 function setPinyinShown(isShown: boolean) {
@@ -236,6 +242,7 @@ function showReview(review: AnswerReview, answer: string) {
     }),
   );
   reviewSection.hidden = false;
+  fadeIn(reviewSection);
 }
 
 async function handleRequest(panelRequest: PanelRequest) {
@@ -291,6 +298,7 @@ answerForm.addEventListener("submit", async (event) => {
 function finishExercise() {
   answerForm.hidden = true;
   answerSection.hidden = false;
+  fadeIn(answerSection);
   // The page may have closed or changed since, which doesn't matter here.
   runInPage(markFinished, [currentExercise!.originalSentence]).catch(() => {});
 }

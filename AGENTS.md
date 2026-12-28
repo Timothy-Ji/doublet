@@ -1,6 +1,6 @@
 # Doublet
 
-A Chrome extension for learning languages, written in TypeScript and built with Vite. See `README.md` for setup and usage.
+A Chrome extension for learning languages, written in TypeScript and built with Vite. See `README.md` for setup and usage. Follow `DESIGN.md` for visual styling.
 
 - `public/manifest.json`: the extension manifest, copied into `dist/` as is
 - `src/background.ts`: opens the side panel when the toolbar icon, a swapped sentence or the right-click menu is clicked
