@@ -4,13 +4,15 @@ import type { Exercise, PageSentence } from "./exercise";
 
 export function collectSentences(): PageSentence[] {
   const maxCharacters = 6000;
-  const onOrBelowScreen: PageSentence[] = [];
-  const aboveScreen: PageSentence[] = [];
+  const found: PageSentence[] = [];
   const segmenter = new Intl.Segmenter("en", { granularity: "sentence" });
 
   for (const element of document.querySelectorAll("p")) {
     const { bottom, height } = element.getBoundingClientRect();
-    if (height === 0) continue;
+    // The reader has already passed what is above the screen.
+    if (height === 0 || bottom <= 0) continue;
+    // A second swap would take away the English that helps with the first.
+    if (element.querySelector("[data-doublet]")) continue;
     if (element.closest("nav, header, footer, aside, form, [contenteditable]")) continue;
 
     const paragraph = element.textContent;
@@ -20,7 +22,7 @@ export function collectSentences(): PageSentence[] {
     while (walker.nextNode()) {
       const start = position;
       position += walker.currentNode.nodeValue!.length;
-      if (!walker.currentNode.parentElement!.closest("a, button, [data-doublet]")) {
+      if (!walker.currentNode.parentElement!.closest("a, button")) {
         textRanges.push({ start, end: position });
       }
     }
@@ -33,22 +35,17 @@ export function collectSentences(): PageSentence[] {
       const start = index + segment.indexOf(sentence);
       const end = start + sentence.length;
       if (!textRanges.some((range) => range.start <= start && end <= range.end)) continue;
-      (bottom > 0 ? onOrBelowScreen : aboveScreen).push({ sentence, paragraph });
+      found.push({ sentence, paragraph });
     }
   }
 
-  // Start where the reader is, and use earlier text only if there isn't enough after it.
-  const collected: PageSentence[] = [];
-  let characters = 0;
-  for (const pageSentence of [...onOrBelowScreen, ...aboveScreen]) {
-    characters += pageSentence.sentence.length;
-    if (characters > maxCharacters) break;
-    collected.push(pageSentence);
-  }
-  return collected;
+  // Skip sentences evenly in a long article, so the ones sent still cover all of it.
+  const characters = found.reduce((total, { sentence }) => total + sentence.length, 0);
+  const interval = Math.ceil(characters / maxCharacters);
+  return found.filter((_, index) => index % interval === 0);
 }
 
-export function swapSentence(exercise: Exercise, language: string) {
+export function swapSentence(exercise: Exercise, language: string): boolean {
   for (const element of document.querySelectorAll("p")) {
     const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
     while (walker.nextNode()) {
@@ -57,7 +54,7 @@ export function swapSentence(exercise: Exercise, language: string) {
       if (start === -1) continue;
 
       const swapped = document.createElement("span");
-      swapped.dataset.doublet = "";
+      swapped.dataset.doublet = exercise.originalSentence;
       swapped.lang = language;
       swapped.textContent = exercise.adjustedTranslation;
       swapped.title = "Swapped by Doublet. Click to practice.";
@@ -72,8 +69,18 @@ export function swapSentence(exercise: Exercise, language: string) {
       const sentenceNode = textNode.splitText(start);
       sentenceNode.splitText(exercise.originalSentence.length);
       sentenceNode.replaceWith(swapped);
-      return;
+      return true;
     }
+  }
+  return false;
+}
+
+export function markFinished(originalSentence: string) {
+  for (const swapped of document.querySelectorAll<HTMLElement>("[data-doublet]")) {
+    if (swapped.dataset.doublet !== originalSentence) continue;
+    swapped.style.background = "none";
+    swapped.style.borderBottom = "2px dotted #999";
+    swapped.title = "You've practiced this one. Click to see it again.";
   }
 }
 

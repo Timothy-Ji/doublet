@@ -19,14 +19,17 @@ After rebuilding, click the reload button on Doublet's card in `chrome://extensi
 
 ## Practice
 
-1. Open an article in English and click the Doublet icon. The side panel opens for that tab. Click Find sentences, and the AI chooses up to five good ones from the page. Doublet swaps each for a simpler one in the language you're learning, and lists them in the side panel.
-2. Pick a sentence in the side panel, or keep reading and click a highlighted one when you reach it.
-3. Click any word in the sentence for its main meanings, with the rest under More, or open Pinyin if you need it.
-4. Write what it means in the side panel. You get a verdict, the parts you understood or missed, the meaning of the simplified sentence, and the original with a full translation.
+1. Open an article in English and click the Doublet icon. The side panel opens for that tab.
+2. Click Find sentences. The AI chooses up to five good ones, spread from where you are to the end of the article, and Doublet swaps each for a simpler one in the language you're learning.
+3. Keep reading. When you reach a highlighted sentence, use the text around it to work out what it means, then click it.
+4. In the side panel, click any word for its main meanings, with the rest under More, or open Pinyin if you need it.
+5. Write what the sentence means. You get a verdict, the parts you understood or missed, the meaning of the simplified sentence, and the original with a full translation.
+
+Finished sentences lose their highlight. Add more swaps extra sentences further down. Refreshing or leaving the page clears the panel.
 
 To practice something specific, select one or two English sentences, right-click and choose "Practice with Doublet". The exercise opens in the side panel straight away.
 
-Each click on Find sentences sends up to 6,000 characters of sentences from the page to your AI server, then the full paragraph around each chosen sentence, and practicing a selection sends the text you selected. Don't use Doublet on private pages.
+Each click on Find sentences sends up to 6,000 characters of sentences from the page to your AI server, then the full paragraph around each chosen sentence. Checking an answer sends that paragraph again, and practicing a selection sends the text you selected. Don't use Doublet on private pages.
 
 ## Connect an AI model
 

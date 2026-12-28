@@ -7,13 +7,12 @@ import {
   type SentenceWord,
 } from "./dictionary";
 import { chooseSentences, reviewAnswer, writeExercise, type AnswerReview, type Exercise } from "./exercise";
-import { collectSentences, hasSwappedSentence, swapSentence } from "./page";
+import { collectSentences, hasSwappedSentence, markFinished, swapSentence } from "./page";
 import type { PanelRequest } from "./panel-request";
 import { loadSettings, type Settings } from "./settings";
 
 const writingStatus = document.querySelector("#writing-status")!;
 const findSentencesButton = document.querySelector<HTMLButtonElement>("#find-sentences")!;
-const exerciseOptions = document.querySelector("#exercise-options")!;
 const exerciseSection = document.querySelector<HTMLElement>("#exercise")!;
 const adjustedTranslation = document.querySelector("#adjusted-translation")!;
 const adjustedPinyin = document.querySelector("#adjusted-pinyin")!;
@@ -44,6 +43,7 @@ const dictionaryLoading = loadDictionary().catch((error) => {
 let currentExercise: Exercise | undefined;
 // Changes when the page is refreshed or replaced. Undefined while Doublet can't use the page.
 let pageDocumentId: string | undefined;
+let hasAddedSentences = false;
 // Lets a newer request, or a page change, stop the one before it.
 let latestRequest = 0;
 
@@ -65,12 +65,12 @@ async function runInPage<Args extends unknown[], Result>(
 async function followPage() {
   const page = await runInPage(hasSwappedSentence, []).catch(() => undefined);
   // Some sites change articles without loading a new document, which removes the swapped sentences.
-  const isSameArticle = page?.result || exerciseOptions.childElementCount === 0;
+  const isSameArticle = page?.result || !hasAddedSentences;
   if (page && page.documentId === pageDocumentId && isSameArticle) return;
 
   pageDocumentId = page?.documentId;
   latestRequest++;
-  exerciseOptions.replaceChildren();
+  hasAddedSentences = false;
   exerciseSection.hidden = true;
   findSentencesButton.hidden = !page;
   findSentencesButton.disabled = false;
@@ -103,39 +103,31 @@ async function findSentences(request: number) {
   const settings = await loadReadySettings();
   const { result: pageSentences, documentId } = await runInPage(collectSentences, []);
   if (!pageSentences?.length) {
-    throw new Error("No suitable sentences found on this page. Try selecting some text and right-clicking it.");
+    throw new Error("No suitable sentences from here down. Scroll up and try again, or select some text and right-click it.");
   }
 
   writingStatus.textContent = "Choosing sentences from this page…";
   const chosenSentences = await chooseSentences(settings, pageSentences);
   if (request !== latestRequest) return;
-  exerciseOptions.replaceChildren();
 
   let lastError: unknown;
+  let addedCount = 0;
   for (const [index, { sentence, paragraph }] of chosenSentences.entries()) {
-    writingStatus.textContent = `Writing sentence ${index + 1} of ${chosenSentences.length}…`;
+    writingStatus.textContent = `Writing sentence ${index + 1} of ${chosenSentences.length}. You can start reading.`;
     try {
       const exercise = await writeExercise(settings, sentence, paragraph);
       if (request !== latestRequest) return;
-      await runInPage(swapSentence, [exercise, settings.learningLanguage], documentId);
-      exerciseOptions.append(exerciseOption(exercise));
+      const { result: isSwapped } = await runInPage(swapSentence, [exercise, settings.learningLanguage], documentId);
+      if (isSwapped) addedCount++;
     } catch (error) {
       lastError = error;
     }
     if (request !== latestRequest) return;
+    if (addedCount > 0) hasAddedSentences = true;
   }
-  if (exerciseOptions.childElementCount === 0) throw lastError;
-  findSentencesButton.textContent = "Find other sentences";
-  writingStatus.textContent = "Pick a sentence here, or click a highlighted one as you read.";
-}
-
-function exerciseOption(exercise: Exercise): HTMLLIElement {
-  const button = document.createElement("button");
-  button.textContent = exercise.adjustedTranslation;
-  button.addEventListener("click", () => showExercise(exercise));
-  const item = document.createElement("li");
-  item.append(button);
-  return item;
+  if (addedCount === 0) throw lastError ?? new Error("The page changed before the sentences were ready. Try again.");
+  findSentencesButton.textContent = "Add more";
+  writingStatus.textContent = `Added ${addedCount} ${addedCount === 1 ? "sentence" : "sentences"} to the article. Keep reading, and click one when you reach it.`;
 }
 
 async function showExercise(exercise: Exercise) {
@@ -164,6 +156,7 @@ async function showExercise(exercise: Exercise) {
   reviewStatus.textContent = "";
   reviewSection.hidden = true;
   exerciseSection.hidden = false;
+  window.scrollTo(0, 0);
   answerInput.focus();
 }
 
@@ -274,6 +267,13 @@ answerForm.addEventListener("submit", async (event) => {
     answerSection.open = true;
   }
   checkAnswerButton.disabled = false;
+});
+
+// The answer opens by itself after a check, so this covers both ways of finishing a sentence.
+answerSection.addEventListener("toggle", () => {
+  if (!answerSection.open) return;
+  // The page may have closed or changed since, which doesn't matter here.
+  runInPage(markFinished, [currentExercise!.originalSentence]).catch(() => {});
 });
 
 openSettingsButton.addEventListener("click", () => chrome.runtime.openOptionsPage());

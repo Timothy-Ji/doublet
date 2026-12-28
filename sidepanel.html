@@ -34,12 +34,6 @@
         margin: 0;
         font-size: 1.25rem;
       }
-      #exercise-options button {
-        width: 100%;
-        margin: 0.25rem 0;
-        text-align: left;
-      }
-      #exercise-options,
       #sentence-parts {
         padding: 0;
         list-style: none;
@@ -68,9 +62,6 @@
     </style>
   </head>
   <body>
-    <p id="writing-status" role="status"></p>
-    <button id="find-sentences" hidden>Find sentences</button>
-    <ul id="exercise-options"></ul>
     <section id="exercise" hidden>
       <p id="adjusted-translation"></p>
       <div id="word-meaning" role="status" hidden></div>
@@ -100,6 +91,8 @@
         </dl>
       </details>
     </section>
+    <p id="writing-status" role="status"></p>
+    <button id="find-sentences" hidden>Find sentences</button>
     <button id="open-settings">Settings</button>
     <p>
       <small>
