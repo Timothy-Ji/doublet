@@ -1,5 +1,5 @@
 import type { Article } from "./article";
-import { articleLink, loadLatestArticles, siteName, translatedShare } from "./article-links";
+import { addedOn, articleLink, loadLatestArticles, siteName, translatedShare } from "./article-links";
 import { removeButton } from "./remove-article";
 
 const noArticles = document.querySelector<HTMLElement>("#no-articles")!;
@@ -12,13 +12,11 @@ async function showArticles() {
 }
 
 function articleItem(article: Article): HTMLLIElement {
-  const { openedAt, parts } = article;
-  const [title] = parts;
-  const addedOn = new Date(openedAt).toLocaleDateString(undefined, { dateStyle: "medium" });
+  const [title] = article.parts;
   const details = document.createElement("div");
   details.append(articleLink(article));
   if (title.translation) details.append(paragraph(title.text));
-  details.append(paragraph(`${siteName(article)} · Added ${addedOn} · ${translatedShare(article)}`, "caption"));
+  details.append(paragraph(`${siteName(article)} · ${addedOn(article)} · ${translatedShare(article)}`, "caption"));
 
   const item = document.createElement("li");
   item.append(details, removeButton(article));

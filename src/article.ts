@@ -22,6 +22,8 @@ export type Article = {
   language: Settings["learningLanguage"];
   // When the reader last clicked Read in Chinese for it, in milliseconds. Switching articles doesn't change it, so lists keep their order.
   openedAt: number;
+  // When the reader first did, which stays the same. Articles saved before this was kept don't have it.
+  addedAt?: number;
   parts: ArticlePart[];
 };
 

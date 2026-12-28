@@ -125,7 +125,9 @@ async function readArticle(visit: number) {
   const parts = extractArticle(page.html, page.url);
   const saved = await loadArticle(page.url);
   const savedParts = saved?.language === language ? saved.parts : [];
-  await saveArticle({ url: page.url, language, openedAt: Date.now(), parts: keepTranslations(parts, savedParts) });
+  const openedAt = Date.now();
+  const addedAt = saved ? (saved.addedAt ?? saved.openedAt) : openedAt;
+  await saveArticle({ url: page.url, language, openedAt, addedAt, parts: keepTranslations(parts, savedParts) });
   const readerUrl = chrome.runtime.getURL(`reader.html?url=${encodeURIComponent(page.url)}`);
   await chrome.tabs.create({ url: readerUrl, openerTabId: tabId });
   // Clears an error from an earlier try.

@@ -1,4 +1,5 @@
 import { loadArticle, onArticleRemoved, saveArticle, type Article, type ArticlePart, type Picture } from "./article";
+import { addedOn, siteName } from "./article-links";
 import "./article-sidebar";
 import { loadDictionary, lookUpSentence } from "./dictionary";
 import { connectSelectionMenu } from "./selection-menu";
@@ -13,6 +14,7 @@ const originalArticleLink = document.querySelector<HTMLAnchorElement>("#original
 const displayForm = document.querySelector<HTMLFormElement>("#display")!;
 const pinyinChoice = document.querySelector<HTMLElement>("#pinyin-choice")!;
 const dictionaryError = document.querySelector<HTMLElement>("#dictionary-error")!;
+const articleDetails = document.querySelector<HTMLElement>("#article-details")!;
 const articleElement = document.querySelector<HTMLElement>("#article")!;
 const translatingStatus = document.querySelector("#translating-status")!;
 
@@ -189,6 +191,7 @@ function applyDisplay() {
 }
 
 if (article) {
+  articleDetails.textContent = `${siteName(article)} · ${addedOn(article)}`;
   translateAhead(article);
   connectSelectionMenu(article.language, notes!.addNote);
   // Chrome can't keep the reader's place on a refresh, because the text appears only after the page has loaded.

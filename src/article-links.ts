@@ -17,6 +17,10 @@ export function siteName({ url }: Article): string {
   return new URL(url).hostname.replace(/^www\./, "");
 }
 
+export function addedOn({ addedAt, openedAt }: Article): string {
+  return `Added ${new Date(addedAt ?? openedAt).toLocaleDateString(undefined, { dateStyle: "medium" })}`;
+}
+
 export function translatedShare({ parts }: Article): string {
   const toTranslate = parts.filter(({ kind, text }) => kind !== "code" && text);
   const translated = toTranslate.filter(({ translation }) => translation);

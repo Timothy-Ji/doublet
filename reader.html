@@ -260,6 +260,15 @@
         gap: 1.5rem;
         padding-block: 1.5rem;
       }
+      #article-details {
+        /* Closer to the title it belongs to. */
+        margin-bottom: -1rem;
+        font-size: 0.8125rem;
+        color: var(--quiet-text);
+      }
+      #article-details:empty {
+        display: none;
+      }
       #article {
         display: grid;
         gap: 1.5rem;
@@ -420,6 +429,7 @@
           <p id="dictionary-error" class="error" hidden>
             Pinyin and word meanings aren't available because the dictionary didn't load. Refresh this page to try again.
           </p>
+          <p id="article-details"></p>
           <div id="article"></div>
           <p id="translating-status" role="status"></p>
           <section id="changed-notes" aria-labelledby="changed-notes-heading" hidden>
