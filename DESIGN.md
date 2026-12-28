@@ -108,7 +108,7 @@ Disabled buttons are at 50% opacity.
 
 **Popups:** for a short explanation of one thing on the screen. Attach it to what it explains, and highlight that. `--background` with a `--control-border` outline, at most `15rem` wide, so it hides as little as possible. It closes with Escape or a click anywhere else.
 
-**Highlights:** a light accent tint. Add an underline when the highlight sits inside other text.
+**Highlights:** a light accent tint. When one thing is part of another, such as a word in a phrase, the larger one has half the tint. Add an underline when the highlight sits inside other text.
 
 **Results in an article:** a light tint and an underline, on a scale from green through yellow to rose, so progress shows at a glance. Gray means there is no result. Something new has only an accent underline.
 

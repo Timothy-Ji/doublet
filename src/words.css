@@ -13,6 +13,10 @@
 .word[aria-expanded="true"] {
   background: color-mix(in srgb, var(--accent) 20%, transparent);
 }
+/* Lighter than the word, to show which phrase it belongs to. */
+.phrase:has(.word:hover, .word[aria-expanded="true"]) {
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+}
 .word[aria-expanded="true"] {
   anchor-name: --clicked-word;
 }
@@ -28,8 +32,8 @@ rt {
   position-try-fallbacks: flip-block;
   box-sizing: border-box;
   width: max-content;
-  max-width: 15rem;
-  max-height: 10rem;
+  max-width: min(20rem, 100vw - 2rem);
+  max-height: 12rem;
   margin: 0.25rem 1rem;
   overflow-y: auto;
   padding: 0.5rem 0.75rem;
@@ -37,6 +41,10 @@ rt {
   border-radius: 0.5rem;
   color: var(--text);
   background: var(--background);
+}
+#word-meaning .phrase-meaning {
+  padding-top: 0.5rem;
+  border-top: 1px solid var(--border);
 }
 #word-meaning p + p,
 #word-meaning details {

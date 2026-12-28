@@ -1,12 +1,17 @@
+import type { Phrase } from "./article";
 import { inOneScript, shortenMeanings, type DictionaryEntry, type SentenceWord } from "./dictionary";
 import type { Settings } from "./settings";
 
 const wordMeaning = document.querySelector<HTMLElement>("#word-meaning")!;
 
-export function showWords(container: HTMLElement, words: SentenceWord[], language: Settings["learningLanguage"]) {
-  container.replaceChildren();
+export function addWords(
+  container: HTMLElement,
+  words: SentenceWord[],
+  language: Settings["learningLanguage"],
+  phrase?: Phrase,
+) {
   for (const word of words) {
-    const shownWord = showWord(word, language);
+    const shownWord = showWord(word, language, phrase);
     // Without this, a comma or period can start a line, away from the word before it.
     if (/^[\p{Pe}\p{Pf}\p{Po}]/u.test(word.text) && container.lastChild instanceof Element) {
       container.lastChild.append(shownWord);
@@ -22,7 +27,7 @@ export function showWords(container: HTMLElement, words: SentenceWord[], languag
   }
 }
 
-function showWord(word: SentenceWord, language: Settings["learningLanguage"]): HTMLElement | string {
+function showWord(word: SentenceWord, language: Settings["learningLanguage"], phrase?: Phrase): HTMLElement | string {
   if (word.entries.length === 0 && word.parts.length === 0) return word.text;
   const button = document.createElement("button");
   button.className = "word";
@@ -38,6 +43,7 @@ function showWord(word: SentenceWord, language: Settings["learningLanguage"]): H
     if (isOpen) return;
     button.ariaExpanded = "true";
     showWordMeaning(word, language);
+    if (phrase?.meaning) addPhraseMeaning(phrase, word);
     wordMeaning.showPopover();
     wordMeaning.scrollTop = 0;
     fadeIn(wordMeaning);
@@ -82,6 +88,14 @@ function showWordMeaning(word: SentenceWord, language: Settings["learningLanguag
   if (rest.length > 0) more.append(line(word.text, everydayEntry, rest));
   more.append(...otherEntries.map((entry) => line(word.text, entry, entry.meanings)));
   wordMeaning.append(more);
+}
+
+function addPhraseMeaning({ text, meaning }: Phrase, word: SentenceWord) {
+  const phraseText = text.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}%]+$/gu, "");
+  const phraseMeaning = paragraph(phraseText === word.text ? "Here:" : phraseText, meaning);
+  phraseMeaning.className = "phrase-meaning";
+  // Above the rarer meanings, which can be long.
+  wordMeaning.insertBefore(phraseMeaning, wordMeaning.querySelector("details"));
 }
 
 function paragraph(word: string, meaning: string): HTMLParagraphElement {

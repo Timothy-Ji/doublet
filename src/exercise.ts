@@ -91,12 +91,8 @@ Reply with only this JSON: {"translatedSentence": "...", "translatedWords": ["..
   if (typeof translation !== "string" || !/\p{Script=Han}/u.test(translation)) {
     throw new Error("The AI didn't write a Chinese sentence. Try again, or try another model.");
   }
-  return { originalSentence, paragraph, translation, words: readWords(translatedWords) };
-}
-
-export function readWords(translatedWords: unknown): string[] {
   const isWordList = Array.isArray(translatedWords) && translatedWords.every((word) => typeof word === "string");
-  return isWordList ? translatedWords : [];
+  return { originalSentence, paragraph, translation, words: isWordList ? translatedWords : [] };
 }
 
 export async function reviewAnswer(settings: Settings, exercise: Exercise, answer: string): Promise<AnswerReview> {

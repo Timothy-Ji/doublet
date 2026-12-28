@@ -5,7 +5,7 @@ import { collectSelectedSentences, collectSentences, hasSwappedSentence, markFin
 import type { PanelRequest } from "./panel-request";
 import { loadSettings, type Settings } from "./settings";
 import { showError, showStatus, showWorking } from "./status";
-import { fadeIn, hideWordMeaning, showWords } from "./words";
+import { addWords, fadeIn, hideWordMeaning } from "./words";
 
 const writingStatus = document.querySelector("#writing-status")!;
 const findSentencesButton = document.querySelector<HTMLButtonElement>("#find-sentences")!;
@@ -233,7 +233,8 @@ async function showExercise(exercise: Exercise) {
   dictionaryError.hidden = Boolean(dictionary);
   if (dictionary) {
     const words = lookUpSentence(dictionary, exercise.translation, exercise.words);
-    showWords(translation, words, learningLanguage);
+    translation.replaceChildren();
+    addWords(translation, words, learningLanguage);
   } else {
     translation.textContent = exercise.translation;
   }

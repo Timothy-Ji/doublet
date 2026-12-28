@@ -3,7 +3,7 @@ import { loadDictionary, lookUpSentence } from "./dictionary";
 import { loadSettings } from "./settings";
 import { showError, showStatus, showWorking } from "./status";
 import { translatePart } from "./translate";
-import { fadeIn, hideWordMeaning, showWords } from "./words";
+import { addWords, fadeIn, hideWordMeaning } from "./words";
 
 const originalArticleLink = document.querySelector<HTMLAnchorElement>("#original-article")!;
 const togglePinyinButton = document.querySelector<HTMLButtonElement>("#toggle-pinyin")!;
@@ -85,30 +85,38 @@ function showPart(article: Article, part: ArticlePart, partElement: HTMLElement)
   if (part.picture) partElement.append(pictureElement(article, part.picture));
   if (!part.translation) return;
 
-  const { text, words } = part.translation;
+  const { text, phrases } = part.translation;
   const tagName = { title: "h1", heading: "h2", paragraph: "p", "list item": "li", quote: "blockquote", picture: "p" }[part.kind];
   const chinese = document.createElement(tagName);
   chinese.className = part.picture ? "chinese picture-caption" : "chinese";
   chinese.lang = article.language;
-  if (dictionary) showWords(chinese, lookUpSentence(dictionary, text, words), article.language);
-  else chinese.textContent = text;
+  if (dictionary) {
+    for (const phrase of phrases) {
+      const phraseElement = document.createElement("span");
+      phraseElement.className = "phrase";
+      addWords(phraseElement, lookUpSentence(dictionary, phrase.text, phrase.words), article.language, phrase);
+      chinese.append(phraseElement);
+    }
+  } else {
+    chinese.textContent = text;
+  }
   if (part.kind === "title") document.title = text;
 
-  const english = englishText(part);
-  english.hidden = true;
-  const showEnglishButton = document.createElement("button");
-  showEnglishButton.className = "quiet show-english";
-  showEnglishButton.textContent = "Show English";
-  showEnglishButton.ariaExpanded = "false";
-  showEnglishButton.addEventListener("click", () => {
-    english.hidden = !english.hidden;
-    showEnglishButton.textContent = english.hidden ? "Show English" : "Hide English";
-    showEnglishButton.ariaExpanded = String(!english.hidden);
-    if (!english.hidden) fadeIn(english);
+  const original = originalText(part);
+  original.hidden = true;
+  const showOriginalButton = document.createElement("button");
+  showOriginalButton.className = "quiet show-original";
+  showOriginalButton.textContent = "Show original";
+  showOriginalButton.ariaExpanded = "false";
+  showOriginalButton.addEventListener("click", () => {
+    original.hidden = !original.hidden;
+    showOriginalButton.textContent = original.hidden ? "Show original" : "Hide original";
+    showOriginalButton.ariaExpanded = String(!original.hidden);
+    if (!original.hidden) fadeIn(original);
   });
   const textElement = document.createElement("div");
   textElement.className = "text";
-  textElement.append(chinese, showEnglishButton, english);
+  textElement.append(chinese, showOriginalButton, original);
   partElement.append(textElement);
 }
 
@@ -150,15 +158,15 @@ function showFailure(article: Article, part: ArticlePart, partElement: HTMLEleme
     await translate(article, part, partElement);
     if (part.translation) translateAhead(article);
   });
-  partElement.replaceChildren(englishText(part), error, tryAgainButton);
+  partElement.replaceChildren(originalText(part), error, tryAgainButton);
   if (part.picture) partElement.prepend(pictureElement(article, part.picture));
 }
 
-function englishText(part: ArticlePart): HTMLElement {
-  const english = document.createElement("p");
-  english.className = "english";
-  english.textContent = part.text;
-  return english;
+function originalText(part: ArticlePart): HTMLElement {
+  const original = document.createElement("p");
+  original.className = "original";
+  original.textContent = part.text;
+  return original;
 }
 
 togglePinyinButton.addEventListener("click", () => {

@@ -7,8 +7,11 @@ export type ArticlePart = {
   text: string;
   picture?: Picture;
   // Missing until the part is translated. Code never is.
-  translation?: { text: string; words: string[] };
+  translation?: { text: string; phrases: Phrase[] };
 };
+
+// Joined, an article part's phrases are its whole translation. One the AI gave no English for has an empty meaning.
+export type Phrase = { text: string; words: string[]; meaning: string };
 
 // The size is missing until the picture has loaded, if the page doesn't give it.
 export type Picture = { url: string; urlsBySize: string; description: string; width?: number; height?: number };
