@@ -109,6 +109,8 @@ Disabled buttons are at 50% opacity.
 
 **Popups:** for a short explanation of one thing on the screen. Attach it to what it explains, and highlight that. `--background` with a `--control-border` outline, at most `15rem` wide, so it hides as little as possible. It closes with Escape or a click anywhere else. If it has two parts, a switch at the top shows one at a time, without changing its height.
 
+**Selection menu:** actions for the selected text, in a row just above it. It closes when the selection is cleared.
+
 **Sidebar:** a list for switching between pages. It slides out along the left edge, under a top bar as wide as the window. From `64rem` it sits beside the page and stays open; below that it covers the page and closes after a choice. The current page is bold on `--box`.
 
 **Dialogs:** only to confirm something that can't be undone. At most `26rem` wide, over a dimmed page. The heading asks the question, the text says what will be lost, and the main button names the action. Cancel has the focus, and Escape or a click outside also cancels.
@@ -123,7 +125,7 @@ Disabled buttons are at 50% opacity.
 
 ## Motion
 
-- New content fades in over 0.15 seconds. Only the sidebar slides, over 0.2 seconds. Nothing scales or bounces. Only the spinner keeps moving.
+- New content fades in over 0.15 seconds. Only the sidebar slides, over 0.2 seconds, and the page scrolls along with text being read aloud. Nothing scales or bounces. Only the spinner keeps moving.
 - Turn motion off when the system asks for reduced motion.
 
 ## Accessibility

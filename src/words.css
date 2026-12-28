@@ -3,11 +3,9 @@
   white-space: nowrap;
 }
 .word {
-  padding: 0;
-  border: 0;
-  border-radius: 0;
-  background: none;
+  display: inline-block;
   line-height: 1.6;
+  cursor: pointer;
 }
 .word:hover,
 .word[aria-expanded="true"] {
@@ -39,6 +37,8 @@ rt {
   font-family: system-ui, sans-serif;
   font-size: 0.75rem;
   color: var(--quiet-text);
+  /* Copying the text leaves it out. */
+  user-select: none;
 }
 /* The quiet color is too faint on the highlight. */
 .word:is(:hover, [aria-expanded="true"]) rt {

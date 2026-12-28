@@ -1,7 +1,7 @@
 import { loadArticle, onArticleRemoved, saveArticle, type Article, type ArticlePart, type Picture } from "./article";
 import "./article-sidebar";
 import { loadDictionary, lookUpSentence } from "./dictionary";
-import { listenButton } from "./listen";
+import { connectSelectionMenu } from "./selection-menu";
 import { loadSettings } from "./settings";
 import { connectDisplayChoices } from "./display-choices";
 import { showError, showStatus, showWorking } from "./status";
@@ -31,13 +31,16 @@ const [article, dictionary] = await Promise.all([
 pinyinChoice.hidden = !dictionary;
 dictionaryError.hidden = Boolean(dictionary);
 
-let isTranslating = false;
+let translating: Promise<void> | undefined;
 let failuresInARow = 0;
 
 // Translates only a little ahead, so the reader doesn't pay for an article they leave halfway.
-async function translateAhead(article: Article) {
-  if (isTranslating) return;
-  isTranslating = true;
+function translateAhead(article: Article, partsNeeded = 0): Promise<void> {
+  translating ??= translateNextParts(article, partsNeeded).finally(() => (translating = undefined));
+  return translating;
+}
+
+async function translateNextParts(article: Article, partsNeeded: number) {
   while (articleElement.childElementCount < article.parts.length) {
     const part = article.parts[articleElement.childElementCount];
     const partElement = document.createElement("div");
@@ -45,8 +48,9 @@ async function translateAhead(article: Article) {
     if (part.translation || part.kind === "code" || !part.text) {
       showPart(article, part, partElement);
     } else {
+      const isNeeded = articleElement.childElementCount < partsNeeded;
       // Two failures in a row are probably the server's, so the rest would fail too.
-      if (!isEndNear() || failuresInARow === 2) break;
+      if (!isNeeded && (!isEndNear() || failuresInARow === 2)) break;
       showWorking(translatingStatus, "Translating…");
       await translate(article, part, partElement);
       fadeIn(partElement);
@@ -54,7 +58,25 @@ async function translateAhead(article: Article) {
     articleElement.append(partElement);
   }
   showStatus(translatingStatus, "");
-  isTranslating = false;
+}
+
+// For listening on, which can get ahead of what's translated.
+async function nextChinese(article: Article, element: Element): Promise<Element | undefined> {
+  let part = element.closest(".part")!;
+  while (true) {
+    const nextPart = part.nextElementSibling;
+    if (nextPart) {
+      const chinese = nextPart.querySelector(".chinese");
+      if (chinese) return chinese;
+      if (nextPart.querySelector(".error")) throw new Error("Stopped, because the next paragraph isn't translated.");
+      // Code, or a picture without a caption.
+      part = nextPart;
+    } else {
+      const partsShown = articleElement.childElementCount;
+      if (partsShown === article.parts.length) return undefined;
+      await translateAhead(article, partsShown + 1);
+    }
+  }
 }
 
 function isEndNear(): boolean {
@@ -119,12 +141,9 @@ function showPart(article: Article, part: ArticlePart, partElement: HTMLElement)
     showOriginalButton.ariaExpanded = String(!original.hidden);
     if (!original.hidden) fadeIn(original);
   });
-  const controls = document.createElement("div");
-  controls.className = "text-controls";
-  controls.append(showOriginalButton, listenButton(text, article.language, [{ element: chinese, start: 0 }]));
   const textElement = document.createElement("div");
   textElement.className = "text";
-  textElement.append(chinese, controls, original);
+  textElement.append(chinese, showOriginalButton, original);
   partElement.append(textElement);
 }
 
@@ -187,6 +206,7 @@ function applyDisplay() {
 
 if (article) {
   translateAhead(article);
+  connectSelectionMenu(article.language, (element) => nextChinese(article, element));
   // Chrome can't keep the reader's place on a refresh, because the text appears only after the page has loaded.
   window.scrollTo(0, Number(localStorage.getItem(placeKey)));
   const savePlace = () => localStorage.setItem(placeKey, String(window.scrollY));

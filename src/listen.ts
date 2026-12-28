@@ -4,106 +4,168 @@ import { showError } from "./status";
 type Language = Settings["learningLanguage"];
 // Where the text is on the page, to highlight it as it's read: from this many characters into the element, without pinyin.
 type Place = { element: Element; start: number };
+export type Passage = { text: string; places: Place[]; isWord?: boolean };
+type Reading = {
+  // Scrolls along with the voice.
+  follow: boolean;
+  onEnd: (problem?: string) => void;
+  sentence?: Range;
+  // Kept until they end, because Chrome can drop the events of an utterance nothing refers to.
+  utterances: SpeechSynthesisUtterance[];
+};
 
-// Kept until it ends, because Chrome can drop the events of an utterance nothing refers to.
-let playing: { button: HTMLButtonElement; utterances: SpeechSynthesisUtterance[] } | undefined;
+let playing: Reading | undefined;
 
-export function listenButton(text: string, language: Language, places: Place[] = [], isWord = false): HTMLButtonElement {
-  // Chrome loads its voices only once they're asked for, so this has them ready for the click.
-  speechSynthesis.getVoices();
+export function listenButton(passage: Passage, language: Language): HTMLButtonElement {
+  loadVoices();
   const button = document.createElement("button");
   // In a form, it would submit it otherwise.
   button.type = "button";
   showPlaying(button, false);
   const problem = document.createElement("p");
+  let isPlaying = false;
   button.addEventListener("click", () => {
     problem.remove();
-    const wasPlaying = playing?.button === button;
-    stop();
-    if (wasPlaying) return;
-    const onProblem = (message: string) => {
+    if (isPlaying) {
+      stopListening();
+      return;
+    }
+    isPlaying = true;
+    showPlaying(button, true);
+    listen([passage], language, false, (message) => {
+      isPlaying = false;
+      showPlaying(button, false);
+      if (!message) return;
       showError(problem, message);
       button.after(problem);
-    };
-    play(button, text, language, places, isWord, onProblem);
+    });
   });
   return button;
 }
 
-function play(
-  button: HTMLButtonElement,
-  text: string,
-  language: Language,
-  places: Place[],
-  isWord: boolean,
-  onProblem: (message: string) => void,
-) {
-  const voice = chooseVoice(speechSynthesis.getVoices(), language, localStorage.getItem("voice"));
-  if (!voice) {
-    onProblem("Chrome has no Mandarin voice. Add a Chinese voice in your computer's settings, then restart Chrome.");
-    return;
-  }
-  // One sentence at a time, because Chrome's online voices stop after about 15 seconds.
-  const sentences = [...new Intl.Segmenter(language, { granularity: "sentence" }).segment(text)];
-  const utterances = sentences.map(({ segment, index }) => {
-    const utterance = new SpeechSynthesisUtterance(segment);
-    utterance.voice = voice;
-    utterance.lang = voice.lang;
-    utterance.rate = Number(localStorage.getItem("speed") ?? 1);
-    utterance.addEventListener("start", () => {
-      if (playing?.utterances !== utterances) return;
-      CSS.highlights.delete("spoken-word");
-      highlight(isWord ? "spoken-word" : "spoken-sentence", places, index, segment.length);
-    });
-    // Only some voices tell which word they're at.
-    utterance.addEventListener("boundary", ({ name, charIndex, charLength }) => {
-      if (playing?.utterances !== utterances || name !== "word" || isWord) return;
-      highlight("spoken-word", places, index + charIndex, charLength);
-    });
-    utterance.addEventListener("error", () => {
-      // Stopping also counts as an error.
-      if (playing?.utterances !== utterances) return;
-      stop();
-      onProblem(voice.localService ? "Couldn't play this. Try again." : "Couldn't play this. The voice needs the internet.");
-    });
-    return utterance;
-  });
-  utterances.at(-1)?.addEventListener("end", () => {
-    if (playing?.utterances === utterances) stop();
-  });
-  playing = { button, utterances };
-  showPlaying(button, true);
-  // Otherwise Chrome keeps talking after the page is gone.
-  window.addEventListener("pagehide", stop);
-  for (const utterance of utterances) speechSynthesis.speak(utterance);
+// Chrome loads its voices only once they're asked for, so this has them ready for the first click.
+export function loadVoices() {
+  speechSynthesis.getVoices();
 }
 
-function stop() {
-  if (!playing) return;
-  showPlaying(playing.button, false);
+// Reads the passages one after another. They can still be on their way, such as when the next one isn't translated yet.
+export async function listen(
+  passages: Iterable<Passage> | AsyncIterable<Passage>,
+  language: Language,
+  follow: boolean,
+  onEnd: Reading["onEnd"],
+) {
+  stopListening();
+  const reading: Reading = { follow, onEnd, utterances: [] };
+  playing = reading;
+  // Otherwise Chrome keeps talking after the page is gone.
+  window.addEventListener("pagehide", stopListening);
+  try {
+    const voice = chooseVoice(speechSynthesis.getVoices(), language, localStorage.getItem("voice"));
+    if (!voice) {
+      throw new Error("Chrome has no Mandarin voice. Add a Chinese voice in your computer's settings, then restart Chrome.");
+    }
+    for await (const passage of passages) {
+      if (playing !== reading) return;
+      await speak(reading, passage, voice, language);
+    }
+    if (playing === reading) end();
+  } catch (error) {
+    // Stopping also counts as an error.
+    if (playing === reading) end((error as Error).message);
+  }
+}
+
+export function stopListening() {
+  if (playing) end();
+}
+
+function end(problem?: string) {
+  const { onEnd } = playing!;
   playing = undefined;
   speechSynthesis.cancel();
   CSS.highlights.delete("spoken-sentence");
   CSS.highlights.delete("spoken-word");
+  onEnd(problem);
 }
 
-// Marks the text without changing the page, so an open word popup isn't disturbed.
-function highlight(name: string, places: Place[], start: number, length: number) {
+function speak(reading: Reading, { text, places, isWord }: Passage, voice: SpeechSynthesisVoice, language: Language) {
+  return new Promise<void>((resolve, reject) => {
+    // One sentence at a time, because Chrome's online voices stop after about 15 seconds.
+    const sentences = [...new Intl.Segmenter(language, { granularity: "sentence" }).segment(text)];
+    reading.utterances = sentences.map(({ segment, index }) => {
+      const utterance = new SpeechSynthesisUtterance(segment);
+      utterance.voice = voice;
+      utterance.lang = voice.lang;
+      utterance.rate = Number(localStorage.getItem("speed") ?? 1);
+      utterance.addEventListener("start", () => {
+        if (playing !== reading) return;
+        CSS.highlights.delete("spoken-word");
+        const sentence = highlight(isWord ? "spoken-word" : "spoken-sentence", places, index, segment.length);
+        if (reading.follow && sentence) scrollAlong(reading, sentence);
+      });
+      // Only some voices tell which word they're at.
+      utterance.addEventListener("boundary", ({ name, charIndex, charLength }) => {
+        if (playing !== reading || name !== "word" || isWord) return;
+        highlight("spoken-word", places, index + charIndex, charLength);
+      });
+      utterance.addEventListener("error", () =>
+        reject(new Error(voice.localService ? "Couldn't play this. Try again." : "Couldn't play this. The voice needs the internet.")),
+      );
+      return utterance;
+    });
+    reading.utterances.at(-1)?.addEventListener("end", () => resolve());
+    for (const utterance of reading.utterances) speechSynthesis.speak(utterance);
+  });
+}
+
+function scrollAlong(reading: Reading, sentence: Range) {
+  const previous = reading.sentence?.getBoundingClientRect();
+  reading.sentence = sentence;
+  const { top, bottom } = sentence.getBoundingClientRect();
+  // A reader who scrolled away from the voice wants to look at something else.
+  if (previous && (previous.bottom < 0 || previous.top > innerHeight)) return;
+  if (bottom < innerHeight) return;
+  scrollBy({
+    top: top - innerHeight / 4,
+    behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
+  });
+}
+
+// Pinyin isn't part of the text that's read.
+export function textsWithoutPinyin(element: Element): Text[] {
+  const texts: Text[] = [];
+  const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
+  while (walker.nextNode()) {
+    const text = walker.currentNode as Text;
+    if (!text.parentElement!.closest("rt")) texts.push(text);
+  }
+  return texts;
+}
+
+// Marks the text without changing the page, so an open word popup isn't disturbed. Gives back where it is in the last place.
+function highlight(name: string, places: Place[], start: number, length: number): Range | undefined {
   const highlighted = new Highlight();
+  let range: Range | undefined;
   for (const place of places) {
-    const texts = document.createTreeWalker(place.element, NodeFilter.SHOW_TEXT);
+    range = undefined;
     let position = -place.start;
-    while (texts.nextNode()) {
-      const text = texts.currentNode as Text;
-      // Pinyin isn't part of the text that's read.
-      if (text.parentElement!.closest("rt")) continue;
+    for (const text of textsWithoutPinyin(place.element)) {
       const from = Math.max(start - position, 0);
       const to = Math.min(start + length - position, text.length);
-      if (from < to) highlighted.add(new StaticRange({ startContainer: text, startOffset: from, endContainer: text, endOffset: to }));
+      if (from < to) {
+        highlighted.add(new StaticRange({ startContainer: text, startOffset: from, endContainer: text, endOffset: to }));
+        if (!range) {
+          range = document.createRange();
+          range.setStart(text, from);
+        }
+        range.setEnd(text, to);
+      }
       position += text.length;
     }
   }
   CSS.highlights.set(name, highlighted);
+  return range;
 }
 
 function showPlaying(button: HTMLButtonElement, isPlaying: boolean) {

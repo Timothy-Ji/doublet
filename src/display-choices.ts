@@ -37,7 +37,7 @@ export function connectDisplayChoices(
   // Chrome finds the voices only after the page has loaded.
   speechSynthesis.addEventListener("voiceschanged", showVoices);
   // The same in Simplified and Traditional Chinese.
-  voiceSelect.parentElement!.after(listenButton("你好！今天早上我喝了一杯咖啡。", language));
+  voiceSelect.parentElement!.after(listenButton({ text: "你好！今天早上我喝了一杯咖啡。", places: [] }, language));
 
   // When they're changed in another tab.
   window.addEventListener("storage", show);

@@ -129,6 +129,25 @@
         display: grid;
         gap: 0.75rem;
       }
+      #listening-problem {
+        width: 100%;
+      }
+      #selection-menu {
+        position: absolute;
+        inset: auto;
+        margin: 0;
+        padding: 0.5rem 0.75rem;
+        border: 1px solid var(--control-border);
+        border-radius: 0.5rem;
+        color: var(--text);
+        background: var(--background);
+      }
+      #selection-menu:popover-open {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem 1rem;
+        white-space: nowrap;
+      }
       main {
         display: grid;
         gap: 1.5rem;
@@ -190,13 +209,11 @@
         margin: 0;
         font-size: max(0.875rem, var(--text-size) * 2 / 3);
       }
-      .text-controls {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 0.25rem 1rem;
-      }
       .show-original {
+        justify-self: start;
         font-size: 0.8125rem;
+        /* Not part of the text around it. */
+        user-select: none;
       }
       /* With room beside the Chinese, the original opens there. It is usually no taller than the Chinese, so what's below stays in place. */
       @container (min-width: 52rem) {
@@ -208,7 +225,7 @@
         .text .chinese {
           grid-row: span 2;
         }
-        .text-controls {
+        .text .show-original {
           /* Level with the first line of Chinese. */
           margin-top: 0.75rem;
         }
@@ -220,9 +237,9 @@
           max-width: calc((100% - 2rem) * 3 / 5);
         }
       }
-      /* Beside every paragraph, they would distract from reading. */
+      /* One beside every paragraph would distract from reading. */
       @media (hover: hover) {
-        .part:not(:hover, :focus-within) :is(.show-original[aria-expanded="false"], .listen:not(.stop)) {
+        .part:not(:hover, :focus-within) .show-original[aria-expanded="false"] {
           opacity: 0;
         }
       }
@@ -245,6 +262,7 @@
     <header>
       <button id="toggle-articles" class="quiet icon library" aria-expanded="false" aria-controls="articles">Articles</button>
       <a id="original-article">Original article</a>
+      <button id="stop-listening" class="quiet icon stop" hidden>Stop listening</button>
       <button id="open-display" class="quiet icon settings" popovertarget="display">Reading</button>
       <form id="display" popover>
         <div id="pinyin-choice" hidden>
@@ -283,6 +301,7 @@
           </fieldset>
         </div>
       </form>
+      <p id="listening-problem" role="status" hidden></p>
     </header>
     <div id="page">
       <nav id="articles" aria-labelledby="articles-heading" hidden>
@@ -305,6 +324,10 @@
       </div>
     </div>
     <div id="word-meaning" role="status" popover="manual"></div>
+    <div id="selection-menu" role="toolbar" aria-label="Selected text" popover="manual">
+      <button id="listen" class="quiet icon volume">Listen to selection</button>
+      <button id="listen-from-here" class="quiet icon play">Listen from here</button>
+    </div>
     <script type="module" src="/src/reader.ts"></script>
   </body>
 </html>

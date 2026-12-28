@@ -256,6 +256,9 @@ dialog .actions {
 .volume {
   --icon: url("lucide-static/icons/volume-2.svg");
 }
+.play {
+  --icon: url("lucide-static/icons/play.svg");
+}
 .stop {
   --icon: url("lucide-static/icons/square.svg");
 }

@@ -37,7 +37,10 @@ function showWord(
   phrase?: Phrase,
 ): HTMLElement | string {
   if (word.entries.length === 0 && word.parts.length === 0) return word.text;
-  const button = document.createElement("button");
+  // Not a real button, because Chrome can't select text in those.
+  const button = document.createElement("span");
+  button.role = "button";
+  button.tabIndex = 0;
   button.className = "word";
   button.ariaExpanded = "false";
   const ruby = document.createElement("ruby");
@@ -45,7 +48,20 @@ function showWord(
   pinyin.textContent = word.pinyin;
   ruby.append(word.text, pinyin);
   button.append(ruby);
+  // Chrome drops a selection that starts at the word's edge if pressing the mouse there also focuses the word.
+  button.addEventListener("pointerdown", () => {
+    button.removeAttribute("tabindex");
+    setTimeout(() => (button.tabIndex = 0));
+  });
+  button.addEventListener("keydown", (event) => {
+    if (event.key !== "Enter" && event.key !== " ") return;
+    // Space would scroll the page.
+    event.preventDefault();
+    button.click();
+  });
   button.addEventListener("click", () => {
+    // The end of selecting text, not a click on the word.
+    if (!getSelection()!.isCollapsed) return;
     const isOpen = button.ariaExpanded === "true";
     hideWordMeaning();
     if (isOpen) return;
@@ -102,19 +118,19 @@ function showWordMeaning(word: SentenceWord, language: Settings["learningLanguag
 function listenToWord(
   word: SentenceWord,
   dictionaryPart: HTMLElement,
-  wordButton: HTMLButtonElement,
+  wordButton: HTMLElement,
   language: Settings["learningLanguage"],
 ) {
   const inPopup = dictionaryPart.querySelector("strong")!;
   const places = [inPopup, wordButton].map((element) => ({ element, start: 0 }));
-  return listenButton(word.text, language, places, true);
+  return listenButton({ text: word.text, places, isWord: true }, language);
 }
 
 function addPhraseTab(
   { text, meaning }: Phrase,
   word: SentenceWord,
   wordStart: number,
-  wordButton: HTMLButtonElement,
+  wordButton: HTMLElement,
   language: Settings["learningLanguage"],
 ) {
   const wordPart = document.createElement("div");
@@ -150,7 +166,7 @@ function addPhraseTab(
     wordPart.style.visibility = tab === "word" ? "" : "hidden";
     phrasePart.style.visibility = tab === "phrase" ? "" : "hidden";
     listening.replaceChildren(
-      tab === "word" ? listenToWord(word, wordPart, wordButton, language) : listenButton(phraseText, language, phrasePlaces),
+      tab === "word" ? listenToWord(word, wordPart, wordButton, language) : listenButton({ text: phraseText, places: phrasePlaces }, language),
     );
   };
   tabs.addEventListener("change", ({ target }) => {
