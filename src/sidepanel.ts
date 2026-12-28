@@ -167,7 +167,18 @@ async function showExercise(exercise: Exercise) {
   dictionaryError.hidden = Boolean(dictionary);
   if (dictionary) {
     const words = lookUpSentence(dictionary, exercise.translation, exercise.words);
-    translation.replaceChildren(...words.map((word) => showWord(word, learningLanguage)));
+    translation.replaceChildren();
+    for (const word of words) {
+      const shownWord = showWord(word, learningLanguage);
+      // Without this, a comma or period can start a line, away from the word before it.
+      if (/^[\p{Pe}\p{Pf}\p{Po}]/u.test(word.text) && translation.lastElementChild) {
+        translation.lastElementChild.append(shownWord);
+      } else {
+        const unbroken = document.createElement("span");
+        unbroken.append(shownWord);
+        translation.append(unbroken);
+      }
+    }
   } else {
     translation.textContent = exercise.translation;
   }

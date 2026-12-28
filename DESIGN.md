@@ -31,7 +31,7 @@ Use the system font, with a line height of 1.5.
 
 | Size | Use |
 |---|---|
-| `1.75rem` | Featured text |
+| `1.5rem` | Featured text |
 | `1.25rem` | Headings |
 | `1rem` | Body, buttons, fields |
 | `0.8125rem` | Captions, tables, footers |
