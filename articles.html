@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Doublet articles</title>
+    <link rel="stylesheet" href="/src/style.css" />
+    <link rel="stylesheet" href="/src/settings-pages.css" />
+    <style>
+      ul {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+      li {
+        display: flex;
+        align-items: start;
+        justify-content: space-between;
+        gap: 1rem;
+        padding-block: 1rem;
+        border-top: 1px solid var(--border);
+      }
+      li div {
+        min-width: 0;
+        overflow-wrap: anywhere;
+      }
+      li a {
+        font-size: 1.25rem;
+        color: inherit;
+        text-decoration: none;
+      }
+      li a:hover {
+        text-decoration: underline;
+      }
+      li button {
+        flex: none;
+        font-size: 0.8125rem;
+        line-height: 1.875rem;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <img src="/icons/icon.svg" alt="" />
+        <h1>Doublet</h1>
+        <nav>
+          <a href="articles.html" aria-current="page">Articles</a>
+          <a href="options.html">Settings</a>
+          <a href="usage.html">Usage</a>
+        </nav>
+      </header>
+      <h2>Your articles</h2>
+      <p id="no-articles" hidden>None yet. Open an article in English, click the Doublet icon, then Read in Chinese.</p>
+      <ul id="articles"></ul>
+    </main>
+    <script type="module" src="/src/articles.ts"></script>
+  </body>
+</html>

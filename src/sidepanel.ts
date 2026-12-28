@@ -1,4 +1,4 @@
-import { extractArticle, loadArticle, saveArticle } from "./article";
+import { extractArticle, keepTranslations, loadArticle, saveArticle } from "./article";
 import { loadDictionary, lookUpSentence } from "./dictionary";
 import { chooseSentences, reviewAnswer, writeExercise, type AnswerReview, type Exercise, type PageSentence } from "./exercise";
 import { collectSelectedSentences, collectSentences, hasSwappedSentence, markFinished, swapSentence } from "./page";
@@ -26,6 +26,7 @@ const reviewedAnswer = document.querySelector("#reviewed-answer")!;
 const sentenceParts = document.querySelector("#sentence-parts")!;
 const explanation = document.querySelector("#explanation")!;
 const tryAgainButton = document.querySelector<HTMLButtonElement>("#try-again")!;
+const openArticlesButton = document.querySelector("#open-articles")!;
 const openSettingsButton = document.querySelector("#open-settings")!;
 
 const introduction = "Read this article in Chinese, with help for the words you don't know.";
@@ -123,11 +124,8 @@ async function readArticle(visit: number) {
   if (visit !== currentVisit || !page) return;
   const parts = extractArticle(page.html, page.url);
   const saved = await loadArticle(page.url);
-  const isAlreadySaved =
-    saved?.language === language &&
-    saved.parts.length === parts.length &&
-    saved.parts.every((part, index) => part.text === parts[index].text);
-  if (!isAlreadySaved) await saveArticle({ url: page.url, language, parts });
+  const savedParts = saved?.language === language ? saved.parts : [];
+  await saveArticle({ url: page.url, language, openedAt: Date.now(), parts: keepTranslations(parts, savedParts) });
   const readerUrl = chrome.runtime.getURL(`reader.html?url=${encodeURIComponent(page.url)}`);
   await chrome.tabs.create({ url: readerUrl, openerTabId: tabId });
   // Clears an error from an earlier try.
@@ -358,6 +356,8 @@ tryAgainButton.addEventListener("click", () => {
 togglePinyinButton.addEventListener("click", () => {
   setPinyinShown(!translation.classList.contains("show-pinyin"));
 });
+
+openArticlesButton.addEventListener("click", () => chrome.tabs.create({ url: "articles.html" }));
 
 openSettingsButton.addEventListener("click", () => chrome.runtime.openOptionsPage());
 

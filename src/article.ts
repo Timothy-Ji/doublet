@@ -16,21 +16,44 @@ export type Phrase = { text: string; words: string[]; meaning: string };
 // The size is missing until the picture has loaded, if the page doesn't give it.
 export type Picture = { url: string; urlsBySize: string; description: string; width?: number; height?: number };
 
-export type Article = { url: string; language: Settings["learningLanguage"]; parts: ArticlePart[] };
+export type Article = {
+  url: string;
+  language: Settings["learningLanguage"];
+  // In milliseconds, as from Date.now().
+  openedAt: number;
+  parts: ArticlePart[];
+};
 
-// Kept until the browser closes, so refreshing the reading page doesn't pay for the translation again.
+const keyStart = "article:";
+
+// Kept until the reader removes them, so coming back to an article doesn't pay for the translation again.
 export async function loadArticle(url: string): Promise<Article | undefined> {
-  const key = articleKey(url);
-  const stored = await chrome.storage.session.get<Record<string, Article | undefined>>(key);
+  const key = keyStart + url;
+  const stored = await chrome.storage.local.get<Record<string, Article | undefined>>(key);
   return stored[key];
 }
 
-export async function saveArticle(article: Article): Promise<void> {
-  await chrome.storage.session.set({ [articleKey(article.url)]: article });
+export async function loadArticles(): Promise<Article[]> {
+  const keys = (await chrome.storage.local.getKeys()).filter((key) => key.startsWith(keyStart));
+  return Object.values(await chrome.storage.local.get<Record<string, Article>>(keys));
 }
 
-function articleKey(url: string): string {
-  return `article:${url}`;
+export async function saveArticle(article: Article): Promise<void> {
+  await chrome.storage.local.set({ [keyStart + article.url]: article });
+}
+
+export async function removeArticle(url: string): Promise<void> {
+  await chrome.storage.local.remove(keyStart + url);
+}
+
+// Sites often edit an article after publishing it, so what hasn't changed keeps its translation.
+export function keepTranslations(parts: ArticlePart[], savedParts: ArticlePart[]): ArticlePart[] {
+  return parts.map(
+    (part) =>
+      savedParts.find(
+        (saved) => saved.kind === part.kind && saved.text === part.text && saved.picture?.url === part.picture?.url,
+      ) ?? part,
+  );
 }
 
 export function extractArticle(html: string, url: string): ArticlePart[] {

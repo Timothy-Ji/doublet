@@ -13,6 +13,7 @@ const articleElement = document.querySelector<HTMLElement>("#article")!;
 const translatingStatus = document.querySelector("#translating-status")!;
 
 const url = new URLSearchParams(location.search).get("url") ?? "";
+const placeKey = `place:${url}`;
 if (/^https?:/.test(url)) originalArticleLink.href = url;
 
 showWorking(translatingStatus, "Opening the article…");
@@ -190,12 +191,14 @@ function applyDisplay() {
 }
 
 if (article) {
+  article.openedAt = Date.now();
+  saveArticle(article).catch((error) => console.error("Could not save when the article was opened.", error));
   translateAhead(article);
   // Chrome can't keep the reader's place on a refresh, because the text appears only after the page has loaded.
-  window.scrollTo(0, Number(sessionStorage.getItem(url)));
-  window.addEventListener("pagehide", () => sessionStorage.setItem(url, String(window.scrollY)));
+  window.scrollTo(0, Number(localStorage.getItem(placeKey)));
+  window.addEventListener("pagehide", () => localStorage.setItem(placeKey, String(window.scrollY)));
   window.addEventListener("scroll", () => translateAhead(article), { passive: true });
   window.addEventListener("resize", () => translateAhead(article));
 } else {
-  showError(translatingStatus, "Doublet keeps an article only until the browser closes. Open the original article and click Read in Chinese again.");
+  showError(translatingStatus, "This article isn't in Doublet anymore. Open the original article and click Read in Chinese again.");
 }

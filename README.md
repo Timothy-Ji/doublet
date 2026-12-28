@@ -25,7 +25,9 @@ Open an article in English, click the Doublet icon, then click Read in Chinese i
 - Click Display at the top to show the pinyin for the whole article or change the text size. Doublet remembers your choices.
 - Point at a paragraph and click Show original to see its original text.
 
-Doublet translates a little ahead of where you're reading, one paragraph per request, so you don't pay for the rest of an article you leave. Each request sends that paragraph, the one before it and the title to your AI server, so don't use Doublet on private pages. Translations are kept until you close the browser, so refreshing or reopening the article doesn't translate it again.
+Doublet translates a little ahead of where you're reading, one paragraph per request, so you don't pay for the rest of an article you leave. Each request sends that paragraph, the one before it and the title to your AI server, so don't use Doublet on private pages.
+
+Doublet keeps every article you open, with its translation and your place in it, on this computer. Click Your articles in the side panel to go back to one or remove it. If the site has changed an article since, clicking Read in Chinese there again translates only what's new.
 
 Finding the article's text doesn't work on every page. Tables, videos and interactive charts are always left out, and some pages lose a picture or a paragraph, or keep a stray line. Pictures load from the original site.
 

@@ -9,7 +9,7 @@ Sentence practice, which swaps sentences inside an article and checks the reader
 - `sidepanel.html` and `src/sidepanel.ts`: the side panel, which opens an article for reading and runs sentence practice
 - `src/page.ts`: the functions Chrome runs inside the article
 - `reader.html` and `src/reader.ts`: the reading page, which translates a whole article as the reader goes
-- `src/article.ts`: finds the text of an article in a page, and keeps it with its translation until the browser closes
+- `src/article.ts`: finds the text of an article in a page, and keeps it with its translation until the reader removes it
 - `src/translate.ts`: the AI prompt for translating one part of an article
 - `src/words.ts` and `src/words.css`: Chinese text with clickable words, and the popup with their meanings
 - `src/exercise.ts`: the AI prompts for writing an exercise and reviewing an answer
@@ -17,9 +17,10 @@ Sentence practice, which swaps sentences inside an article and checks the reader
 - `src/dictionary.ts`: looks up the pinyin and meanings of a sentence's words, and splits it itself where the AI's word list is unusable
 - `public/cedict.txt`: the CC-CEDICT dictionary, kept unmodified (10 MB, so don't read it whole)
 - `src/panel-request.ts`: the message from the background script to the side panel
+- `articles.html` and `src/articles.ts`: the list of kept articles
 - `options.html` and `src/options.ts`: the settings page
 - `usage.html` and `src/usage.ts`: the token usage page
-- `src/settings-pages.css`: the layout those two pages share
+- `src/settings-pages.css`: the layout those three pages share
 - `src/style.css`: the colors and basic styles every screen shares
 - `src/status.ts`: shows status messages, progress and errors
 - `src/pinyin.svg`: the pinyin icon; the other icons come from the `lucide-static` package

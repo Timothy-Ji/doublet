@@ -204,6 +204,9 @@ select {
 .rotate {
   --icon: url("lucide-static/icons/rotate-ccw.svg");
 }
+.library {
+  --icon: url("lucide-static/icons/library.svg");
+}
 .settings {
   --icon: url("lucide-static/icons/settings.svg");
 }
