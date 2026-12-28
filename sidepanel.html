@@ -13,7 +13,7 @@
         border-bottom: 1px solid var(--border);
       }
       #translation {
-        font-size: 1.75rem;
+        font-size: 1.5rem;
         line-height: 1.9;
       }
       /* The underlines show that words can be clicked, and the gaps show where each one ends. */
@@ -96,18 +96,10 @@
         content: "✗ ";
         color: var(--missed);
       }
-      #answer-section {
-        margin: 0;
+      #original-sentence {
         padding: 0.75rem;
         border-radius: 0.5rem;
         background: var(--box);
-      }
-      dt {
-        font-size: 0.8125rem;
-        color: var(--quiet-text);
-      }
-      dd {
-        margin: 0;
       }
       #writing-status {
         margin-bottom: 0.75rem;
@@ -145,10 +137,7 @@
         <ul id="sentence-parts"></ul>
         <p id="explanation"></p>
       </div>
-      <dl id="answer-section" hidden>
-        <dt>Original sentence</dt>
-        <dd id="original-sentence"></dd>
-      </dl>
+      <p id="original-sentence" hidden></p>
       <button id="try-again" hidden>Try again</button>
     </section>
     <p id="writing-status" role="status"></p>

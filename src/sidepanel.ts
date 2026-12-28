@@ -19,7 +19,7 @@ const translation = document.querySelector<HTMLElement>("#translation")!;
 const dictionaryError = document.querySelector<HTMLElement>("#dictionary-error")!;
 const togglePinyinButton = document.querySelector<HTMLButtonElement>("#toggle-pinyin")!;
 const wordMeaning = document.querySelector<HTMLElement>("#word-meaning")!;
-const originalSentence = document.querySelector("#original-sentence")!;
+const originalSentence = document.querySelector<HTMLElement>("#original-sentence")!;
 const answerForm = document.querySelector<HTMLFormElement>("#answer-form")!;
 const answerInput = document.querySelector<HTMLTextAreaElement>("#answer")!;
 const checkAnswerButton = document.querySelector<HTMLButtonElement>("#check-answer")!;
@@ -30,7 +30,6 @@ const verdict = document.querySelector("#verdict")!;
 const reviewedAnswer = document.querySelector("#reviewed-answer")!;
 const sentenceParts = document.querySelector("#sentence-parts")!;
 const explanation = document.querySelector("#explanation")!;
-const answerSection = document.querySelector<HTMLElement>("#answer-section")!;
 const tryAgainButton = document.querySelector<HTMLButtonElement>("#try-again")!;
 const openSettingsButton = document.querySelector("#open-settings")!;
 
@@ -132,7 +131,7 @@ async function findSentences(request: number) {
   let lastError: unknown;
   let addedCount = 0;
   for (const [index, { sentence, paragraph }] of chosenSentences.entries()) {
-    showStatus(writingStatus, `Writing sentence ${index + 1} of ${chosenSentences.length}. You can start reading.`);
+    showStatus(writingStatus, `Writing sentence ${index + 1} of ${chosenSentences.length}…`);
     try {
       const exercise = await writeExercise(settings, sentence, paragraph);
       if (request !== latestRequest) return;
@@ -147,7 +146,7 @@ async function findSentences(request: number) {
   if (addedCount === 0) throw lastError ?? new Error("The page changed before the sentences were ready. Try again.");
   findSentencesButton.textContent = "Add more";
   findSentencesButton.className = "";
-  showStatus(writingStatus, `Added ${addedCount} ${addedCount === 1 ? "sentence" : "sentences"} to the article. Keep reading, and click one when you reach it.`);
+  showStatus(writingStatus, `Added ${addedCount} ${addedCount === 1 ? "sentence" : "sentences"}`);
 }
 
 async function showExercise(exercise: Exercise) {
@@ -187,7 +186,7 @@ function showProgress({ answer, isChecking, isFinished, review }: Progress) {
   showStatus(reviewStatus, isChecking ? "Checking your answer…" : "");
   reviewSection.hidden = !review;
   if (review) showReview(review, answer);
-  answerSection.hidden = !isFinished;
+  originalSentence.hidden = !isFinished;
   tryAgainButton.hidden = !isFinished;
 }
 
@@ -339,7 +338,7 @@ function finish(progress: Progress) {
   if (progress !== currentProgress) return;
   showProgress(progress);
   fadeIn(reviewSection);
-  fadeIn(answerSection);
+  fadeIn(originalSentence);
 }
 
 showAnswerButton.addEventListener("click", () => finish(currentProgress!));
