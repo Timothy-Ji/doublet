@@ -6,8 +6,8 @@ import {
   type DictionaryEntry,
   type SentenceWord,
 } from "./dictionary";
-import { chooseSentences, reviewAnswer, writeExercise, type AnswerReview, type Exercise } from "./exercise";
-import { collectSentences, hasSwappedSentence, markFinished, swapSentence } from "./page";
+import { chooseSentences, reviewAnswer, writeExercise, type AnswerReview, type Exercise, type PageSentence } from "./exercise";
+import { collectSelectedSentences, collectSentences, hasSwappedSentence, markFinished, swapSentence } from "./page";
 import type { PanelRequest } from "./panel-request";
 import { loadSettings, type Settings } from "./settings";
 import { showError, showStatus, showWorking } from "./status";
@@ -55,8 +55,16 @@ let currentProgress: Progress | undefined;
 // Changes when the page is refreshed or replaced. Undefined while Doublet can't use the page.
 let pageDocumentId: string | undefined;
 let hasAddedSentences = false;
-// Lets a newer request, or a page change, stop the one before it.
-let latestRequest = 0;
+// Goes up when the panel starts afresh, so work for the page before it stops.
+let currentVisit = 0;
+let runningTasks = 0;
+let isChoosing = false;
+// Written one at a time from the front, where the reader's own picks go.
+let waitingSentences: PageSentence[] = [];
+// So that Doublet doesn't translate a sentence again when the AI chooses it too.
+const pickedSentences = new Set<string>();
+let writing: Promise<void> | undefined;
+let skippedCount = 0;
 
 async function runInPage<Args extends unknown[], Result>(
   func: (...args: Args) => Result,
@@ -80,7 +88,13 @@ async function followPage() {
   if (page && page.documentId === pageDocumentId && isSameArticle) return;
 
   pageDocumentId = page?.documentId;
-  latestRequest++;
+  currentVisit++;
+  runningTasks = 0;
+  isChoosing = false;
+  waitingSentences = [];
+  pickedSentences.clear();
+  writing = undefined;
+  skippedCount = 0;
   hasAddedSentences = false;
   progressBySentence.clear();
   currentProgress = undefined;
@@ -103,50 +117,86 @@ async function loadReadySettings() {
   return settings;
 }
 
-async function practiceSelection(selectedText: string, request: number) {
+async function swapSelection(visit: number) {
+  showWorking(writingStatus, "Reading your selection…");
+  // An open exercise can push the status off the screen.
+  writingStatus.scrollIntoView({ block: "nearest" });
   const settings = await loadReadySettings();
-  const text = selectedText.trim();
-  if (!/[a-z]/i.test(text)) throw new Error("Select some English text to practice.");
-  if (text.length > 500) throw new Error("That's a lot of text. Select one or two sentences.");
+  const { result: selectedSentences, documentId } = await runInPage(collectSelectedSentences, []);
+  if (visit !== currentVisit) return;
+  if (!selectedSentences?.length) throw new Error("Select some English text in the article first.");
+  if (selectedSentences.length > 3) throw new Error("Select up to three sentences at a time.");
+  if (selectedSentences.some(({ sentence }) => sentence.length > 500)) {
+    throw new Error("That's a very long sentence. Select a shorter one.");
+  }
 
-  showWorking(writingStatus, "Writing a sentence from your selection…");
-  const exercise = await writeExercise(settings, text, text);
-  if (request !== latestRequest) return;
-  progressBySentence.delete(text);
-  await showExercise(exercise);
-  showStatus(writingStatus, "");
+  const swappable = selectedSentences.filter(({ canSwap }) => canSwap);
+  if (swappable.length === 0) throw new Error("Doublet can't swap a sentence with links or formatting in it. Select another one.");
+  skippedCount += selectedSentences.length - swappable.length;
+  for (const { sentence } of swappable) pickedSentences.add(sentence);
+  waitingSentences = [...swappable, ...waitingSentences.filter(({ sentence }) => !pickedSentences.has(sentence))];
+  if (writing) showWorking(writingStatus, "Your selection is next…");
+  await writeWaitingSentences(settings, documentId, visit);
 }
 
-async function findSentences(request: number) {
+async function findSentences(visit: number) {
   const settings = await loadReadySettings();
   const { result: pageSentences, documentId } = await runInPage(collectSentences, []);
+  if (visit !== currentVisit) return;
   if (!pageSentences?.length) {
     throw new Error("No suitable sentences from here down. Scroll up and try again, or select some text and right-click it.");
   }
 
+  isChoosing = true;
   showWorking(writingStatus, "Choosing sentences from this page…");
-  const chosenSentences = await chooseSentences(settings, pageSentences);
-  if (request !== latestRequest) return;
+  let chosenSentences: PageSentence[];
+  try {
+    chosenSentences = await chooseSentences(settings, pageSentences);
+  } finally {
+    if (visit === currentVisit) isChoosing = false;
+  }
+  if (visit !== currentVisit) return;
+  waitingSentences.push(...chosenSentences.filter(({ sentence }) => !pickedSentences.has(sentence)));
+  await writeWaitingSentences(settings, documentId, visit);
+}
 
+async function writeWaitingSentences(settings: Settings, documentId: string, visit: number) {
+  // If sentences are already being written, that also covers the ones just added.
+  writing ??= writeSentences(settings, documentId, visit).finally(() => {
+    if (visit === currentVisit) writing = undefined;
+  });
+  await writing;
+}
+
+async function writeSentences(settings: Settings, documentId: string, visit: number) {
   let lastError: unknown;
+  let startedCount = 0;
   let addedCount = 0;
-  for (const [index, { sentence, paragraph }] of chosenSentences.entries()) {
-    showWorking(writingStatus, `Writing sentence ${index + 1} of ${chosenSentences.length}…`);
+  while (waitingSentences.length > 0) {
+    const { sentence, paragraph } = waitingSentences.shift()!;
+    startedCount++;
+    showWorking(writingStatus, `Writing sentence ${startedCount} of ${startedCount + waitingSentences.length}…`);
     try {
       const exercise = await writeExercise(settings, sentence, paragraph);
-      if (request !== latestRequest) return;
+      if (visit !== currentVisit) return;
       const { result: isSwapped } = await runInPage(swapSentence, [exercise, settings.learningLanguage], documentId);
       if (isSwapped) addedCount++;
     } catch (error) {
       lastError = error;
     }
-    if (request !== latestRequest) return;
+    if (visit !== currentVisit) return;
     if (addedCount > 0) hasAddedSentences = true;
   }
   if (addedCount === 0) throw lastError ?? new Error("The page changed before the sentences were ready. Try again.");
   findSentencesButton.textContent = "Add more";
   findSentencesButton.className = "icon plus";
-  showStatus(writingStatus, `Added ${addedCount} ${addedCount === 1 ? "sentence" : "sentences"}`);
+  if (isChoosing) {
+    showWorking(writingStatus, "Choosing sentences from this page…");
+    return;
+  }
+  const added = `Added ${addedCount} ${addedCount === 1 ? "sentence" : "sentences"}`;
+  showStatus(writingStatus, skippedCount > 0 ? `${added}. Skipped ${skippedCount} with links or formatting.` : added);
+  skippedCount = 0;
 }
 
 async function showExercise(exercise: Exercise) {
@@ -295,23 +345,26 @@ function showReview(review: AnswerReview, answer: string) {
 async function handleRequest(panelRequest: PanelRequest) {
   await chrome.storage.session.remove("panelRequest");
   if (panelRequest.action === "practice") await showExercise(panelRequest.exercise);
-  // Clicking the icon is what gives Doublet access to a new site.
-  else if (panelRequest.action === "open") await followPage();
-  else await runLatest((request) => practiceSelection(panelRequest.selectedText, request));
+  // Clicking the icon or the menu item is what gives Doublet access to a new site.
+  else await followPage();
+  if (panelRequest.action === "swap") await runTask(swapSelection);
 }
 
-async function runLatest(task: (request: number) => Promise<void>) {
-  const request = ++latestRequest;
+async function runTask(task: (visit: number) => Promise<void>) {
+  const visit = currentVisit;
+  runningTasks++;
   findSentencesButton.disabled = true;
   try {
-    await task(request);
+    await task(visit);
   } catch (error) {
-    if (request === latestRequest) showError(writingStatus, (error as Error).message);
+    if (visit === currentVisit) showError(writingStatus, (error as Error).message);
   }
-  if (request === latestRequest) findSentencesButton.disabled = false;
+  if (visit !== currentVisit) return;
+  runningTasks--;
+  findSentencesButton.disabled = runningTasks > 0;
 }
 
-findSentencesButton.addEventListener("click", () => runLatest(findSentences));
+findSentencesButton.addEventListener("click", () => runTask(findSentences));
 
 answerInput.addEventListener("input", () => {
   currentProgress!.answer = answerInput.value;

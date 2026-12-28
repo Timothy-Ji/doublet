@@ -27,13 +27,15 @@ export function collectSentences(): PageSentence[] {
       }
     }
 
-    for (const { segment, index } of segmenter.segment(paragraph)) {
-      const sentence = segment.trim();
+    // Line breaks and titles look like sentence ends. The replacements keep every position the same.
+    const splittable = paragraph.replace(/\n/g, " ").replace(/\b(Mr|Mrs|Ms|Dr|Prof|St)\./g, "$1 ");
+    for (const { segment, index } of segmenter.segment(splittable)) {
+      const start = index + segment.length - segment.trimStart().length;
+      const end = start + segment.trim().length;
+      const sentence = paragraph.slice(start, end);
       if (sentence.length < 30 || sentence.length > 200) continue;
       if (!/^["“‘']?[A-Z]/.test(sentence) || !/[.!?]["”’']?$/.test(sentence)) continue;
       // Swapping a sentence that spans several text nodes would destroy the links or formatting in it.
-      const start = index + segment.indexOf(sentence);
-      const end = start + sentence.length;
       if (!textRanges.some((range) => range.start <= start && end <= range.end)) continue;
       found.push({ sentence, paragraph });
     }
@@ -45,8 +47,73 @@ export function collectSentences(): PageSentence[] {
   return found.filter((_, index) => index % interval === 0);
 }
 
+export function collectSelectedSentences(): (PageSentence & { canSwap: boolean })[] {
+  for (const element of document.querySelectorAll("[data-doublet-selected]")) {
+    element.removeAttribute("data-doublet-selected");
+  }
+  const selection = getSelection();
+  if (!selection?.rangeCount) return [];
+  const selected = selection.getRangeAt(0);
+
+  // The selection can be in a heading or a list, not only in a paragraph.
+  const elements = new Set<Element>();
+  const selectedWalker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  while (selectedWalker.nextNode()) {
+    const node = selectedWalker.currentNode;
+    if (!selected.intersectsNode(node) || !node.nodeValue!.trim()) continue;
+    let element = node.parentElement!;
+    if (!element.checkVisibility() || element.closest("[contenteditable]")) continue;
+    while (getComputedStyle(element).display.startsWith("inline")) element = element.parentElement!;
+    elements.add(element);
+  }
+
+  const found: (PageSentence & { canSwap: boolean })[] = [];
+  const segmenter = new Intl.Segmenter("en", { granularity: "sentence" });
+  for (const element of elements) {
+    const text = element.textContent;
+    const textRanges: { start: number; end: number }[] = [];
+    const selectedRanges: { start: number; end: number }[] = [];
+    const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
+    let position = 0;
+    while (walker.nextNode()) {
+      const node = walker.currentNode;
+      const start = position;
+      position += node.nodeValue!.length;
+      if (node.parentElement!.closest("[data-doublet]")) continue;
+      if (!node.parentElement!.closest("a, button")) textRanges.push({ start, end: position });
+      if (!selected.intersectsNode(node)) continue;
+      selectedRanges.push({
+        start: node === selected.startContainer ? start + selected.startOffset : start,
+        end: node === selected.endContainer ? start + selected.endOffset : position,
+      });
+    }
+
+    // The AI needs the English that earlier swaps replaced.
+    const original = element.cloneNode(true) as Element;
+    for (const swapped of original.querySelectorAll<HTMLElement>("[data-doublet]")) {
+      swapped.replaceWith(swapped.dataset.doublet!);
+    }
+
+    // The same splitting as in collectSentences.
+    const splittable = text.replace(/\n/g, " ").replace(/\b(Mr|Mrs|Ms|Dr|Prof|St)\./g, "$1 ");
+    for (const { segment, index } of segmenter.segment(splittable)) {
+      const start = index + segment.length - segment.trimStart().length;
+      const end = start + segment.trim().length;
+      const sentence = text.slice(start, end);
+      if (!/[a-z]/i.test(sentence)) continue;
+      if (!selectedRanges.some((range) => Math.max(range.start, start) < Math.min(range.end, end))) continue;
+      const canSwap = textRanges.some((range) => range.start <= start && end <= range.end);
+      found.push({ sentence, paragraph: original.textContent, canSwap });
+    }
+    // Lets swapSentence look here first, in case the same sentence is elsewhere on the page.
+    element.setAttribute("data-doublet-selected", "");
+  }
+  return found;
+}
+
 export function swapSentence(exercise: Exercise, language: string): boolean {
-  for (const element of document.querySelectorAll("p")) {
+  const elements = [...document.querySelectorAll("[data-doublet-selected]"), ...document.querySelectorAll("p")];
+  for (const element of elements) {
     const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
     while (walker.nextNode()) {
       const textNode = walker.currentNode as Text;

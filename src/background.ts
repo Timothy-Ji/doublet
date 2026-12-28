@@ -16,15 +16,15 @@ chrome.action.onClicked.addListener((tab) => {
 
 chrome.runtime.onInstalled.addListener(() => {
   chrome.contextMenus.create({
-    id: "practice-selection",
-    title: "Practice with Doublet",
+    id: "swap-selection",
+    title: "Swap with Doublet",
     contexts: ["selection"],
     documentUrlPatterns: ["http://*/*", "https://*/*"],
   });
 });
 
-chrome.contextMenus.onClicked.addListener((info, tab) => {
-  openPanel({ action: "write", tabId: tab!.id!, selectedText: info.selectionText! });
+chrome.contextMenus.onClicked.addListener((_info, tab) => {
+  openPanel({ action: "swap", tabId: tab!.id! });
 });
 
 chrome.runtime.onMessage.addListener((exercise: Exercise, sender) => {
