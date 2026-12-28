@@ -12,8 +12,8 @@ Use color names, not raw values, so light and dark mode stay in step.
 | `--box` | `#f1e9e5` | `#332d2a` | Grouped content, hover |
 | `--border` | `#cbbfba` | `#5a514d` | Dividers |
 | `--control-border` | `#857b76` | `#8c817b` | Secondary buttons, text boxes, menus |
-| `--text` | `#1f1b1a` | `#f3eeec` | Main text |
-| `--quiet-text` | `#574f4c` | `#bdb3af` | Hints, captions, status |
+| `--text` | `#1f1b1a` | `#f3eeec` | Main text, instructions, status |
+| `--quiet-text` | `#574f4c` | `#bdb3af` | Captions, credits, minor controls |
 | `--accent` | `#c2410c` | `#f97352` | Focus, selection |
 | `--button` | `#f9d3c3` | `#5c3526` | Primary button |
 | `--button-text` | `#7c2d12` | `#ffd0bf` | Primary button text |
@@ -22,6 +22,7 @@ Use color names, not raw values, so light and dark mode stay in step.
 
 - Most of the screen is neutral. Use the accent sparingly, for things people can interact with.
 - Use the full accent for thin lines and tints, not large filled areas.
+- Anything people need to read to know what to do uses `--text`. Use `--quiet-text` only for things they can safely skip.
 - Pair color with text, a symbol or a line style, so meaning never depends on color alone.
 
 ## Typography
@@ -73,13 +74,13 @@ Use this scale for gaps and padding: `0.25`, `0.5`, `0.75`, `1`, `1.5`, `2rem`.
 
 Disabled buttons are at 50% opacity.
 
-**Fields:** full width, with a `--control-border` outline. The label goes above in bold, and hints go below in `--quiet-text`. A text box in use has a `1px` accent edge.
+**Fields:** full width, with a `--control-border` outline. The label goes above in bold, and hints go below in `--text`. A text box in use has a `1px` accent edge.
 
 **Boxes:** `--box` background, `0.75rem` padding and no border.
 
 **Highlights:** a light accent tint. Add an underline when the highlight sits inside other text.
 
-**Status:** `--quiet-text` for progress and hints, `--missed` for errors, placed near what they relate to.
+**Status:** `--text` for progress and instructions, `--missed` for errors, placed near what they relate to.
 
 ## Motion
 
