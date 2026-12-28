@@ -5,17 +5,15 @@ import { hideWordMeaning } from "./words";
 
 const menu = document.querySelector<HTMLElement>("#selection-menu")!;
 const listenButton = document.querySelector("#listen")!;
-const listenFromHereButton = document.querySelector("#listen-from-here")!;
 const addNoteButton = document.querySelector("#add-note")!;
 const stopButton = document.querySelector<HTMLElement>("#stop-listening")!;
 const problem = document.querySelector<HTMLElement>("#listening-problem")!;
 
 export type SelectedText = { element: Element; start: number; end: number };
 
-// The menu for selected Chinese text. Reading on needs the next Chinese text after the one it's at, until there is none.
+// The menu for selected Chinese text.
 export function connectSelectionMenu(
   language: Settings["learningLanguage"],
-  nextChinese: (element: Element) => Promise<Element | undefined>,
   addNote: (selected: SelectedText[]) => void,
 ) {
   loadVoices();
@@ -67,34 +65,26 @@ export function connectSelectionMenu(
   menu.addEventListener("pointerdown", (event) => event.preventDefault());
   menu.addEventListener("mousedown", (event) => event.preventDefault());
 
-  function start(passages: Iterable<Passage> | AsyncIterable<Passage>) {
+  listenButton.addEventListener("click", () => {
     // The browser's own highlight would hide the one that follows the voice.
     getSelection()!.removeAllRanges();
     // Before showing the Stop button, because ending an earlier reading hides it.
     stopListening();
     stopButton.hidden = false;
-    listen(passages, language, true, (message) => {
+    listen(selected.map(passage), language, true, (message) => {
       stopButton.hidden = true;
       problem.hidden = !message;
       if (message) showError(problem, message);
     });
-  }
-
-  listenButton.addEventListener("click", () => start(selected.map(passage)));
-  listenFromHereButton.addEventListener("click", () => start(readOn(selected[0])));
+  });
   stopButton.addEventListener("click", stopListening);
   addNoteButton.addEventListener("click", () => {
     getSelection()!.removeAllRanges();
     addNote(selected);
   });
-
-  async function* readOn({ element, start }: SelectedText) {
-    yield passage({ element, start });
-    for (let next = await nextChinese(element); next; next = await nextChinese(next)) yield passage({ element: next, start: 0 });
-  }
 }
 
-function passage({ element, start, end }: { element: Element; start: number; end?: number }): Passage {
+function passage({ element, start, end }: SelectedText): Passage {
   const text = textsWithoutPinyin(element).map(({ data }) => data).join("");
   return { text: text.slice(start, end), places: [{ element, start }] };
 }

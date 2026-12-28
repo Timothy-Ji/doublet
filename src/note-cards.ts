@@ -95,12 +95,14 @@ export async function connectNotes(article: Article) {
     const text = document.createElement("p");
     text.textContent = note.text;
     const editButton = document.createElement("button");
-    editButton.className = "quiet";
+    editButton.className = "quiet icon icon-only pencil";
     editButton.textContent = "Edit";
+    editButton.title = "Edit";
     editButton.addEventListener("click", () => showForm(shownNote));
     const deleteButton = document.createElement("button");
-    deleteButton.className = "quiet";
+    deleteButton.className = "quiet icon icon-only trash";
     deleteButton.textContent = "Delete";
+    deleteButton.title = "Delete";
     const problem = document.createElement("p");
     problem.hidden = true;
     deleteButton.addEventListener("click", async () => {

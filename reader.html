@@ -194,9 +194,10 @@
         min-width: 0;
         white-space: pre-wrap;
       }
-      .note-text .quiet {
-        align-self: start;
-        font-size: 0.8125rem;
+      /* As tall as a line of the note, so a short note stays one line tall. */
+      .note-text .note-actions {
+        gap: 0;
+        margin: -0.25rem -0.375rem -0.25rem 0;
       }
       .note textarea {
         margin: 0;
@@ -231,7 +232,7 @@
         position: absolute;
         inset: auto;
         margin: 0;
-        padding: 0.5rem 0.75rem;
+        padding: 0.25rem;
         border: 1px solid var(--control-border);
         border-radius: 0.5rem;
         color: var(--text);
@@ -239,9 +240,7 @@
       }
       #selection-menu:popover-open {
         display: flex;
-        flex-wrap: wrap;
-        gap: 0.5rem 1rem;
-        white-space: nowrap;
+        gap: 0.25rem;
       }
       main {
         display: grid;
@@ -423,9 +422,8 @@
     </div>
     <div id="word-meaning" role="status" popover="manual"></div>
     <div id="selection-menu" role="toolbar" aria-label="Selected text" popover="manual">
-      <button id="listen" class="quiet icon volume">Listen to selection</button>
-      <button id="listen-from-here" class="quiet icon play">Listen from here</button>
-      <button id="add-note" class="quiet icon note-icon">Add note</button>
+      <button id="listen" class="quiet icon icon-only volume" title="Listen">Listen</button>
+      <button id="add-note" class="quiet icon icon-only note-icon" title="Add note">Add note</button>
     </div>
     <script type="module" src="/src/reader.ts"></script>
   </body>

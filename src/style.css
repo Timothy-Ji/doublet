@@ -235,6 +235,24 @@ dialog .actions {
 .success::before {
   color: var(--good);
 }
+/* For small actions next to what they act on. The text is still there for screen readers, and a title shows it to everyone else. */
+button.icon-only,
+#word-meaning .listen {
+  align-self: start;
+  gap: 0;
+  min-width: 0;
+  padding: 0.375rem;
+  border-radius: 0.375rem;
+  font-size: 0;
+}
+:is(.icon-only, #word-meaning .listen)::before {
+  width: 1rem;
+  height: 1rem;
+}
+:is(.icon-only, #word-meaning .listen):hover {
+  color: var(--text);
+  background: color-mix(in srgb, var(--text) 10%, transparent);
+}
 .refresh {
   --icon: url("lucide-static/icons/refresh-cw.svg");
 }
@@ -262,11 +280,14 @@ dialog .actions {
 .volume {
   --icon: url("lucide-static/icons/volume-2.svg");
 }
-.play {
-  --icon: url("lucide-static/icons/play.svg");
-}
 .note-icon {
-  --icon: url("lucide-static/icons/sticky-note.svg");
+  --icon: url("lucide-static/icons/message-square-plus.svg");
+}
+.pencil {
+  --icon: url("lucide-static/icons/pencil.svg");
+}
+.trash {
+  --icon: url("lucide-static/icons/trash-2.svg");
 }
 .stop {
   --icon: url("lucide-static/icons/square.svg");

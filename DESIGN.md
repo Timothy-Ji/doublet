@@ -76,7 +76,7 @@ Use this scale for gaps and padding: `0.25`, `0.5`, `0.75`, `1`, `1.5`, `2rem`.
 ## Icons
 
 - Use an icon for an action, a result or a state, not for decoration.
-- Always put it before a text label, never in place of one.
+- Put it before a text label. Only small actions right next to what they act on, such as in the selection menu, are an icon alone. Those show their name when pointed at, have it for screen readers, and are at least 28 px wide and tall.
 - Icons are thin, rounded outlines from [Lucide](https://lucide.dev). Draw missing ones on the same 24 px grid with a 2 px line.
 - They are `1rem`, or the size of the heading they sit in, in the color of their text. Results have their own colors.
 
@@ -110,7 +110,7 @@ Disabled buttons are at 50% opacity.
 
 **Popups:** for a short explanation of one thing on the screen. Attach it to what it explains, and highlight that. `--background` with a `--control-border` outline, at most `15rem` wide, so it hides as little as possible. It closes with Escape or a click anywhere else. If it has two parts, a switch at the top shows one at a time, without changing its height.
 
-**Selection menu:** actions for the selected text, in a row just above it. It closes when the selection is cleared.
+**Selection menu:** actions for the selected text, as icons in a row just above it. It closes when the selection is cleared.
 
 **Notes:** boxes beside the paragraph they're about, or below it without room beside it, in the order of the text. The one the reader points at or clicked has stronger yellow text, and a clicked one has a yellow outline too. Edit and Delete show only then.
 

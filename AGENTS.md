@@ -13,7 +13,7 @@ Sentence practice, which swaps sentences inside an article and checks the reader
 - `src/translate.ts`: the AI prompt for translating one part of an article
 - `src/words.ts` and `src/words.css`: Chinese text with clickable words, and the popup with their meanings
 - `src/listen.ts`: reads Chinese aloud with one of the browser's voices and highlights it, and the Listen button
-- `src/selection-menu.ts`: the menu for selected text in an article, for listening to it or from there on, or adding a note
+- `src/selection-menu.ts`: the menu for selected text in an article, for listening to it or adding a note
 - `src/notes.ts`: saves the notes of an article, and finds the text they're about
 - `src/note-cards.ts`: shows, adds and edits notes on the reading page
 - `src/exercise.ts`: the AI prompts for writing an exercise and reviewing an answer

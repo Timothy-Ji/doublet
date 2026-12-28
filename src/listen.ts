@@ -48,9 +48,9 @@ export function loadVoices() {
   speechSynthesis.getVoices();
 }
 
-// Reads the passages one after another. They can still be on their way, such as when the next one isn't translated yet.
+// Reads the passages one after another.
 export async function listen(
-  passages: Iterable<Passage> | AsyncIterable<Passage>,
+  passages: Passage[],
   language: Language,
   follow: boolean,
   onEnd: Reading["onEnd"],
@@ -65,7 +65,7 @@ export async function listen(
     if (!voice) {
       throw new Error("Chrome has no Mandarin voice. Add a Chinese voice in your computer's settings, then restart Chrome.");
     }
-    for await (const passage of passages) {
+    for (const passage of passages) {
       if (playing !== reading) return;
       await speak(reading, passage, voice, language);
     }
@@ -175,6 +175,8 @@ function highlight(name: string, places: Place[], start: number, length: number)
 function showPlaying(button: HTMLButtonElement, isPlaying: boolean) {
   button.className = `quiet icon listen ${isPlaying ? "stop" : "volume"}`;
   button.textContent = isPlaying ? "Stop" : "Listen";
+  // The word popup shows only the icon.
+  button.title = button.textContent;
 }
 
 export function mandarinVoices(voices = speechSynthesis.getVoices()): SpeechSynthesisVoice[] {

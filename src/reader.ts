@@ -34,16 +34,13 @@ dictionaryError.hidden = Boolean(dictionary);
 
 const notes = article && (await connectNotes(article));
 
-let translating: Promise<void> | undefined;
+let isTranslating = false;
 let failuresInARow = 0;
 
 // Translates only a little ahead, so the reader doesn't pay for an article they leave halfway.
-function translateAhead(article: Article, partsNeeded = 0): Promise<void> {
-  translating ??= translateNextParts(article, partsNeeded).finally(() => (translating = undefined));
-  return translating;
-}
-
-async function translateNextParts(article: Article, partsNeeded: number) {
+async function translateAhead(article: Article) {
+  if (isTranslating) return;
+  isTranslating = true;
   while (articleElement.childElementCount < article.parts.length) {
     const part = article.parts[articleElement.childElementCount];
     const partElement = document.createElement("div");
@@ -51,9 +48,8 @@ async function translateNextParts(article: Article, partsNeeded: number) {
     if (part.translation || part.kind === "code" || !part.text) {
       showPart(article, part, partElement);
     } else {
-      const isNeeded = articleElement.childElementCount < partsNeeded;
       // Two failures in a row are probably the server's, so the rest would fail too.
-      if (!isNeeded && (!isEndNear() || failuresInARow === 2)) break;
+      if (!isEndNear() || failuresInARow === 2) break;
       showWorking(translatingStatus, "Translating…");
       await translate(article, part, partElement);
       fadeIn(partElement);
@@ -61,25 +57,7 @@ async function translateNextParts(article: Article, partsNeeded: number) {
     articleElement.append(partElement);
   }
   showStatus(translatingStatus, "");
-}
-
-// For listening on, which can get ahead of what's translated.
-async function nextChinese(article: Article, element: Element): Promise<Element | undefined> {
-  let part = element.closest(".part")!;
-  while (true) {
-    const nextPart = part.nextElementSibling;
-    if (nextPart) {
-      const chinese = nextPart.querySelector(".chinese");
-      if (chinese) return chinese;
-      if (nextPart.querySelector(".error")) throw new Error("Stopped, because the next paragraph isn't translated.");
-      // Code, or a picture without a caption.
-      part = nextPart;
-    } else {
-      const partsShown = articleElement.childElementCount;
-      if (partsShown === article.parts.length) return undefined;
-      await translateAhead(article, partsShown + 1);
-    }
-  }
+  isTranslating = false;
 }
 
 function isEndNear(): boolean {
@@ -212,7 +190,7 @@ function applyDisplay() {
 
 if (article) {
   translateAhead(article);
-  connectSelectionMenu(article.language, (element) => nextChinese(article, element), notes!.addNote);
+  connectSelectionMenu(article.language, notes!.addNote);
   // Chrome can't keep the reader's place on a refresh, because the text appears only after the page has loaded.
   window.scrollTo(0, Number(localStorage.getItem(placeKey)));
   const savePlace = () => localStorage.setItem(placeKey, String(window.scrollY));
