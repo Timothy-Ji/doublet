@@ -15,11 +15,9 @@ import { showError, showStatus } from "./status";
 const writingStatus = document.querySelector("#writing-status")!;
 const findSentencesButton = document.querySelector<HTMLButtonElement>("#find-sentences")!;
 const exerciseSection = document.querySelector<HTMLElement>("#exercise")!;
-const adjustedTranslation = document.querySelector<HTMLElement>("#adjusted-translation")!;
+const translation = document.querySelector<HTMLElement>("#translation")!;
 const togglePinyinButton = document.querySelector<HTMLButtonElement>("#toggle-pinyin")!;
 const wordMeaning = document.querySelector<HTMLElement>("#word-meaning")!;
-const adjustedMeaning = document.querySelector("#adjusted-meaning")!;
-const regularTranslation = document.querySelector<HTMLElement>("#regular-translation")!;
 const originalSentence = document.querySelector("#original-sentence")!;
 const answerForm = document.querySelector<HTMLFormElement>("#answer-form")!;
 const answerInput = document.querySelector<HTMLTextAreaElement>("#answer")!;
@@ -94,7 +92,7 @@ async function followPage() {
   showStatus(
     writingStatus,
     page
-      ? "Swap a few sentences on this page for simpler ones in the language you're learning."
+      ? "Turn a few sentences on this page into the language you're learning."
       : "To use Doublet on this page, click its icon in the toolbar.",
   );
 }
@@ -162,21 +160,18 @@ async function showExercise(exercise: Exercise) {
   };
   progressBySentence.set(exercise.originalSentence, progress);
   currentProgress = progress;
-  adjustedTranslation.lang = learningLanguage;
-  regularTranslation.lang = learningLanguage;
+  translation.lang = learningLanguage;
   setPinyinShown(false);
   togglePinyinButton.hidden = !dictionary;
   if (dictionary) {
-    const words = lookUpSentence(dictionary, exercise.adjustedTranslation, exercise.adjustedWords);
-    adjustedTranslation.replaceChildren(...words.map((word) => showWord(word, learningLanguage)));
+    const words = lookUpSentence(dictionary, exercise.translation, exercise.words);
+    translation.replaceChildren(...words.map((word) => showWord(word, learningLanguage)));
     wordMeaning.textContent = "Click a word to see what it means.";
   } else {
-    adjustedTranslation.textContent = exercise.adjustedTranslation;
+    translation.textContent = exercise.translation;
     wordMeaning.textContent =
       "Pinyin and word meanings aren't available because the dictionary didn't load. Close and reopen this panel to try again.";
   }
-  adjustedMeaning.textContent = exercise.adjustedMeaning;
-  regularTranslation.textContent = exercise.regularTranslation;
   originalSentence.textContent = exercise.originalSentence;
   answerInput.value = progress.answer;
   showProgress(progress);
@@ -206,7 +201,7 @@ function showWord(word: SentenceWord, language: Settings["learningLanguage"]): H
   ruby.append(word.text, pinyin);
   button.append(ruby);
   button.addEventListener("click", () => {
-    adjustedTranslation.querySelector('[aria-pressed="true"]')?.removeAttribute("aria-pressed");
+    translation.querySelector('[aria-pressed="true"]')?.removeAttribute("aria-pressed");
     button.setAttribute("aria-pressed", "true");
     showWordMeaning(word, language);
     wordMeaning.scrollTop = 0;
@@ -220,7 +215,7 @@ function fadeIn(element: HTMLElement) {
 }
 
 function setPinyinShown(isShown: boolean) {
-  adjustedTranslation.classList.toggle("show-pinyin", isShown);
+  translation.classList.toggle("show-pinyin", isShown);
   togglePinyinButton.textContent = isShown ? "Hide pinyin" : "Show pinyin";
 }
 
@@ -345,7 +340,7 @@ tryAgainButton.addEventListener("click", () => {
 });
 
 togglePinyinButton.addEventListener("click", () => {
-  setPinyinShown(!adjustedTranslation.classList.contains("show-pinyin"));
+  setPinyinShown(!translation.classList.contains("show-pinyin"));
 });
 
 openSettingsButton.addEventListener("click", () => chrome.runtime.openOptionsPage());

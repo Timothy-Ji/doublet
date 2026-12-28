@@ -9,10 +9,8 @@ const settings = {
 };
 
 const aiExercise = {
-  regularTranslation: "这只猫非常小。",
-  adjustedTranslation: "猫很小。",
-  adjustedMeaning: "The cat is small.",
-  adjustedWords: ["猫", "很", "小", "。"],
+  translation: "猫很小。",
+  words: ["猫", "很", "小", "。"],
 };
 
 function aiReview(understoodParts: boolean[], mainPointUnderstood: boolean) {
@@ -36,7 +34,7 @@ test("reads an exercise wrapped in a code fence", async () => {
 });
 
 test("rejects an exercise that isn't in Chinese", async () => {
-  fakeAiReply(JSON.stringify({ ...aiExercise, adjustedTranslation: "The cat is small." }));
+  fakeAiReply(JSON.stringify({ ...aiExercise, translation: "The cat is small." }));
   await expect(writeExercise(settings, "The cat is tiny.", "The cat is tiny.")).rejects.toThrow();
 });
 
@@ -51,11 +49,6 @@ test("lets the model reason when checking an answer", async () => {
   expect(sentRequest).not.toHaveProperty("reasoning_effort");
 });
 
-test("rejects an exercise that has no answer to check against", async () => {
-  fakeAiReply(JSON.stringify({ ...aiExercise, adjustedMeaning: undefined }));
-  await expect(writeExercise(settings, "The cat is tiny.", "The cat is tiny.")).rejects.toThrow();
-});
-
 test.each([
   ["Correct", [true, true], true],
   ["Mostly correct", [true, false], true],
@@ -68,8 +61,8 @@ test.each([
 });
 
 test("still gives an exercise when the AI leaves out the word list", async () => {
-  fakeAiReply(JSON.stringify({ ...aiExercise, adjustedWords: undefined }));
-  expect((await writeExercise(settings, "The cat is tiny.", "The cat is tiny.")).adjustedWords).toEqual([]);
+  fakeAiReply(JSON.stringify({ ...aiExercise, words: undefined }));
+  expect((await writeExercise(settings, "The cat is tiny.", "The cat is tiny.")).words).toEqual([]);
 });
 
 test("ignores chosen numbers that aren't on the page's list", async () => {

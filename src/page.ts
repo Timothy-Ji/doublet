@@ -56,7 +56,7 @@ export function swapSentence(exercise: Exercise, language: string): boolean {
       const swapped = document.createElement("span");
       swapped.dataset.doublet = exercise.originalSentence;
       swapped.lang = language;
-      swapped.textContent = exercise.adjustedTranslation;
+      swapped.textContent = exercise.translation;
       swapped.title = "Swapped by Doublet. Click to practice.";
       swapped.role = "button";
       swapped.tabIndex = 0;

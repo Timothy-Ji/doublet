@@ -12,18 +12,18 @@
         padding-bottom: 1.5rem;
         border-bottom: 1px solid var(--border);
       }
-      #adjusted-translation {
+      #translation {
         font-size: 1.75rem;
         line-height: 1.9;
       }
-      #adjusted-translation .word {
+      #translation .word {
         padding: 0;
         border: 0;
         border-radius: 0.25rem;
         background: none;
       }
-      #adjusted-translation .word:hover,
-      #adjusted-translation .word[aria-pressed="true"] {
+      #translation .word:hover,
+      #translation .word[aria-pressed="true"] {
         background: color-mix(in srgb, var(--accent) 20%, transparent);
       }
       /* Hidden pinyin keeps its space, so showing it doesn't move the sentence. */
@@ -94,9 +94,6 @@
       dd {
         margin: 0;
       }
-      dd + dt {
-        margin-top: 0.75rem;
-      }
       #writing-status {
         margin-bottom: 0.75rem;
       }
@@ -112,7 +109,7 @@
   </head>
   <body>
     <section id="exercise" hidden>
-      <p id="adjusted-translation"></p>
+      <p id="translation"></p>
       <button id="toggle-pinyin" class="quiet">Show pinyin</button>
       <div id="word-meaning" role="status"></div>
       <form id="answer-form">
@@ -131,12 +128,8 @@
         <p id="explanation"></p>
       </div>
       <dl id="answer-section" hidden>
-        <dt>What it means</dt>
-        <dd id="adjusted-meaning"></dd>
         <dt>Original sentence</dt>
         <dd id="original-sentence"></dd>
-        <dt>Original in full Chinese</dt>
-        <dd id="regular-translation"></dd>
       </dl>
       <button id="try-again" hidden>Try again</button>
     </section>
