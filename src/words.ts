@@ -1,6 +1,7 @@
 import type { Phrase } from "./article";
 import type { SentenceWord } from "./dictionary";
 import { listenButton } from "./listen";
+import { wordKey } from "./saved-words";
 import type { Settings } from "./settings";
 import { describeWord, paragraph } from "./word-meaning";
 
@@ -48,6 +49,7 @@ function showWord(
   button.role = "button";
   button.tabIndex = 0;
   button.className = "word";
+  button.dataset.key = wordKey(word);
   button.ariaExpanded = "false";
   const ruby = document.createElement("ruby");
   const pinyin = document.createElement("rt");

@@ -132,6 +132,7 @@ Disabled buttons are at 50% opacity.
 
 | What | Look |
 |---|---|
+| Saved word | `2px` dotted `--accent` line, covered by the line of a note |
 | Text with a note | `2px` `--note-line` line, or `4px` with a 25% `--note` fill for the note pointed at or clicked |
 | Word pointed at | 25% `--accent` fill, with 10% for its phrase |
 | Word looked up | 45% `--accent` fill, with 15% for its phrase |

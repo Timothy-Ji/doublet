@@ -27,8 +27,20 @@ export async function loadSavedWord(key: string): Promise<SavedWord | undefined>
   return stored[keyStart + key];
 }
 
-export async function loadSavedWords(): Promise<SavedWord[]> {
+export async function loadSavedWordKeys(): Promise<Set<string>> {
   const keys = (await chrome.storage.local.getKeys()).filter((key) => key.startsWith(keyStart));
+  return new Set(keys.map((key) => key.slice(keyStart.length)));
+}
+
+// Also when it happens in another tab.
+export function onSavedWordsChanged(listener: () => void) {
+  chrome.storage.local.onChanged.addListener((changes) => {
+    if (Object.keys(changes).some((key) => key.startsWith(keyStart))) listener();
+  });
+}
+
+export async function loadSavedWords(): Promise<SavedWord[]> {
+  const keys = [...(await loadSavedWordKeys())].map((key) => keyStart + key);
   return Object.values(await chrome.storage.local.get<Record<string, SavedWord>>(keys)).sort((a, b) => b.savedAt - a.savedAt);
 }
 

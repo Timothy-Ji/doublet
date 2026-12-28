@@ -7,7 +7,7 @@ import { connectSelectionMenu } from "./selection-menu";
 import { connectNotes } from "./note-cards";
 import { textRanges } from "./listen";
 import { findPart, type NotePlace } from "./notes";
-import { loadSavedWord, sentenceAt } from "./saved-words";
+import { loadSavedWord, loadSavedWordKeys, onSavedWordsChanged, sentenceAt } from "./saved-words";
 import { loadSettings } from "./settings";
 import { connectDisplayChoices } from "./display-choices";
 import { showError, showStatus, showWorking } from "./status";
@@ -40,6 +40,17 @@ pinyinChoice.hidden = !dictionary;
 dictionaryError.hidden = Boolean(dictionary);
 
 const notes = article && (await connectNotes(article));
+
+let savedWordKeys = await loadSavedWordKeys();
+const savedWordHighlight = new Highlight();
+// Below the notes, whose line covers this one.
+savedWordHighlight.priority = -3;
+CSS.highlights.set("saved-word", savedWordHighlight);
+onSavedWordsChanged(async () => {
+  savedWordKeys = await loadSavedWordKeys();
+  savedWordHighlight.clear();
+  markSavedWords(articleElement);
+});
 
 let isTranslating = false;
 let failuresInARow = 0;
@@ -130,6 +141,7 @@ function showPart(article: Article, part: ArticlePart, partElement: HTMLElement)
   } else {
     chinese.textContent = text;
   }
+  markSavedWords(chinese);
   if (part.kind === "title") document.title = text;
 
   const original = originalText(part);
@@ -200,6 +212,12 @@ function originalText(part: ArticlePart): HTMLElement {
   original.className = "original";
   original.textContent = part.text;
   return original;
+}
+
+function markSavedWords(container: HTMLElement) {
+  for (const word of container.querySelectorAll<HTMLElement>(".word")) {
+    if (savedWordKeys.has(word.dataset.key!)) textRanges(word, 0, Infinity).forEach((range) => savedWordHighlight.add(range));
+  }
 }
 
 // For the links on the Words page. Selecting the sentence marks it until the reader clicks somewhere.

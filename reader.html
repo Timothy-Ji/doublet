@@ -167,6 +167,10 @@
         background: transparent;
       }
       /* Lines, because notes stay on the page while fills come and go over them. Only a chosen one also has a fill. */
+      ::highlight(saved-word) {
+        text-decoration: underline 2px dotted var(--accent);
+        text-underline-offset: 0.25em;
+      }
       ::highlight(note) {
         text-decoration: underline 2px var(--note-line);
         text-underline-offset: 0.25em;
