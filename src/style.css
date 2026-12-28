@@ -16,6 +16,8 @@
   --mostly-correct: #6b8e14;
   --partly-correct: #b07d0c;
   --not-quite: #cf4a68;
+  --input: #6366f1;
+  --output: #dd5630;
 }
 [hidden] {
   display: none !important;
@@ -90,6 +92,8 @@ textarea {
 }
 /* Chrome already indents the text in menus. */
 select {
+  /* The same as text boxes and buttons, so they line up side by side. */
+  height: 2.625rem;
   padding-inline: 0.25rem;
 }
 /* Thinner than the usual outline, because fields already have an edge. */
@@ -108,20 +112,30 @@ select {
 .working {
   --icon: url("lucide-static/icons/loader-circle.svg");
 }
+.success {
+  --icon: url("lucide-static/icons/circle-check.svg");
+}
 .icon,
 .error,
+.success,
 .working {
   display: flex;
   gap: 0.5rem;
 }
 /* Used as a mask, so an icon takes the color of its text. One line tall, so it stays beside the first line. */
-:is(.icon, .error, .working)::before {
+:is(.icon, .error, .success, .working)::before {
   content: "";
   flex: none;
   width: max(1rem, 1em);
   height: 1lh;
   background: currentColor;
   mask: var(--icon) center / contain no-repeat;
+}
+.success::before {
+  color: var(--good);
+}
+.refresh {
+  --icon: url("lucide-static/icons/refresh-cw.svg");
 }
 .search {
   --icon: url("lucide-static/icons/search.svg");

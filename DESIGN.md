@@ -23,6 +23,8 @@ Use color names, not raw values, so light and dark mode stay in step.
 | `--mostly-correct` | `#6b8e14` | same | |
 | `--partly-correct` | `#b07d0c` | same | |
 | `--not-quite` | `#cf4a68` | same | |
+| `--input` | `#6366f1` | same | Input tokens in charts |
+| `--output` | `#dd5630` | same | Output tokens in charts |
 
 - Most of the screen is neutral. Use the accent sparingly, for things people can interact with.
 - Use the full accent for thin lines and tints, not large filled areas.
@@ -55,8 +57,9 @@ Use this scale for gaps and padding: `0.25`, `0.5`, `0.75`, `1`, `1.5`, `2rem`.
 
 ## Layout
 
-- Use a single column, aligned left.
-- Keep text to a maximum width of `36rem`.
+- Align everything left. The side panel is a single column.
+- Full pages are up to `72rem` wide, with sections in two columns when there is `56rem` or more.
+- Keep paragraphs to a maximum width of `36rem`.
 - Layouts work down to 320 px wide without scrolling sideways.
 - Give content that changes in place a fixed height, so what's around it doesn't move.
 
@@ -86,6 +89,16 @@ Use this scale for gaps and padding: `0.25`, `0.5`, `0.75`, `1`, `1.5`, `2rem`.
 Disabled buttons are at 50% opacity.
 
 **Fields:** full width, with a `--control-border` outline. The label goes above in bold, and hints go below in `--text`. A text box in use has a `1px` accent edge.
+
+**Sections:** a `--border` outline with `1rem` padding, to separate topics on a full page. The side panel is too narrow for them.
+
+**Page links:** plain text in a row, `--quiet-text`, with the current one in bold `--text` and an accent underline.
+
+**Switches:** a few choices joined in one outlined row, for changing a view. The chosen one has the `--button` colors.
+
+**Figures:** a number in heading size over a caption, in a box.
+
+**Charts:** thin bars with a `2px` gap, on pale `1px` lines. Only the bars are colored, never the text. Always show a legend, give exact numbers on hover, and have the same numbers in a table.
 
 **Boxes:** `--box` background, `0.75rem` padding and no border.
 

@@ -4,143 +4,85 @@
     <meta charset="utf-8" />
     <title>Doublet settings</title>
     <link rel="stylesheet" href="/src/style.css" />
+    <link rel="stylesheet" href="/src/settings-pages.css" />
     <style>
-      main {
-        max-width: 36rem;
-        margin: 1rem auto;
-      }
-      form,
-      section {
+      form {
         display: grid;
-        gap: 1rem;
-        margin-top: 1.5rem;
+        gap: 1.5rem;
       }
-      section {
-        padding-top: 1.5rem;
-        border-top: 1px solid var(--border);
+      .with-button {
+        display: flex;
+        align-items: end;
+        gap: 0.5rem;
       }
-      form button {
-        justify-self: start;
+      .with-button label {
+        flex: 1;
+        min-width: 0;
       }
-      /* Long model names can make the table wider than a small window. */
-      #token-usage {
-        overflow-x: auto;
-      }
-      table {
-        width: 100%;
-        border-collapse: collapse;
+      .hint {
+        margin-top: 0.5rem;
         font-size: 0.8125rem;
       }
-      th,
-      td {
-        padding: 0.5rem;
-        border-bottom: 1px solid var(--border);
-        text-align: left;
-      }
-      .number {
-        text-align: right;
-        font-variant-numeric: tabular-nums;
-        white-space: nowrap;
-      }
-      tfoot {
-        font-weight: bold;
-      }
-      summary {
-        font-weight: 600;
-        cursor: pointer;
-      }
-      details p {
-        margin-block: 0.5rem;
-      }
-      #token-usage-rows td:first-child {
-        white-space: nowrap;
-      }
-      /* Long model names wrap, so the table fits a small window. */
-      #recent-request-rows {
-        overflow-wrap: anywhere;
-      }
-      .caption {
-        font-size: 0.8125rem;
-        color: var(--quiet-text);
+      .save {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
       }
     </style>
   </head>
   <body>
     <main>
-      <h1>Doublet settings</h1>
+      <header>
+        <img src="/icons/icon.svg" alt="" />
+        <h1>Doublet</h1>
+        <nav>
+          <a href="options.html" aria-current="page">Settings</a>
+          <a href="usage.html">Usage</a>
+        </nav>
+      </header>
       <form id="settings-form" novalidate>
-        <label>
-          AI server
-          <select id="ai-server-preset">
-            <option value="http://localhost:11434/v1">Ollama (localhost:11434)</option>
-            <option value="https://api.openai.com/v1">OpenAI</option>
-            <option value="https://openrouter.ai/api/v1">OpenRouter</option>
-            <option value="">Other</option>
-          </select>
-        </label>
-        <label>AI server URL <input id="ai-server-url" type="url" /></label>
-        <label>AI server API key <input id="ai-server-api-key" type="password" autocomplete="off" /></label>
-        <p>Your key is stored unencrypted in this browser profile and sent only to the AI server above.</p>
-        <label>AI model <select id="ai-model"></select></label>
-        <button id="find-ai-models" type="button" class="icon search">Find models</button>
-        <p id="find-ai-models-status" role="status"></p>
-        <label>
-          Language you're learning
-          <select id="learning-language">
-            <option value="zh-Hans">Chinese (Simplified)</option>
-            <option value="zh-Hant">Chinese (Traditional)</option>
-          </select>
-        </label>
-        <button id="save-settings" class="primary" disabled>Save</button>
-        <p id="save-status" role="status"></p>
-      </form>
-      <section>
-        <h2>Token usage</h2>
-        <p id="no-token-usage">Nothing yet. Usage appears here after your first exercise.</p>
-        <label id="token-usage-period-label" hidden>
-          Show by
-          <select id="token-usage-period">
-            <option value="day">Day</option>
-            <option value="week">Week</option>
-            <option value="month">Month</option>
-            <option value="all">All time</option>
-          </select>
-        </label>
-        <div id="token-usage" hidden>
-          <table>
-            <thead>
-              <tr>
-                <th id="token-usage-period-heading">Date</th>
-                <th>Task</th>
-                <th>Model</th>
-                <th class="number">Requests</th>
-                <th class="number">Input</th>
-                <th class="number">Output</th>
-              </tr>
-            </thead>
-            <tbody id="token-usage-rows"></tbody>
-            <tfoot id="token-usage-total"></tfoot>
-          </table>
+        <div class="columns">
+          <section>
+            <div>
+              <h2>AI model</h2>
+              <p class="caption">Doublet uses it to choose, translate and check sentences.</p>
+            </div>
+            <label>
+              Server
+              <select id="ai-server-preset">
+                <option value="http://localhost:11434/v1">Ollama (localhost:11434)</option>
+                <option value="https://api.openai.com/v1">OpenAI</option>
+                <option value="https://openrouter.ai/api/v1">OpenRouter</option>
+                <option value="">Other</option>
+              </select>
+            </label>
+            <label id="ai-server-url-field">Server URL <input id="ai-server-url" type="url" /></label>
+            <div id="ai-server-api-key-field">
+              <label>API key <input id="ai-server-api-key" type="password" autocomplete="off" /></label>
+              <p class="hint">Stored unencrypted in this browser and sent only to this server.</p>
+            </div>
+            <div class="with-button">
+              <label>Model <select id="ai-model"></select></label>
+              <button id="find-ai-models" type="button" class="icon refresh">Refresh</button>
+            </div>
+            <p id="find-ai-models-status" role="status"></p>
+          </section>
+          <section>
+            <h2>Language</h2>
+            <label>
+              You're learning
+              <select id="learning-language">
+                <option value="zh-Hans">Chinese (Simplified)</option>
+                <option value="zh-Hant">Chinese (Traditional)</option>
+              </select>
+            </label>
+          </section>
         </div>
-        <p class="caption">Counted in this browser from what the AI server reports. Output includes hidden reasoning.</p>
-        <details>
-          <summary>Recent requests</summary>
-          <p id="no-recent-requests">None yet. Requests appear here from now on.</p>
-          <div id="recent-requests" hidden>
-            <p class="caption">The latest 200, newest first.</p>
-            <table>
-              <thead>
-                <tr>
-                  <th>Request</th>
-                  <th class="number">Input</th>
-                  <th class="number">Output</th>
-                </tr>
-              </thead>
-              <tbody id="recent-request-rows"></tbody>
-            </table>
-          </div>
-        </details>
-      </section>
+        <div class="save">
+          <button id="save-settings" class="primary" disabled>Save</button>
+          <p id="save-status" role="status"></p>
+        </div>
+      </form>
     </main>
     <script type="module" src="/src/options.ts"></script>
   </body>

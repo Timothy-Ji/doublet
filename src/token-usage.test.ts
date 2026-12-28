@@ -1,5 +1,5 @@
 import { afterEach, expect, test, vi } from "vitest";
-import { groupTokenUsage, loadRecentRequests, loadTokenUsage, recordTokenUsage } from "./token-usage";
+import { groupTokenUsage, latestPeriods, loadRecentRequests, loadTokenUsage, recordTokenUsage } from "./token-usage";
 
 const used = { task: "write" as const, aiModel: "test-model", inputTokens: 100, outputTokens: 20 };
 
@@ -28,4 +28,8 @@ test("counts Sunday in the week that started the Monday before, even across a ye
     { ...used, date: "2026-12-28", requests: 2, inputTokens: 200, outputTokens: 40 },
     { ...used, date: "2027-01-04", requests: 1 },
   ]);
+});
+
+test("doesn't skip a short month when counting back from the 31st", () => {
+  expect(latestPeriods("2027-03-31", "month", 4)).toEqual(["2026-12", "2027-01", "2027-02", "2027-03"]);
 });

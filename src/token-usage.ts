@@ -40,6 +40,18 @@ export function groupTokenUsage(tokenUsage: TokenUsage[], period: Period): Token
   return addUp(tokenUsage.map((row) => ({ ...row, date: periodStart(row.date, period) })));
 }
 
+// Includes periods without any usage. Oldest first.
+export function latestPeriods(today: string, period: "day" | "week" | "month", count: number): string[] {
+  return Array.from({ length: count }, (_, index) => {
+    const stepsBack = count - 1 - index;
+    const date = new Date(today);
+    // From the 1st, because going back a month from the 31st can skip one.
+    if (period === "month") date.setUTCMonth(date.getUTCMonth() - stepsBack, 1);
+    else date.setUTCDate(date.getUTCDate() - stepsBack * (period === "week" ? 7 : 1));
+    return periodStart(date.toISOString().slice(0, 10), period);
+  });
+}
+
 function periodStart(date: string, period: Period): string {
   if (period === "day") return date;
   if (period === "month") return date.slice(0, 7);

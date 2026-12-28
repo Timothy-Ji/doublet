@@ -12,7 +12,9 @@ A Chrome extension for learning languages, written in TypeScript and built with 
 - `public/cedict.txt`: the CC-CEDICT dictionary, kept unmodified (10 MB, so don't read it whole)
 - `src/panel-request.ts`: the message from the background script to the side panel
 - `options.html` and `src/options.ts`: the settings page
-- `src/style.css`: the colors and basic styles both screens share
+- `usage.html` and `src/usage.ts`: the token usage page
+- `src/settings-pages.css`: the layout those two pages share
+- `src/style.css`: the colors and basic styles every screen shares
 - `src/status.ts`: shows status messages, progress and errors
 - `src/pinyin.svg`: the pinyin icon; the other icons come from the `lucide-static` package
 - `src/settings.ts`: loads and saves the settings in `chrome.storage.local`

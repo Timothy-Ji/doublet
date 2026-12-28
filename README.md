@@ -35,11 +35,11 @@ Each click on Find sentences sends up to 6,000 characters of sentences from the 
 
 Click the Doublet icon, then Settings in the side panel. Doublet works with OpenAI, a local Ollama server, OpenRouter, or any other server with an OpenAI-compatible chat completions API.
 
-Pick your server, enter its API key if it needs one, and click Find models to choose one it offers. The list can include models that don't do chat, such as image or speech models.
+Pick your server, enter its API key if it needs one, and click Refresh to choose one it offers. The list can include models that don't do chat, such as image or speech models.
 
 Your API key is stored unencrypted in your browser profile and sent only to the AI server URL you enter.
 
-Settings also shows how many tokens Doublet has used, by task and model for each day, week or month, and lists the latest 200 requests. The list has no text from your articles or answers.
+The Usage page, next to Settings, shows how many tokens Doublet has used, by task and model for each day, week or month, and lists the latest 200 requests. The list has no text from your articles or answers.
 
 ### Ollama
 

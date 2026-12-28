@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Doublet usage</title>
+    <link rel="stylesheet" href="/src/style.css" />
+    <link rel="stylesheet" href="/src/settings-pages.css" />
+    <style>
+      .heading-row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+      }
+      #period {
+        display: flex;
+        margin: 0;
+        padding: 0;
+        border: 1px solid var(--control-border);
+        border-radius: 0.5rem;
+        overflow: hidden;
+      }
+      #period label {
+        padding: 0.25rem 0.5rem;
+        font-size: 0.8125rem;
+        font-weight: normal;
+        cursor: pointer;
+      }
+      #period label + label {
+        border-left: 1px solid var(--border);
+      }
+      #period label:hover {
+        background: var(--box);
+      }
+      #period label:has(:checked) {
+        color: var(--button-text);
+        background: var(--button);
+      }
+      #period label:has(:focus-visible) {
+        outline: 2px solid var(--accent);
+        outline-offset: -2px;
+      }
+      /* Hidden from view only, so the keyboard and screen readers can still use it. */
+      #period input {
+        position: absolute;
+        width: 1px;
+        margin: 0;
+        opacity: 0;
+      }
+      #totals {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+        gap: 0.5rem;
+        margin: 0;
+      }
+      #totals div {
+        display: flex;
+        flex-direction: column-reverse;
+        padding: 0.75rem 1rem;
+        border-radius: 0.5rem;
+        background: var(--box);
+      }
+      #totals dd {
+        margin: 0;
+        font-size: 1.25rem;
+        font-weight: bold;
+        font-variant-numeric: tabular-nums;
+      }
+      .legend {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+      }
+      .legend i {
+        width: 0.625rem;
+        height: 0.625rem;
+        border-radius: 0.125rem;
+      }
+      .legend .output {
+        margin-left: 0.5rem;
+      }
+      .input {
+        background: var(--input);
+      }
+      .output {
+        background: var(--output);
+      }
+      .input,
+      .output {
+        /* These colors carry meaning, so keep them in high contrast mode. */
+        forced-color-adjust: none;
+      }
+      #plot {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr);
+        column-gap: 0.5rem;
+      }
+      .scale {
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        /* Centers each number on its line. */
+        margin-block: -0.625rem;
+        text-align: right;
+        font-variant-numeric: tabular-nums;
+      }
+      #bars {
+        display: flex;
+        height: 10rem;
+        /* Lines at the top, the middle and zero. */
+        border-block: 1px solid var(--border);
+        background: linear-gradient(var(--border), var(--border)) center / 100% 1px no-repeat;
+      }
+      .bar {
+        display: flex;
+        flex: 1;
+        flex-direction: column;
+        justify-content: end;
+        align-items: center;
+        gap: 2px;
+      }
+      .bar:hover {
+        background: color-mix(in srgb, var(--text) 8%, transparent);
+        anchor-name: --hovered-bar;
+      }
+      .bar div {
+        width: calc(100% - 2px);
+        max-width: 1.5rem;
+      }
+      .bar div:first-child {
+        border-radius: 0.1875rem 0.1875rem 0 0;
+      }
+      .dates {
+        display: flex;
+        grid-column: 2;
+        justify-content: space-between;
+        margin-top: 0.25rem;
+      }
+      #bar-details {
+        position-anchor: --hovered-bar;
+        position-area: top span-all;
+        margin: 0.25rem;
+        padding: 0.5rem 0.75rem;
+        border: 1px solid var(--control-border);
+        border-radius: 0.5rem;
+        color: var(--text);
+        background: var(--background);
+        font-size: 0.8125rem;
+        /* Otherwise it would take the pointer from the bar below it. */
+        pointer-events: none;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.8125rem;
+      }
+      th,
+      td {
+        padding: 0.5rem 0 0.5rem 0.75rem;
+        border-bottom: 1px solid var(--border);
+        text-align: left;
+      }
+      td {
+        overflow-wrap: anywhere;
+      }
+      :is(th, td):first-child {
+        padding-left: 0;
+      }
+      .group > * {
+        padding-top: 1.25rem;
+        font-weight: bold;
+      }
+      /* Up to 200 rows, so they scroll beside the totals instead of stretching the page. */
+      @media (min-width: 56rem) {
+        #recent-requests {
+          max-height: 36rem;
+          overflow-y: auto;
+          padding-right: 0.75rem;
+        }
+        #recent-requests thead th {
+          position: sticky;
+          top: 0;
+          background: var(--background);
+        }
+      }
+      .number {
+        text-align: right;
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+      }
+      /* Without room for these columns, their contents go under the task. */
+      @media (max-width: 40rem) {
+        .wide-only {
+          display: none;
+        }
+      }
+      @media (min-width: 40.01rem) {
+        .narrow-only {
+          display: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <img src="/icons/icon.svg" alt="" />
+        <h1>Doublet</h1>
+        <nav>
+          <a href="options.html">Settings</a>
+          <a href="usage.html" aria-current="page">Usage</a>
+        </nav>
+      </header>
+      <dl id="totals" hidden>
+        <div>
+          <dt class="caption">Requests, all time</dt>
+          <dd id="total-requests"></dd>
+        </div>
+        <div>
+          <dt class="caption">Input tokens, all time</dt>
+          <dd id="total-input"></dd>
+        </div>
+        <div>
+          <dt class="caption">Output tokens, all time</dt>
+          <dd id="total-output"></dd>
+        </div>
+      </dl>
+      <div class="heading-row">
+        <h2>Token usage</h2>
+        <fieldset id="period" aria-label="Show by">
+          <label><input type="radio" name="period" value="day" checked />Day</label>
+          <label><input type="radio" name="period" value="week" />Week</label>
+          <label><input type="radio" name="period" value="month" />Month</label>
+          <label><input type="radio" name="period" value="all" />All time</label>
+        </fieldset>
+      </div>
+      <p id="no-token-usage">Nothing yet. Usage appears here after Doublet's first AI request.</p>
+      <section id="chart" hidden>
+        <div class="heading-row caption">
+          <span id="chart-range"></span>
+          <span class="legend"><i class="input"></i>Input <i class="output"></i>Output</span>
+        </div>
+        <div id="plot" role="img" aria-label="Chart of tokens over time. The By task table has the same numbers.">
+          <div class="scale caption"><span id="scale-top"></span><span id="scale-middle"></span><span>0</span></div>
+          <div id="bars"></div>
+          <div class="dates caption"><span id="first-date"></span><span id="last-date"></span></div>
+        </div>
+        <div id="bar-details" popover="manual"></div>
+      </section>
+      <div class="columns">
+        <section id="by-task" hidden>
+          <h2>By task</h2>
+          <table>
+            <thead>
+              <tr>
+                <th>Task</th>
+                <th class="wide-only">Model</th>
+                <th class="number wide-only">Requests</th>
+                <th class="number">Input</th>
+                <th class="number">Output</th>
+              </tr>
+            </thead>
+            <tbody id="token-usage-rows"></tbody>
+          </table>
+          <p class="caption">Counted in this browser from what the AI server reports. Output includes hidden reasoning.</p>
+        </section>
+        <section>
+          <div>
+            <h2>Recent requests</h2>
+            <p class="caption">The latest 200, newest first.</p>
+          </div>
+          <p id="no-recent-requests">None yet. Requests appear here from now on.</p>
+          <div id="recent-requests" hidden>
+            <table>
+              <thead>
+                <tr>
+                  <th>Task</th>
+                  <th class="number">Input</th>
+                  <th class="number">Output</th>
+                </tr>
+              </thead>
+              <tbody id="recent-request-rows"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+    </main>
+    <script type="module" src="/src/usage.ts"></script>
+  </body>
+</html>
