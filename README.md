@@ -44,7 +44,7 @@ Finding the article's text doesn't work on every page. Tables, videos and intera
 
 ## Connect an AI model
 
-Click the Doublet icon, then Settings in the side panel. Doublet works with OpenAI, a local Ollama server, OpenRouter, or any other server with an OpenAI-compatible chat completions API.
+Click the Doublet icon, then Settings in the side panel. Doublet works with OpenAI, a local Ollama server, OpenRouter, or any other server with an OpenAI-compatible chat completions API. The model needs to support structured output (JSON Schema), which most current ones do.
 
 Pick your server, enter its API key if it needs one, and click Refresh to choose one it offers. The list can include models that don't do chat, such as image or speech models.
 

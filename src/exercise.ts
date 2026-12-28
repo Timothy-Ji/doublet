@@ -1,4 +1,4 @@
-import { requestAiReply } from "./ai";
+import { objectSchema, requestAiReply } from "./ai";
 import type { Settings } from "./settings";
 
 export type Exercise = {
@@ -35,7 +35,7 @@ export async function chooseSentences(settings: Settings, pageSentences: PageSen
     return `${heading}${index + 1}. ${sentence}`;
   });
 
-  const reply = await requestAiReply(settings, [
+  const { chosen } = await requestAiReply(settings, [
     {
       role: "system",
       content: `You choose sentences from an English article. Each will be replaced with its ${languageNames[settings.learningLanguage]} translation, for a language learner to work out while reading the article.
@@ -51,9 +51,8 @@ Reply with only this JSON, with exactly ${Math.ceil(pageSentences.length / partS
   ], {
     task: "choose",
     skipReasoning: true,
+    replyFields: { chosen: { type: "array", items: { type: ["integer", "null"] } } },
   });
-
-  const { chosen } = parseJsonReply(reply);
   const chosenNumbers = new Set(Array.isArray(chosen) ? chosen : []);
   const sentences = pageSentences
     .filter((_, index) => chosenNumbers.has(index + 1))
@@ -72,7 +71,7 @@ export async function writeExercise(
   paragraph: string,
 ): Promise<Exercise> {
   const language = languageNames[settings.learningLanguage];
-  const reply = await requestAiReply(settings, [
+  const { translatedSentence: translation, translatedWords } = await requestAiReply(settings, [
     {
       role: "system",
       content: `You translate a sentence from an English article into ${language}, for someone learning the language.
@@ -87,25 +86,21 @@ Reply with only this JSON: {"translatedSentence": "...", "translatedWords": ["..
     task: "write",
     // Reasoning can take over 30 seconds, and the reader is already scrolling toward the sentence.
     skipReasoning: true,
+    replyFields: { translatedSentence: { type: "string" }, translatedWords: { type: "array", items: { type: "string" } } },
   });
-
-  const { translatedSentence: translation, translatedWords } = parseJsonReply(reply);
   if (typeof translation !== "string" || !/\p{Script=Han}/u.test(translation)) {
     throw new Error("The AI didn't write a Chinese sentence. Try again, or try another model.");
   }
-  return { originalSentence, paragraph, translation, words: readWords(translatedWords, translation) };
+  return { originalSentence, paragraph, translation, words: readWords(translatedWords) };
 }
 
-export function readWords(translatedWords: unknown, translation: string): string[] {
+export function readWords(translatedWords: unknown): string[] {
   const isWordList = Array.isArray(translatedWords) && translatedWords.every((word) => typeof word === "string");
-  const words = isWordList ? translatedWords : [];
-  // Models often end the list with an English period, which would make the whole list look miscopied.
-  if (words.at(-1) === "." && translation.endsWith("。")) words[words.length - 1] = "。";
-  return words;
+  return isWordList ? translatedWords : [];
 }
 
 export async function reviewAnswer(settings: Settings, exercise: Exercise, answer: string): Promise<AnswerReview> {
-  const reply = await requestAiReply(settings, [
+  const { parts, mainPointUnderstood, explanation } = await requestAiReply(settings, [
     {
       role: "system",
       content: `You are a friendly tutor. A beginner read a ${languageNames[settings.learningLanguage]} sentence and wrote what it means in English.
@@ -125,9 +120,15 @@ Reply with only this JSON: {"parts": [{"words": "...", "meaning": "...", "unders
     task: "check",
     // Without reasoning, models fill in words the learner missed and call the answer correct.
     skipReasoning: false,
+    replyFields: {
+      parts: {
+        type: "array",
+        items: objectSchema({ words: { type: "string" }, meaning: { type: "string" }, understood: { type: "boolean" } }),
+      },
+      mainPointUnderstood: { type: "boolean" },
+      explanation: { type: "string" },
+    },
   });
-
-  const { parts, mainPointUnderstood, explanation } = parseJsonReply(reply);
   if (
     !Array.isArray(parts) ||
     parts.length === 0 ||
@@ -148,14 +149,4 @@ function decideVerdict(parts: SentencePart[], mainPointUnderstood: boolean): Ans
 
 function isSentencePart(part: Partial<SentencePart> | null): part is SentencePart {
   return typeof part?.words === "string" && typeof part.meaning === "string" && typeof part.understood === "boolean";
-}
-
-export function parseJsonReply(reply: string): Record<string, unknown> {
-  // Models often wrap JSON in a code fence or a remark, even when told not to.
-  const json = reply.slice(reply.indexOf("{"), reply.lastIndexOf("}") + 1);
-  try {
-    return JSON.parse(json);
-  } catch {
-    throw new Error("The AI's reply wasn't in the expected format. Try again, or try another model.");
-  }
 }

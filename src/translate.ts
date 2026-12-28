@@ -1,6 +1,6 @@
 import { requestAiReply } from "./ai";
 import type { ArticlePart } from "./article";
-import { languageNames, parseJsonReply, readWords } from "./exercise";
+import { languageNames, readWords } from "./exercise";
 import type { Settings } from "./settings";
 
 // The part before it keeps names and terms the same through the article, and shows who "he" or "it" is.
@@ -15,7 +15,7 @@ export async function translatePart(
   if (previousPart?.translation) {
     context.push(`Part before it: ${previousPart.text}`, `Its translation: ${previousPart.translation.text}`);
   }
-  const reply = await requestAiReply(settings, [
+  const { translatedText, translatedWords } = await requestAiReply(settings, [
     {
       role: "system",
       content: `You translate an English article into ${language}, one part at a time, for someone learning the language.
@@ -30,13 +30,12 @@ Reply with only this JSON: {"translatedText": "...", "translatedWords": ["...", 
     task: "read",
     // The reader is waiting for the text.
     skipReasoning: true,
+    replyFields: { translatedText: { type: "string" }, translatedWords: { type: "array", items: { type: "string" } } },
   });
-
-  const { translatedText, translatedWords } = parseJsonReply(reply);
   // A short heading or a photo credit can be only names or numbers, which stay the same.
   const needsChinese = part.kind !== "picture" && part.text.split(" ").length > 3;
   if (typeof translatedText !== "string" || !translatedText.trim() || (needsChinese && !/\p{Script=Han}/u.test(translatedText))) {
     throw new Error("The AI didn't translate this part into Chinese. Try again, or try another model.");
   }
-  return { text: translatedText, words: readWords(translatedWords, translatedText) };
+  return { text: translatedText, words: readWords(translatedWords) };
 }

@@ -89,7 +89,3 @@ test("chooses only one sentence from a paragraph, so the English around it stays
   expect(await chooseSentences(settings, pageSentences)).toEqual([pageSentences[0], pageSentences[2]]);
 });
 
-test("keeps a word list that ends with an English period, so names aren't split up", async () => {
-  fakeAiReply(JSON.stringify({ ...aiExercise, translatedWords: ["猫", "很", "小", "."] }));
-  expect((await writeExercise(settings, "The cat is tiny.", "The cat is tiny.")).words).toEqual(exercise.words);
-});

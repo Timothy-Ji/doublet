@@ -3,12 +3,15 @@ import { recordTokenUsage, type AiTask } from "./token-usage";
 export type AiConnection = { aiServerUrl: string; aiModel: string; aiServerApiKey: string };
 export type ChatMessage = { role: "system" | "user" | "assistant"; content: string };
 
+// The reply is a JSON object with these fields, each described in JSON Schema.
 export async function requestAiReply(
   connection: AiConnection,
   messages: ChatMessage[],
-  { task, skipReasoning }: { task: AiTask; skipReasoning: boolean },
-): Promise<string> {
-  const chatRequest = { model: connection.aiModel, messages };
+  { task, skipReasoning, replyFields }: { task: AiTask; skipReasoning: boolean; replyFields: Record<string, object> },
+): Promise<Record<string, unknown>> {
+  // The server holds the model to this format. Models that are only asked for JSON often break it, such as with Chinese quotation marks.
+  const response_format = { type: "json_schema", json_schema: { name: "reply", strict: true, schema: objectSchema(replyFields) } };
+  const chatRequest = { model: connection.aiModel, messages, response_format };
   let body;
   try {
     body = await postChat(connection, skipReasoning ? { ...chatRequest, reasoning_effort: "none" } : chatRequest);
@@ -39,7 +42,17 @@ export async function requestAiReply(
   if (typeof reply !== "string" || !reply.trim()) {
     throw new Error("The AI server did not return a reply. Check the AI server URL and model.");
   }
-  return reply;
+  // Some servers ignore the format, and their models often wrap JSON in a code fence or a remark.
+  const json = reply.slice(reply.indexOf("{"), reply.lastIndexOf("}") + 1);
+  try {
+    return JSON.parse(json);
+  } catch {
+    throw new Error("The AI's reply wasn't in the expected format. Try again, or try another model.");
+  }
+}
+
+export function objectSchema(fields: Record<string, object>) {
+  return { type: "object", properties: fields, required: Object.keys(fields), additionalProperties: false };
 }
 
 function postChat(connection: AiConnection, chatRequest: object) {

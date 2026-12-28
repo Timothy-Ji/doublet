@@ -3,6 +3,7 @@ import { listAiModels, requestAiReply } from "./ai";
 import { loadRecentRequests, loadTokenUsage } from "./token-usage";
 
 const ollama = { aiServerUrl: "http://localhost:11434/v1", aiModel: "test-model", aiServerApiKey: "" };
+const replyFields = { greeting: { type: "string" } };
 const messages = [{ role: "user" as const, content: "你好" }];
 
 function fakeServer(status: number, body: string) {
@@ -14,7 +15,7 @@ function fakeServer(status: number, body: string) {
   return requests;
 }
 
-const reply = JSON.stringify({ choices: [{ message: { content: "Hello" } }] });
+const reply = JSON.stringify({ choices: [{ message: { content: '{"greeting":"Hello"}' } }] });
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -23,24 +24,32 @@ afterEach(() => {
 
 test("sends the API key", async () => {
   const requests = fakeServer(200, reply);
-  await requestAiReply({ ...ollama, aiServerApiKey: "secret" }, messages, { task: "write", skipReasoning: false });
+  await requestAiReply({ ...ollama, aiServerApiKey: "secret" }, messages, { task: "write", skipReasoning: false, replyFields });
   expect(requests[0].headers.get("Authorization")).toBe("Bearer secret");
+});
+
+test("makes the server hold the model to the reply format, so quotation marks can't break it", async () => {
+  const requests = fakeServer(200, reply);
+  await requestAiReply(ollama, messages, { task: "write", skipReasoning: false, replyFields });
+  const { response_format } = await requests[0].json();
+  expect(response_format.type).toBe("json_schema");
+  expect(response_format.json_schema.schema).toMatchObject({ properties: replyFields, required: ["greeting"] });
 });
 
 test("accepts an AI server URL with a trailing slash", async () => {
   const requests = fakeServer(200, reply);
-  expect(await requestAiReply({ ...ollama, aiServerUrl: `${ollama.aiServerUrl}/` }, messages, { task: "write", skipReasoning: false })).toBe("Hello");
+  expect(await requestAiReply({ ...ollama, aiServerUrl: `${ollama.aiServerUrl}/` }, messages, { task: "write", skipReasoning: false, replyFields })).toEqual({ greeting: "Hello" });
   expect(requests[0].url).toBe("http://localhost:11434/v1/chat/completions");
 });
 
 test("passes on the server's explanation of a failure", async () => {
   fakeServer(404, JSON.stringify({ error: { message: "model 'x' not found" } }));
-  await expect(requestAiReply(ollama, messages, { task: "write", skipReasoning: false })).rejects.toThrow("model 'x' not found");
+  await expect(requestAiReply(ollama, messages, { task: "write", skipReasoning: false, replyFields })).rejects.toThrow("model 'x' not found");
 });
 
 test("rejects a successful response that isn't a chat reply", async () => {
   fakeServer(200, "<html></html>");
-  await expect(requestAiReply(ollama, messages, { task: "write", skipReasoning: false })).rejects.toThrow();
+  await expect(requestAiReply(ollama, messages, { task: "write", skipReasoning: false, replyFields })).rejects.toThrow();
 });
 
 test("rejects a successful response that isn't a list of models", async () => {
@@ -54,7 +63,7 @@ test("still works with a model that can't turn reasoning off", async () => {
       ? Response.json({ error: { message: "Unsupported parameter: 'reasoning_effort'" } }, { status: 400 })
       : new Response(reply),
   );
-  expect(await requestAiReply(ollama, messages, { task: "write", skipReasoning: true })).toBe("Hello");
+  expect(await requestAiReply(ollama, messages, { task: "write", skipReasoning: true, replyFields })).toEqual({ greeting: "Hello" });
 });
 
 test("counts the tokens of every request, even when two finish together", async () => {
@@ -64,7 +73,7 @@ test("counts the tokens of every request, even when two finish together", async 
   const usage = { prompt_tokens: 100, completion_tokens: 20 };
   fakeServer(200, JSON.stringify({ ...JSON.parse(reply), usage }));
 
-  const ask = () => requestAiReply(ollama, messages, { task: "write", skipReasoning: true });
+  const ask = () => requestAiReply(ollama, messages, { task: "write", skipReasoning: true, replyFields });
   await Promise.all([ask(), ask()]);
 
   expect(await loadTokenUsage()).toMatchObject([{ requests: 2, inputTokens: 200, outputTokens: 40 }]);
@@ -77,7 +86,7 @@ test("doesn't store missing token counts, which would break the usage table", as
   vi.stubGlobal("chrome", { storage: { local } });
   fakeServer(200, JSON.stringify({ ...JSON.parse(reply), usage: { prompt_tokens: 100 } }));
 
-  expect(await requestAiReply(ollama, messages, { task: "write", skipReasoning: true })).toBe("Hello");
+  expect(await requestAiReply(ollama, messages, { task: "write", skipReasoning: true, replyFields })).toEqual({ greeting: "Hello" });
   expect(await loadTokenUsage()).toEqual([]);
 });
 
@@ -90,5 +99,5 @@ test("still returns the reply when the token count can't be saved", async () => 
   const usage = { prompt_tokens: 100, completion_tokens: 20 };
   fakeServer(200, JSON.stringify({ ...JSON.parse(reply), usage }));
 
-  expect(await requestAiReply(ollama, messages, { task: "write", skipReasoning: true })).toBe("Hello");
+  expect(await requestAiReply(ollama, messages, { task: "write", skipReasoning: true, replyFields })).toEqual({ greeting: "Hello" });
 });
