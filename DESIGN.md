@@ -46,7 +46,7 @@ Use the system font for English and pinyin, and Noto Sans SC for Chinese, with a
 
 - Use regular weight for body text, and bold for headings, labels and key terms.
 - Create hierarchy with size and space before adding weight or color.
-- Give text with annotations above it a taller line height, about 1.9.
+- Give text with annotations above it a taller line height, about 2, so showing or hiding them moves nothing.
 
 ## Spacing
 

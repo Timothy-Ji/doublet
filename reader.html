@@ -65,14 +65,15 @@
       .chinese {
         margin: 0;
         font-size: 1.5rem;
-        line-height: 1.9;
+        /* Room for pinyin, so lines stay put when it is turned on. */
+        line-height: 2;
       }
       .picture-caption {
         font-size: 1rem;
       }
       h1.chinese {
         font-size: 2rem;
-        line-height: 1.5;
+        line-height: 1.7;
       }
       :is(h1, h2) .word {
         font-weight: inherit;
@@ -122,9 +123,11 @@
       #article:not(.show-pinyin) rt {
         display: none;
       }
-      /* Otherwise the pinyin of neighboring words runs together. */
-      .show-pinyin .word {
-        margin-inline: 0.1875rem;
+      /* Turning pinyin on should move the text as little as possible, so only words with wide pinyin get wider. */
+      rt {
+        padding-inline: 0.125rem;
+        /* Close enough to the characters to fit between the lines. */
+        margin-bottom: -0.125rem;
       }
       footer {
         font-size: 0.8125rem;
