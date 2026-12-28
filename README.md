@@ -39,7 +39,7 @@ Pick your server, enter its API key if it needs one, and click Find models to ch
 
 Your API key is stored unencrypted in your browser profile and sent only to the AI server URL you enter.
 
-Settings also shows how many tokens Doublet has used, by day, task and model.
+Settings also shows how many tokens Doublet has used, by task and model for each day, week or month, and lists the latest 200 requests. The list has no text from your articles or answers.
 
 ### Ollama
 

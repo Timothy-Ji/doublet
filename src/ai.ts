@@ -24,7 +24,7 @@ export async function requestAiReply(
   if (typeof inputTokens === "number" && typeof outputTokens === "number") {
     try {
       await recordTokenUsage({
-        date: new Date().toLocaleDateString("en-CA"),
+        time: Date.now(),
         task,
         aiModel: connection.aiModel,
         inputTokens,

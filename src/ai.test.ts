@@ -1,6 +1,6 @@
 import { afterEach, expect, test, vi } from "vitest";
 import { listAiModels, requestAiReply } from "./ai";
-import { loadTokenUsage } from "./token-usage";
+import { loadRecentRequests, loadTokenUsage } from "./token-usage";
 
 const ollama = { aiServerUrl: "http://localhost:11434/v1", aiModel: "test-model", aiServerApiKey: "" };
 const messages = [{ role: "user" as const, content: "你好" }];
@@ -68,6 +68,7 @@ test("counts the tokens of every request, even when two finish together", async 
   await Promise.all([ask(), ask()]);
 
   expect(await loadTokenUsage()).toMatchObject([{ requests: 2, inputTokens: 200, outputTokens: 40 }]);
+  expect(await loadRecentRequests()).toHaveLength(2);
 });
 
 test("doesn't store missing token counts, which would break the usage table", async () => {

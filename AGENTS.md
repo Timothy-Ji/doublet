@@ -7,7 +7,7 @@ A Chrome extension for learning languages, written in TypeScript and built with 
 - `sidepanel.html` and `src/sidepanel.ts`: the side panel, which runs the sentence swap and the exercise
 - `src/page.ts`: the functions Chrome runs inside the article
 - `src/exercise.ts`: the AI prompts for writing an exercise and reviewing an answer
-- `src/token-usage.ts`: counts the tokens each AI request uses
+- `src/token-usage.ts`: counts the tokens each AI request uses, and keeps a list of recent requests
 - `src/dictionary.ts`: looks up the pinyin and meanings of a sentence's words, and splits it itself if the AI's word list is unusable
 - `public/cedict.txt`: the CC-CEDICT dictionary, kept unmodified (10 MB, so don't read it whole)
 - `src/panel-request.ts`: the message from the background script to the side panel

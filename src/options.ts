@@ -1,7 +1,7 @@
 import { listAiModels } from "./ai";
 import { loadSettings, saveSettings, type Settings } from "./settings";
 import { showError, showStatus, showWorking } from "./status";
-import { loadTokenUsage } from "./token-usage";
+import { groupTokenUsage, loadRecentRequests, loadTokenUsage, type Period } from "./token-usage";
 
 const settingsForm = document.querySelector("#settings-form")!;
 const aiServerPresetSelect = document.querySelector<HTMLSelectElement>("#ai-server-preset")!;
@@ -17,6 +17,12 @@ const noTokenUsage = document.querySelector<HTMLElement>("#no-token-usage")!;
 const tokenUsageTable = document.querySelector<HTMLElement>("#token-usage")!;
 const tokenUsageRows = document.querySelector("#token-usage-rows")!;
 const tokenUsageTotal = document.querySelector("#token-usage-total")!;
+const tokenUsagePeriodLabel = document.querySelector<HTMLElement>("#token-usage-period-label")!;
+const tokenUsagePeriodSelect = document.querySelector<HTMLSelectElement>("#token-usage-period")!;
+const tokenUsagePeriodHeading = document.querySelector("#token-usage-period-heading")!;
+const noRecentRequests = document.querySelector<HTMLElement>("#no-recent-requests")!;
+const recentRequestsTable = document.querySelector<HTMLElement>("#recent-requests")!;
+const recentRequestRows = document.querySelector("#recent-request-rows")!;
 
 function serverAccess(aiServerUrl: string): chrome.permissions.Permissions {
   const parsedServerUrl = URL.parse(aiServerUrl);
@@ -88,17 +94,21 @@ const taskNames = {
   check: "Checking answers",
 };
 
+const periodHeadings = { day: "Date", week: "Week of", month: "Month", all: "Period" };
+
 async function showTokenUsage() {
   const tokenUsage = await loadTokenUsage();
+  const period = tokenUsagePeriodSelect.value as Period;
   const sum = (column: "requests" | "inputTokens" | "outputTokens") =>
     tokenUsage.reduce((total, row) => total + row[column], 0);
 
-  // Stored oldest first; the latest day is the most useful to see.
+  tokenUsagePeriodHeading.textContent = periodHeadings[period];
+  // Stored oldest first; the latest is the most useful to see.
   tokenUsageRows.replaceChildren(
-    ...tokenUsage
+    ...groupTokenUsage(tokenUsage, period)
       .map((row) =>
         tableRow(
-          [row.date, taskNames[row.task], row.aiModel],
+          [row.date || "All time", taskNames[row.task], row.aiModel],
           [row.requests, row.inputTokens, row.outputTokens],
         ),
       )
@@ -108,7 +118,26 @@ async function showTokenUsage() {
     tableRow(["Total", "", ""], [sum("requests"), sum("inputTokens"), sum("outputTokens")]),
   );
   tokenUsageTable.hidden = tokenUsage.length === 0;
+  tokenUsagePeriodLabel.hidden = tokenUsage.length === 0;
   noTokenUsage.hidden = tokenUsage.length > 0;
+}
+
+async function showRecentRequests() {
+  const recentRequests = await loadRecentRequests();
+  recentRequestRows.replaceChildren(
+    ...recentRequests
+      .map(({ time, task, aiModel, inputTokens, outputTokens }) => {
+        const row = tableRow([taskNames[task]], [inputTokens, outputTokens]);
+        const details = document.createElement("div");
+        details.className = "caption";
+        details.textContent = `${new Date(time).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" })} · ${aiModel}`;
+        row.cells[0].append(details);
+        return row;
+      })
+      .reverse(),
+  );
+  recentRequestsTable.hidden = recentRequests.length === 0;
+  noRecentRequests.hidden = recentRequests.length > 0;
 }
 
 function tableRow(texts: string[], numbers: number[]): HTMLTableRowElement {
@@ -164,7 +193,13 @@ selectMatchingPreset();
 findAiModels(chrome.permissions.contains);
 saveButton.disabled = false;
 
+tokenUsagePeriodSelect.addEventListener("change", showTokenUsage);
 showTokenUsage();
+showRecentRequests();
 chrome.storage.local.onChanged.addListener(({ tokenUsage }) => {
-  if (tokenUsage) showTokenUsage();
+  // Both are saved together.
+  if (tokenUsage) {
+    showTokenUsage();
+    showRecentRequests();
+  }
 });
