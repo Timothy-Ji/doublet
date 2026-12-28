@@ -23,6 +23,7 @@ Use color names, not raw values, so light and dark mode stay in step.
 | `--mostly-correct` | `#6b8e14` | same | |
 | `--partly-correct` | `#b07d0c` | same | |
 | `--not-quite` | `#cf4a68` | same | |
+| `--listening` | `#6366f1` | same | Text being read aloud |
 | `--input` | `#6366f1` | same | Input tokens in charts |
 | `--output` | `#dd5630` | same | Output tokens in charts |
 
@@ -114,7 +115,7 @@ Disabled buttons are at 50% opacity.
 
 **Menus of settings:** a popup below its button, with a bold label over each choice. Changes apply at once, and the menu stays open so they can be compared.
 
-**Highlights:** a light accent tint. When one thing is part of another, such as a word in a phrase, the larger one has half the tint. Add an underline when the highlight sits inside other text.
+**Highlights:** a tint of a color that says what it's for: `--accent` for looking up, `--listening` for text being read aloud. The tint is 50%, or 20% for the larger thing around it, such as the phrase around a word. They're mixed with `--background`, not see-through, so one covers another instead of making a third color. From top to bottom: the word looked up, the word being spoken, the phrase around the first, the sentence around the second, then anything that stays on the page, such as a note. What's looked up also gets a `--listening` underline while it's spoken, thin for the phrase and thick for the word. Add an underline when a highlight sits inside other text.
 
 **Results in an article:** a light tint and an underline, on a scale from green through yellow to rose, so progress shows at a glance. Gray means there is no result. Something new has only an accent underline.
 

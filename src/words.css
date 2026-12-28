@@ -11,11 +11,26 @@
 }
 .word:hover,
 .word[aria-expanded="true"] {
-  background: color-mix(in srgb, var(--accent) 40%, transparent);
+  background: color-mix(in srgb, var(--accent) 50%, var(--background));
 }
 /* Lighter than the word, to show which phrase it belongs to. */
 .phrase:has(.word:hover, .word[aria-expanded="true"]) {
-  background: color-mix(in srgb, var(--accent) 20%, transparent);
+  background: color-mix(in srgb, var(--accent) 20%, var(--background));
+}
+/* Listening highlights are drawn over these. What's looked up keeps its own color and gets a line while it's spoken,
+   mixed with the text color to stand out. */
+.phrase:has(.word:hover, .word[aria-expanded="true"])::highlight(spoken-sentence),
+.phrase:has(.word:hover, .word[aria-expanded="true"]) *::highlight(spoken-sentence),
+#word-meaning mark::highlight(spoken-sentence) {
+  background: transparent;
+  text-decoration: underline 1px color-mix(in srgb, var(--listening), var(--text));
+  text-underline-offset: 0.2em;
+}
+.word:is(:hover, [aria-expanded="true"]) *::highlight(spoken-word),
+#word-meaning mark::highlight(spoken-word) {
+  background: transparent;
+  text-decoration: underline 3px color-mix(in srgb, var(--listening), var(--text));
+  text-underline-offset: 0.2em;
 }
 .word[aria-expanded="true"] {
   anchor-name: --clicked-word;
@@ -78,7 +93,7 @@ rt {
 /* The same as the clicked word in the article. */
 #word-meaning mark {
   color: inherit;
-  background: color-mix(in srgb, var(--accent) 40%, transparent);
+  background: color-mix(in srgb, var(--accent) 50%, var(--background));
 }
 #word-meaning p + p,
 #word-meaning details {

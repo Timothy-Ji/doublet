@@ -51,8 +51,8 @@ function showWord(
     if (isOpen) return;
     button.ariaExpanded = "true";
     showWordMeaning(word, language);
-    if (phrase?.meaning) addPhraseTab(phrase, word, start, language);
-    else wordMeaning.prepend(listenButton(word.text, language));
+    if (phrase?.meaning) addPhraseTab(phrase, word, start, button, language);
+    else wordMeaning.prepend(listenToWord(word, wordMeaning, button, language));
     wordMeaning.showPopover();
     wordMeaning.scrollTop = 0;
     fadeIn(wordMeaning);
@@ -99,10 +99,22 @@ function showWordMeaning(word: SentenceWord, language: Settings["learningLanguag
   wordMeaning.append(more);
 }
 
+function listenToWord(
+  word: SentenceWord,
+  dictionaryPart: HTMLElement,
+  wordButton: HTMLButtonElement,
+  language: Settings["learningLanguage"],
+) {
+  const inPopup = dictionaryPart.querySelector("strong")!;
+  const places = [inPopup, wordButton].map((element) => ({ element, start: 0 }));
+  return listenButton(word.text, language, places, true);
+}
+
 function addPhraseTab(
   { text, meaning }: Phrase,
   word: SentenceWord,
   wordStart: number,
+  wordButton: HTMLButtonElement,
   language: Settings["learningLanguage"],
 ) {
   const wordPart = document.createElement("div");
@@ -112,11 +124,13 @@ function addPhraseTab(
   const phrasePart = paragraph(phraseText, meaning);
   phrasePart.className = "phrase-meaning";
   // By its place, because a phrase can have the same word twice.
-  const start = wordStart - text.search(/[\p{L}\p{N}]/u);
+  const phraseStart = text.search(/[\p{L}\p{N}]/u);
+  const start = wordStart - phraseStart;
   const end = start + word.text.length;
   const clickedWord = document.createElement("mark");
   clickedWord.textContent = word.text;
-  phrasePart.querySelector("strong")!.replaceChildren(phraseText.slice(0, start), clickedWord, phraseText.slice(end));
+  const phraseElement = phrasePart.querySelector("strong")!;
+  phraseElement.replaceChildren(phraseText.slice(0, start), clickedWord, phraseText.slice(end));
 
   const tabs = document.createElement("fieldset");
   tabs.className = "switch";
@@ -124,6 +138,10 @@ function addPhraseTab(
   tabs.innerHTML = `
     <label><input type="radio" name="meaning" value="word" />Dictionary</label>
     <label><input type="radio" name="meaning" value="phrase" />In this article</label>`;
+  const phrasePlaces = [
+    { element: phraseElement, start: 0 },
+    { element: wordButton.closest(".phrase")!, start: phraseStart },
+  ];
   const listening = document.createElement("div");
   listening.className = "listening";
   const showTab = (tab: string) => {
@@ -131,7 +149,9 @@ function addPhraseTab(
     // Still takes up its space, so the popup keeps its height and the tabs stay under the mouse.
     wordPart.style.visibility = tab === "word" ? "" : "hidden";
     phrasePart.style.visibility = tab === "phrase" ? "" : "hidden";
-    listening.replaceChildren(listenButton(tab === "word" ? word.text : phraseText, language));
+    listening.replaceChildren(
+      tab === "word" ? listenToWord(word, wordPart, wordButton, language) : listenButton(phraseText, language, phrasePlaces),
+    );
   };
   tabs.addEventListener("change", ({ target }) => {
     const { value } = target as HTMLInputElement;

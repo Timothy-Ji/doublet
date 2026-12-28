@@ -121,7 +121,7 @@ function showPart(article: Article, part: ArticlePart, partElement: HTMLElement)
   });
   const controls = document.createElement("div");
   controls.className = "text-controls";
-  controls.append(showOriginalButton, listenButton(text, article.language));
+  controls.append(showOriginalButton, listenButton(text, article.language, [{ element: chinese, start: 0 }]));
   const textElement = document.createElement("div");
   textElement.className = "text";
   textElement.append(chinese, controls, original);

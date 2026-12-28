@@ -17,6 +17,7 @@
   --mostly-correct: #6b8e14;
   --partly-correct: #b07d0c;
   --not-quite: #cf4a68;
+  --listening: #6366f1;
   --input: #6366f1;
   --output: #dd5630;
 }
@@ -72,6 +73,13 @@ button.quiet {
 }
 label + .listen {
   margin-top: 0.5rem;
+}
+/* A different color from looked-up words, because both can show at once. */
+::highlight(spoken-sentence) {
+  background: color-mix(in srgb, var(--listening) 20%, var(--background));
+}
+::highlight(spoken-word) {
+  background: color-mix(in srgb, var(--listening) 50%, var(--background));
 }
 .listen {
   /* Room for either label, so the text around it stays put. */
