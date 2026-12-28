@@ -1,31 +1,23 @@
-import { loadArticles, removeArticle, type Article } from "./article";
+import { removeArticle, type Article } from "./article";
+import { articleLink, loadLatestArticles, siteName, translatedShare } from "./article-links";
 
 const noArticles = document.querySelector<HTMLElement>("#no-articles")!;
 const articleList = document.querySelector("#articles")!;
 
 async function showArticles() {
-  const articles = await loadArticles();
-  articles.sort((a, b) => b.openedAt - a.openedAt);
+  const articles = await loadLatestArticles();
   articleList.replaceChildren(...articles.map(articleItem));
   noArticles.hidden = articles.length > 0;
 }
 
-function articleItem({ url, language, openedAt, parts }: Article): HTMLLIElement {
+function articleItem(article: Article): HTMLLIElement {
+  const { url, openedAt, parts } = article;
   const [title] = parts;
-  const link = document.createElement("a");
-  link.href = `reader.html?url=${encodeURIComponent(url)}`;
-  // Without a title, an article can start with a picture that has no caption.
-  link.textContent = title.translation?.text || title.text || url;
-  if (title.translation) link.lang = language;
-
-  const toTranslate = parts.filter(({ kind, text }) => kind !== "code" && text);
-  const translated = toTranslate.filter(({ translation }) => translation);
-  const share = Math.floor((translated.length / toTranslate.length) * 100);
-  const openedOn = new Date(openedAt).toLocaleDateString(undefined, { dateStyle: "medium" });
+  const addedOn = new Date(openedAt).toLocaleDateString(undefined, { dateStyle: "medium" });
   const details = document.createElement("div");
-  details.append(link);
+  details.append(articleLink(article));
   if (title.translation) details.append(paragraph(title.text));
-  details.append(paragraph(`${new URL(url).hostname.replace(/^www\./, "")} · Opened ${openedOn} · ${share}% translated`, "caption"));
+  details.append(paragraph(`${siteName(article)} · Added ${addedOn} · ${translatedShare(article)}`, "caption"));
 
   const removeButton = document.createElement("button");
   removeButton.className = "quiet";

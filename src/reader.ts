@@ -1,4 +1,5 @@
 import { loadArticle, saveArticle, type Article, type ArticlePart, type Picture } from "./article";
+import "./article-sidebar";
 import { loadDictionary, lookUpSentence } from "./dictionary";
 import { loadSettings } from "./settings";
 import { showError, showStatus, showWorking } from "./status";
@@ -191,8 +192,6 @@ function applyDisplay() {
 }
 
 if (article) {
-  article.openedAt = Date.now();
-  saveArticle(article).catch((error) => console.error("Could not save when the article was opened.", error));
   translateAhead(article);
   // Chrome can't keep the reader's place on a refresh, because the text appears only after the page has loaded.
   window.scrollTo(0, Number(localStorage.getItem(placeKey)));

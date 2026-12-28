@@ -18,6 +18,8 @@ Sentence practice, which swaps sentences inside an article and checks the reader
 - `public/cedict.txt`: the CC-CEDICT dictionary, kept unmodified (10 MB, so don't read it whole)
 - `src/panel-request.ts`: the message from the background script to the side panel
 - `articles.html` and `src/articles.ts`: the list of kept articles
+- `src/article-sidebar.ts`: the reading page's sidebar, for switching between kept articles
+- `src/article-links.ts`: what that list and the sidebar share
 - `options.html` and `src/options.ts`: the settings page
 - `usage.html` and `src/usage.ts`: the token usage page
 - `src/settings-pages.css`: the layout those three pages share

@@ -19,7 +19,7 @@ export type Picture = { url: string; urlsBySize: string; description: string; wi
 export type Article = {
   url: string;
   language: Settings["learningLanguage"];
-  // In milliseconds, as from Date.now().
+  // When the reader last clicked Read in Chinese for it, in milliseconds. Switching articles doesn't change it, so lists keep their order.
   openedAt: number;
   parts: ArticlePart[];
 };

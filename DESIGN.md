@@ -108,6 +108,8 @@ Disabled buttons are at 50% opacity.
 
 **Popups:** for a short explanation of one thing on the screen. Attach it to what it explains, and highlight that. `--background` with a `--control-border` outline, at most `15rem` wide, so it hides as little as possible. It closes with Escape or a click anywhere else.
 
+**Sidebar:** a list for switching between pages. It slides out along the left edge, under a top bar as wide as the window. From `64rem` it sits beside the page and stays open; below that it covers the page and closes after a choice. The current page is bold on `--box`.
+
 **Menus of settings:** a popup below its button, with a bold label over each choice. Changes apply at once, and the menu stays open so they can be compared.
 
 **Highlights:** a light accent tint. When one thing is part of another, such as a word in a phrase, the larger one has half the tint. Add an underline when the highlight sits inside other text.
@@ -118,7 +120,7 @@ Disabled buttons are at 50% opacity.
 
 ## Motion
 
-- New content fades in over 0.15 seconds. Nothing slides, scales or bounces. Only the spinner keeps moving.
+- New content fades in over 0.15 seconds. Only the sidebar slides, over 0.2 seconds. Nothing scales or bounces. Only the spinner keeps moving.
 - Turn motion off when the system asks for reduced motion.
 
 ## Accessibility

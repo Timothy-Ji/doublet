@@ -7,11 +7,9 @@
     <link rel="stylesheet" href="/src/style.css" />
     <link rel="stylesheet" href="/src/words.css" />
     <style>
-      header,
-      main,
-      footer {
-        max-width: 72rem;
-        margin-inline: auto;
+      .reader {
+        --header-height: 3rem;
+        padding: 0;
       }
       /* Stays in reach, because pinyin is mostly wanted partway through. */
       header {
@@ -20,13 +18,77 @@
         z-index: 1;
         display: flex;
         flex-wrap: wrap;
-        justify-content: space-between;
-        gap: 0.5rem 1rem;
-        padding-block: 0.75rem;
+        align-items: center;
+        gap: 0.5rem 1.5rem;
+        box-sizing: border-box;
+        min-height: var(--header-height);
+        padding: 0.5rem 1rem;
         border-bottom: 1px solid var(--border);
         background: var(--background);
       }
+      #page {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr);
+      }
+      #content {
+        /* The columns below depend on the room left beside the sidebar. */
+        container-type: inline-size;
+        grid-column: 2;
+        box-sizing: border-box;
+        width: 100%;
+        max-width: 74rem;
+        margin-inline: auto;
+        padding: 0 1rem 1rem;
+      }
       a {
+        color: var(--quiet-text);
+      }
+      header a {
+        margin-right: auto;
+      }
+      #articles {
+        position: fixed;
+        inset: 0 auto 0 0;
+        z-index: 2;
+        box-sizing: border-box;
+        width: min(20rem, 100vw - 3rem);
+        padding: 1rem;
+        overflow-y: auto;
+        border-right: 1px solid var(--border);
+        background: var(--background);
+      }
+      /* With enough room, it sits beside the article instead of covering it. */
+      @media (min-width: 64rem) {
+        #articles {
+          position: sticky;
+          top: var(--header-height);
+          z-index: 0;
+          height: calc(100vh - var(--header-height));
+        }
+      }
+      #articles ul {
+        margin: 0.5rem 0 1rem;
+        padding: 0;
+        list-style: none;
+      }
+      #articles li a {
+        display: block;
+        margin-inline: -0.5rem;
+        padding: 0.5rem;
+        border-radius: 0.5rem;
+        color: inherit;
+        text-decoration: none;
+        overflow-wrap: anywhere;
+      }
+      #articles li a:is(:hover, [aria-current="page"]) {
+        background: var(--box);
+      }
+      #articles li a[aria-current="page"] {
+        font-weight: 600;
+      }
+      #articles li span {
+        display: block;
+        font: 0.8125rem/1.5 system-ui, sans-serif;
         color: var(--quiet-text);
       }
       #open-display {
@@ -116,7 +178,7 @@
         font-size: 0.8125rem;
       }
       /* With room beside the Chinese, the original opens there. It is usually no taller than the Chinese, so what's below stays in place. */
-      @media (min-width: 56rem) {
+      @container (min-width: 52rem) {
         .text {
           grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
           grid-template-rows: auto 1fr;
@@ -158,8 +220,9 @@
       }
     </style>
   </head>
-  <body>
+  <body class="reader">
     <header>
+      <button id="toggle-articles" class="quiet icon library" aria-expanded="false" aria-controls="articles">Articles</button>
       <a id="original-article">Original article</a>
       <button id="open-display" class="quiet icon text-size" popovertarget="display">Display</button>
       <form id="display" popover>
@@ -180,19 +243,27 @@
         </div>
       </form>
     </header>
-    <main>
-      <p id="dictionary-error" class="error" hidden>
-        Pinyin and word meanings aren't available because the dictionary didn't load. Refresh this page to try again.
-      </p>
-      <div id="article"></div>
-      <p id="translating-status" role="status"></p>
-    </main>
+    <div id="page">
+      <nav id="articles" aria-labelledby="articles-heading" hidden>
+        <h2 id="articles-heading">Your articles</h2>
+        <ul></ul>
+        <a href="articles.html">Manage articles</a>
+      </nav>
+      <div id="content">
+        <main>
+          <p id="dictionary-error" class="error" hidden>
+            Pinyin and word meanings aren't available because the dictionary didn't load. Refresh this page to try again.
+          </p>
+          <div id="article"></div>
+          <p id="translating-status" role="status"></p>
+        </main>
+        <footer>
+          Pinyin and word meanings: <a href="https://cc-cedict.org/" target="_blank">CC-CEDICT</a>,
+          <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank">CC BY-SA 4.0</a>
+        </footer>
+      </div>
+    </div>
     <div id="word-meaning" role="status" popover="manual"></div>
-    <footer>
-      <p><a href="articles.html">Your articles</a></p>
-      Pinyin and word meanings: <a href="https://cc-cedict.org/" target="_blank">CC-CEDICT</a>,
-      <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank">CC BY-SA 4.0</a>
-    </footer>
     <script type="module" src="/src/reader.ts"></script>
   </body>
 </html>
