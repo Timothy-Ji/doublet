@@ -44,8 +44,8 @@ function showWord(word: SentenceWord, language: Settings["learningLanguage"], ph
     if (isOpen) return;
     button.ariaExpanded = "true";
     showWordMeaning(word, language);
-    if (phrase?.meaning) addPhraseMeaning(phrase, word, language);
     wordMeaning.prepend(listenButton(word.text, language));
+    if (phrase?.meaning) addPhraseTab(phrase, language);
     wordMeaning.showPopover();
     wordMeaning.scrollTop = 0;
     fadeIn(wordMeaning);
@@ -92,14 +92,39 @@ function showWordMeaning(word: SentenceWord, language: Settings["learningLanguag
   wordMeaning.append(more);
 }
 
-function addPhraseMeaning({ text, meaning }: Phrase, word: SentenceWord, language: Settings["learningLanguage"]) {
+function addPhraseTab({ text, meaning }: Phrase, language: Settings["learningLanguage"]) {
+  const wordPart = document.createElement("div");
+  wordPart.append(...wordMeaning.childNodes);
+
   const phraseText = text.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}%]+$/gu, "");
-  const phraseMeaning = paragraph(phraseText === word.text ? "Here:" : phraseText, meaning);
-  phraseMeaning.className = "phrase-meaning";
-  // The word has its own button already.
-  if (phraseText !== word.text) phraseMeaning.prepend(listenButton(phraseText, language));
-  // Above the rarer meanings, which can be long.
-  wordMeaning.insertBefore(phraseMeaning, wordMeaning.querySelector("details"));
+  const phrasePart = paragraph(phraseText, meaning);
+  phrasePart.className = "phrase-meaning";
+  phrasePart.prepend(listenButton(phraseText, language));
+
+  const tabs = document.createElement("fieldset");
+  tabs.className = "switch";
+  tabs.ariaLabel = "Meaning";
+  tabs.innerHTML = `
+    <label><input type="radio" name="meaning" value="word" />Dictionary</label>
+    <label><input type="radio" name="meaning" value="phrase" />In this article</label>`;
+  const showTab = (tab: string) => {
+    tabs.querySelector<HTMLInputElement>(`[value=${tab}]`)!.checked = true;
+    // Still takes up its space, so the popup keeps its height and the tabs stay under the mouse.
+    wordPart.style.visibility = tab === "word" ? "" : "hidden";
+    phrasePart.style.visibility = tab === "phrase" ? "" : "hidden";
+  };
+  tabs.addEventListener("change", ({ target }) => {
+    const { value } = target as HTMLInputElement;
+    localStorage.setItem("meaningTab", value);
+    showTab(value);
+  });
+  // The one used last, so a reader who prefers one doesn't have to switch for every word.
+  showTab(localStorage.getItem("meaningTab") ?? "word");
+
+  const parts = document.createElement("div");
+  parts.className = "parts";
+  parts.append(wordPart, phrasePart);
+  wordMeaning.replaceChildren(tabs, parts);
 }
 
 function paragraph(word: string, meaning: string): HTMLParagraphElement {

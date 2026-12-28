@@ -21,7 +21,7 @@ After rebuilding, click the reload button on Doublet's card in `chrome://extensi
 
 Open an article in English, click the Doublet icon, then click Read in Chinese in the side panel. A new tab opens with the article translated in full, without the site's menus and ads. Pictures keep their place, with translated captions, and code is shown unchanged.
 
-- Click a word for its pinyin and meaning, and what the phrase around it means here. The AI writes the phrase's English, so it can be wrong now and then.
+- Click a word for its pinyin and meaning. In this article, at the top of the popup, shows what the phrase around it means here. The AI writes the phrase's English, so it can be wrong now and then.
 - Click Reading at the top to show the pinyin for the whole article, change the text size, choose a light or dark theme, or choose the voice for listening and its speed. Doublet remembers your choices. The same choices are in Settings, and the theme applies to all of Doublet.
 - Point at a paragraph and click Show original to see its original text.
 - Click Listen beside a paragraph, or beside a word or phrase in the popup, to hear it in Mandarin. Unless you choose a voice, Doublet uses one from your computer if there is one. Voices marked "online" send the text to their provider, which is Google in Chrome. A word heard on its own can sound different from its pinyin if it has more than one reading.

@@ -46,11 +46,16 @@ rt {
   float: right;
   margin-left: 0.75rem;
 }
-#word-meaning .phrase-meaning {
-  /* Keeps its Listen button above the line after it. */
-  display: flow-root;
-  padding-top: 0.5rem;
-  border-top: 1px solid var(--border);
+#word-meaning .parts {
+  display: grid;
+  margin-top: 0.5rem;
+}
+/* On top of each other, with only one visible. */
+#word-meaning .parts > * {
+  grid-area: 1 / 1;
+}
+#word-meaning .phrase-meaning strong {
+  display: block;
 }
 #word-meaning p + p,
 #word-meaning details {
