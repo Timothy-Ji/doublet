@@ -88,6 +88,9 @@ rt {
 #word-meaning .parts > * {
   grid-area: 1 / 1;
 }
+#word-meaning .sparkles {
+  gap: 0.25rem;
+}
 #word-meaning .meaning {
   display: block;
 }

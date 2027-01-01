@@ -1,7 +1,8 @@
 import type { Phrase } from "./article";
 import type { SentenceWord } from "./dictionary";
-import { listenButton } from "./listen";
+import { listenButton, textsWithoutPinyin } from "./listen";
 import { wordKey } from "./saved-words";
+import { showError, showWorking } from "./status";
 import type { Settings } from "./settings";
 import { describeWord, paragraph } from "./word-meaning";
 
@@ -10,16 +11,20 @@ const wordMeaning = document.querySelector<HTMLElement>("#word-meaning")!;
 // Makes the button that saves a word, which starts this many characters into its phrase.
 type Bookmark = (word: SentenceWord, start: number) => HTMLElement;
 
+// Finds the meanings of the phrases around a word when the reader asks for them, and shows the text again with them.
+type ExplainPhrases = () => Promise<void>;
+
 export function addWords(
   container: HTMLElement,
   words: SentenceWord[],
   language: Settings["learningLanguage"],
   phrase: Phrase,
   bookmark: Bookmark,
+  explainPhrases?: ExplainPhrases,
 ) {
   let start = 0;
   for (const word of words) {
-    const shownWord = showWord(word, start, language, phrase, bookmark);
+    const shownWord = showWord(word, start, language, phrase, bookmark, explainPhrases);
     start += word.text.length;
     // Without this, a comma or period can start a line, away from the word before it.
     if (/^[\p{Pe}\p{Pf}\p{Po}]/u.test(word.text) && container.lastChild instanceof Element) {
@@ -42,6 +47,7 @@ function showWord(
   language: Settings["learningLanguage"],
   phrase: Phrase,
   bookmark: Bookmark,
+  explainPhrases?: ExplainPhrases,
 ): HTMLElement | string {
   if (word.entries.length === 0 && word.parts.length === 0) return word.text;
   // Not a real button, because Chrome can't select text in those.
@@ -77,6 +83,7 @@ function showWord(
     wordMeaning.replaceChildren(...describeWord(word, language));
     const bookmarkButton = bookmark(word, start);
     if (phrase.meaning) addPhraseTab(phrase, word, start, button, language, bookmarkButton);
+    else if (explainPhrases) addUnexplainedTab(explainPhrases, word, button, language, bookmarkButton);
     else wordMeaning.prepend(bookmarkButton, listenToWord(word, wordMeaning, button, language));
     wordMeaning.showPopover();
     wordMeaning.scrollTop = 0;
@@ -89,6 +96,27 @@ export function hideWordMeaning() {
   wordMeaning.hidePopover();
   const openWord = document.querySelector('.word[aria-expanded="true"]');
   if (openWord) openWord.ariaExpanded = "false";
+}
+
+// Opens the popup again for what is now at the same place, after the text has been shown again with other words.
+export function keepWordOpen(container: HTMLElement, showAgain: () => void) {
+  const openWord = container.querySelector('.word[aria-expanded="true"]');
+  const openText = openWord && textsWithoutPinyin(openWord)[0];
+  let position = 0;
+  for (const text of textsWithoutPinyin(container)) {
+    if (text === openText) break;
+    position += text.length;
+  }
+  if (openWord) hideWordMeaning();
+  showAgain();
+  if (!openWord) return;
+  for (const text of textsWithoutPinyin(container)) {
+    if (position < text.length) {
+      text.parentElement!.closest<HTMLElement>(".word")?.click();
+      return;
+    }
+    position -= text.length;
+  }
 }
 
 export function fadeIn(element: HTMLElement) {
@@ -130,12 +158,7 @@ function addPhraseTab(
   const phraseElement = phrasePart.querySelector("strong")!;
   phraseElement.replaceChildren(phraseText.slice(0, start), clickedWord, phraseText.slice(end));
 
-  const tabs = document.createElement("fieldset");
-  tabs.className = "switch";
-  tabs.ariaLabel = "Meaning";
-  tabs.innerHTML = `
-    <label><input type="radio" name="meaning" value="word" />Dictionary</label>
-    <label><input type="radio" name="meaning" value="phrase" />In this article</label>`;
+  const tabs = meaningTabs();
   const phrasePlaces = [
     { element: phraseElement, start: 0 },
     { element: wordButton.closest(".phrase")!, start: phraseStart },
@@ -161,6 +184,83 @@ function addPhraseTab(
   // The one used last, so a reader who prefers one doesn't have to switch for every word.
   showTab(localStorage.getItem("meaningTab") ?? "word");
 
+  showTabbedMeaning(tabs, listening, bookmarkButton, wordPart, phrasePart);
+}
+
+// For a phrase whose meaning isn't known yet. It starts with the dictionary, whichever tab was used last, because
+// choosing the other one uses the AI.
+function addUnexplainedTab(
+  explainPhrases: ExplainPhrases,
+  word: SentenceWord,
+  wordButton: HTMLElement,
+  language: Settings["learningLanguage"],
+  bookmarkButton: HTMLElement,
+) {
+  const wordPart = document.createElement("div");
+  wordPart.append(...wordMeaning.childNodes);
+  const phrasePart = document.createElement("div");
+  phrasePart.className = "phrase-meaning";
+  phrasePart.style.visibility = "hidden";
+  const status = document.createElement("p");
+  status.role = "status";
+  const tryAgainButton = document.createElement("button");
+  tryAgainButton.className = "quiet icon rotate";
+  tryAgainButton.textContent = "Try again";
+  tryAgainButton.hidden = true;
+  phrasePart.append(status, tryAgainButton);
+  const listening = document.createElement("div");
+  listening.className = "listening";
+  listening.append(listenToWord(word, wordPart, wordButton, language));
+  const tabs = meaningTabs();
+  tabs.querySelector<HTMLInputElement>("[value=word]")!.checked = true;
+  const phraseTab = tabs.querySelector<HTMLInputElement>("[value=phrase]")!;
+  phraseTab.ariaDescription = "Uses AI";
+  phraseTab.parentElement!.classList.add("icon", "sparkles");
+  phraseTab.parentElement!.title = "Uses AI";
+
+  const explain = async () => {
+    tryAgainButton.hidden = true;
+    showWorking(status, "Translating this paragraph…");
+    try {
+      await explainPhrases();
+    } catch (error) {
+      showError(status, (error as Error).message);
+      tryAgainButton.hidden = false;
+    }
+  };
+  tryAgainButton.addEventListener("click", explain);
+  let isAsked = false;
+  tabs.addEventListener("change", ({ target }) => {
+    const { value } = target as HTMLInputElement;
+    // The popup opens again at this tab once the phrase is known.
+    localStorage.setItem("meaningTab", value);
+    listening.querySelector<HTMLButtonElement>(".stop")?.click();
+    listening.hidden = value === "phrase";
+    wordPart.style.visibility = value === "word" ? "" : "hidden";
+    phrasePart.style.visibility = value === "phrase" ? "" : "hidden";
+    if (value === "phrase" && !isAsked) explain();
+    isAsked ||= value === "phrase";
+  });
+  showTabbedMeaning(tabs, listening, bookmarkButton, wordPart, phrasePart);
+}
+
+function meaningTabs(): HTMLElement {
+  const tabs = document.createElement("fieldset");
+  tabs.className = "switch";
+  tabs.ariaLabel = "Meaning";
+  tabs.innerHTML = `
+    <label><input type="radio" name="meaning" value="word" />Dictionary</label>
+    <label><input type="radio" name="meaning" value="phrase" />In this article</label>`;
+  return tabs;
+}
+
+function showTabbedMeaning(
+  tabs: HTMLElement,
+  listening: HTMLElement,
+  bookmarkButton: HTMLElement,
+  wordPart: HTMLElement,
+  phrasePart: HTMLElement,
+) {
   const topRow = document.createElement("div");
   topRow.className = "top-row";
   topRow.append(tabs, listening, bookmarkButton);

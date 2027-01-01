@@ -78,6 +78,7 @@ Use this scale for gaps and padding: `0.25`, `0.5`, `0.75`, `1`, `1.5`, `2rem`.
 - Use an icon for an action, a result or a state, not for decoration.
 - Put it before a text label. Only small actions right next to what they act on, such as in the selection menu, are an icon alone. Those show their name when pointed at, have it for screen readers, and are at least 28 px wide and tall.
 - Icons are thin, rounded outlines from [Lucide](https://lucide.dev). Draw missing ones on the same 24 px grid with a 2 px line.
+- Sparkles marks what uses the AI, only where the reader chooses paragraph by paragraph, and goes away once that is done.
 - They are `1rem`, or the size of the heading they sit in, in the color of their text.
 
 ## Components

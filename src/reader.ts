@@ -24,7 +24,7 @@ import { findAiModel, loadSettings, showAiModelChoices } from "./settings";
 import { connectDisplayChoices } from "./display-choices";
 import { showError, showStatus, showWorking } from "./status";
 import { translatePart, translateToEnglish } from "./translate";
-import { addWords, fadeIn, hideWordMeaning } from "./words";
+import { addWords, fadeIn, keepWordOpen } from "./words";
 
 const originalArticleLink = document.querySelector<HTMLAnchorElement>("#original-article")!;
 const displayForm = document.querySelector<HTMLFormElement>("#display")!;
@@ -124,8 +124,18 @@ function partBefore(article: Article, part: ArticlePart): ArticlePart | undefine
     .at(-1);
 }
 
-// For an article that was already in Chinese. Until this succeeds, the part keeps the English it has.
-async function addEnglish(article: Article, part: ArticlePart) {
+const addingEnglish = new Map<ArticlePart, Promise<void>>();
+
+// For an article that was already in Chinese. It can be asked for in a word's popup and with Show English at once,
+// which should be one request.
+function addEnglish(article: Article, part: ArticlePart): Promise<void> {
+  const adding = addingEnglish.get(part) ?? requestEnglish(article, part).finally(() => addingEnglish.delete(part));
+  addingEnglish.set(part, adding);
+  return adding;
+}
+
+// Until this succeeds, the part keeps the English it has.
+async function requestEnglish(article: Article, part: ArticlePart) {
   const aiModel = findAiModel(await loadSettings(), article.aiModelId);
   const translation = await translateToEnglish(aiModel, article.language, part, article.parts[0].text, partBefore(article, part));
   part.translation = { text: part.text, ...translation, aiModel: aiModel.aiModel, translatedAt: Date.now() };
@@ -135,12 +145,14 @@ async function addEnglish(article: Article, part: ArticlePart) {
   // By its place, because its class is another one while it shows progress or an error.
   const original = partElement.querySelector(".show-original + p")!;
   original.textContent = translation.english;
+  labelEnglishButton(part, partElement.querySelector(".show-original")!);
   original.className = "original";
   // Again, now with the meanings of its phrases.
   const chinese = partElement.querySelector<HTMLElement>(".chinese")!;
-  if (chinese.querySelector('.word[aria-expanded="true"]')) hideWordMeaning();
-  showChinese(article, part, chinese);
-  notes?.showNotes(article.parts.indexOf(part), chinese);
+  keepWordOpen(chinese, () => {
+    showChinese(article, part, chinese);
+    notes?.showNotes(article.parts.indexOf(part), chinese);
+  });
   await saveArticle(article).catch((error) => console.error("Could not save the translation.", error));
 }
 
@@ -181,6 +193,15 @@ async function translateAgain(article: Article) {
   translateAgainButton.disabled = false;
 }
 
+// The icon shows that the AI would be used, and so also that the part isn't translated yet.
+function labelEnglishButton(part: ArticlePart, button: HTMLButtonElement) {
+  const isOpen = button.ariaExpanded === "true";
+  const usesAi = !isOpen && !part.translation!.english;
+  button.textContent = isOpen ? "Hide English" : "Show English";
+  button.className = `quiet show-original${usesAi ? " icon sparkles" : ""}`;
+  button.title = usesAi ? "Uses AI" : "";
+}
+
 function showPart(article: Article, part: ArticlePart, partElement: HTMLElement) {
   partElement.replaceChildren();
   if (part.kind === "code") {
@@ -201,22 +222,21 @@ function showPart(article: Article, part: ArticlePart, partElement: HTMLElement)
 
   const original = originalText(part);
   original.hidden = true;
-  const name = article.isChinese ? "English" : "original";
   if (article.isChinese) original.textContent = part.translation.english ?? "";
   const showOriginalButton = document.createElement("button");
   showOriginalButton.className = "quiet show-original";
-  showOriginalButton.textContent = `Show ${name}`;
+  showOriginalButton.textContent = "Show original";
   showOriginalButton.ariaExpanded = "false";
-  let isAddingEnglish = false;
+  if (article.isChinese) labelEnglishButton(part, showOriginalButton);
   showOriginalButton.addEventListener("click", async () => {
     original.hidden = !original.hidden;
-    showOriginalButton.textContent = `${original.hidden ? "Show" : "Hide"} ${name}`;
+    showOriginalButton.textContent = original.hidden ? "Show original" : "Hide original";
     showOriginalButton.ariaExpanded = String(!original.hidden);
+    if (article.isChinese) labelEnglishButton(part, showOriginalButton);
     if (original.hidden) return;
     fadeIn(original);
-    if (!article.isChinese || part.translation!.english || isAddingEnglish) return;
+    if (!article.isChinese || part.translation!.english) return;
 
-    isAddingEnglish = true;
     showWorking(original, "Translating…");
     try {
       await addEnglish(article, part);
@@ -224,7 +244,6 @@ function showPart(article: Article, part: ArticlePart, partElement: HTMLElement)
       // Hiding and showing it again tries again.
       showError(original, (error as Error).message);
     }
-    isAddingEnglish = false;
   });
   const textElement = document.createElement("div");
   textElement.className = "text";
@@ -236,7 +255,8 @@ function showPart(article: Article, part: ArticlePart, partElement: HTMLElement)
 }
 
 function showChinese(article: Article, part: ArticlePart, chinese: HTMLElement) {
-  const { text, phrases } = part.translation!;
+  const { text, phrases, english } = part.translation!;
+  const explainPhrases = article.isChinese && !english ? () => addEnglish(article, part) : undefined;
   chinese.replaceChildren();
   if (dictionary) {
     let phraseStart = 0;
@@ -258,7 +278,7 @@ function showChinese(article: Article, part: ArticlePart, chinese: HTMLElement) 
           article: { url: article.url, title: articleLink(article).textContent },
           savedAt: Date.now(),
         });
-      });
+      }, explainPhrases);
       chinese.append(phraseElement);
     }
   } else {
@@ -349,6 +369,8 @@ function applyDisplay() {
 
 if (article) {
   showDetails(article);
+  // Explains the icon on what would use the AI.
+  document.querySelector<HTMLElement>("#ai-note")!.hidden = !article.isChinese;
   translateAhead(article);
   connectSelectionMenu(article.language, notes!.addNote);
   // Chrome can't keep the reader's place on a refresh, because the text appears only after the page has loaded.

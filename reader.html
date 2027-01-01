@@ -274,6 +274,15 @@
         /* Model names can be long. */
         overflow-wrap: anywhere;
       }
+      #ai-note .icon {
+        display: inline-flex;
+        gap: 0.25rem;
+        /* In line with the text before it. */
+        vertical-align: top;
+      }
+      .show-original.icon {
+        gap: 0.25rem;
+      }
       #translate-again {
         margin-left: 0.5rem;
       }
@@ -461,6 +470,7 @@
         <footer>
           Pinyin and word meanings: <a href="https://cc-cedict.org/" target="_blank">CC-CEDICT</a>,
           <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank">CC BY-SA 4.0</a>
+          <span id="ai-note" hidden>· <span class="icon sparkles">Phrases and English: your AI model</span></span>
         </footer>
       </div>
     </div>
