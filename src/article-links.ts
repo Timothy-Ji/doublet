@@ -22,10 +22,10 @@ export function addedOn({ addedAt, openedAt }: Article): string {
 }
 
 // One text for each model, in the order they were first used in the article.
-export function translatedBy({ parts }: Article): string[] {
+export function translatedBy({ isChinese, parts }: Article): string[] {
   const timesByModel = new Map<string, number[]>();
   for (const { translation } of parts) {
-    if (!translation) continue;
+    if (!translation || (isChinese && !translation.english)) continue;
     const { aiModel = "an unknown model", translatedAt } = translation;
     const times = timesByModel.get(aiModel) ?? [];
     if (translatedAt) times.push(translatedAt);
@@ -38,7 +38,8 @@ export function translatedBy({ parts }: Article): string[] {
   });
 }
 
-export function translatedShare({ parts }: Article): string {
+export function translatedShare({ isChinese, parts }: Article): string {
+  if (isChinese) return "Written in Chinese";
   const toTranslate = parts.filter(({ kind, text }) => kind !== "code" && text);
   const translated = toTranslate.filter(({ translation }) => translation);
   return `${Math.floor((translated.length / toTranslate.length) * 100)}% translated`;

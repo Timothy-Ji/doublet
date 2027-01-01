@@ -1,4 +1,12 @@
-import { extractArticle, keepTranslations, loadArticle, loadArticles, saveArticle } from "./article";
+import {
+  extractArticle,
+  findChinese,
+  keepTranslations,
+  loadArticle,
+  loadArticles,
+  saveArticle,
+  useOwnChinese,
+} from "./article";
 import { loadSavedWordKeys } from "./saved-words";
 import { findAiModel, loadSettings, showAiModelChoices } from "./settings";
 import { showError, showStatus } from "./status";
@@ -31,19 +39,31 @@ async function findPageUrl() {
 async function readArticle() {
   const settings = await loadSettings();
   const aiModelId = aiModelSelect.value || undefined;
-  // Says so here if there is none yet.
-  findAiModel(settings, aiModelId);
-  const language = settings.learningLanguage;
   const page = await runInPage(() => ({
     url: location.href.split("#")[0],
     html: document.documentElement.outerHTML,
   }));
-  const parts = extractArticle(page.html, page.url);
+  const extracted = extractArticle(page.html, page.url);
+  const ownChinese = findChinese(extracted);
+  const isChinese = Boolean(ownChinese);
+  // An article in Chinese can be read without one.
+  if (!isChinese) findAiModel(settings, aiModelId);
+  const language = ownChinese ?? settings.learningLanguage;
+  const parts = isChinese ? useOwnChinese(extracted) : extracted;
   const saved = await loadArticle(page.url);
-  const savedParts = saved?.language === language ? saved.parts : [];
+  const canKeep = saved?.language === language && Boolean(saved.isChinese) === isChinese;
+  const savedParts = canKeep ? saved.parts : [];
   const openedAt = Date.now();
   const addedAt = saved ? (saved.addedAt ?? saved.openedAt) : openedAt;
-  await saveArticle({ url: page.url, language, openedAt, addedAt, aiModelId, parts: keepTranslations(parts, savedParts) });
+  await saveArticle({
+    url: page.url,
+    language,
+    isChinese,
+    openedAt,
+    addedAt,
+    aiModelId,
+    parts: keepTranslations(parts, savedParts),
+  });
   const readerUrl = chrome.runtime.getURL(`reader.html?url=${encodeURIComponent(page.url)}`);
   // Chrome closes the menu when the new tab opens.
   await chrome.tabs.create({ url: readerUrl, openerTabId: tabId });
@@ -74,7 +94,7 @@ if (pageUrl) {
   aiModelChoice.hidden = settings.aiModels.length < 2;
   readArticleButton.hidden = false;
 } else {
-  showStatus(status, "Open an English article to read it in Chinese.");
+  showStatus(status, "Open an English or Chinese article to read it in Doublet.");
 }
 articleCount.textContent = String(articles.length || "");
 wordCount.textContent = String(wordKeys.size || "");

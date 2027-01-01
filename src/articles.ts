@@ -15,7 +15,7 @@ function articleItem(article: Article): HTMLLIElement {
   const [title] = article.parts;
   const details = document.createElement("div");
   details.append(articleLink(article));
-  if (title.translation) details.append(paragraph(title.text));
+  if (title.translation && !article.isChinese) details.append(paragraph(title.text));
   details.append(paragraph([siteName(article), addedOn(article), translatedShare(article), ...translatedBy(article)].join(" · "), "caption"));
 
   const item = document.createElement("li");

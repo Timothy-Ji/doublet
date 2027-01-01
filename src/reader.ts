@@ -21,8 +21,8 @@ import { loadSavedWord, loadSavedWordKeys, onSavedWordsChanged, sentenceAt } fro
 import { findAiModel, loadSettings, showAiModelChoices } from "./settings";
 import { connectDisplayChoices } from "./display-choices";
 import { showError, showStatus, showWorking } from "./status";
-import { translatePart } from "./translate";
-import { addWords, fadeIn } from "./words";
+import { translatePart, translateToEnglish } from "./translate";
+import { addWords, fadeIn, hideWordMeaning } from "./words";
 
 const originalArticleLink = document.querySelector<HTMLAnchorElement>("#original-article")!;
 const displayForm = document.querySelector<HTMLFormElement>("#display")!;
@@ -96,11 +96,7 @@ function isEndNear(): boolean {
 async function translate(article: Article, part: ArticlePart, partElement: HTMLElement) {
   try {
     const aiModel = findAiModel(await loadSettings(), article.aiModelId);
-    const previousPart = article.parts
-      .slice(0, article.parts.indexOf(part))
-      .filter(({ kind, translation }) => translation && kind !== "picture")
-      .at(-1);
-    const translation = await translatePart(aiModel, article.language, part, article.parts[0].text, previousPart);
+    const translation = await translatePart(aiModel, article.language, part, article.parts[0].text, partBefore(article, part));
     part.translation = { ...translation, aiModel: aiModel.aiModel, translatedAt: Date.now() };
     failuresInARow = 0;
   } catch (error) {
@@ -109,6 +105,21 @@ async function translate(article: Article, part: ArticlePart, partElement: HTMLE
     return;
   }
   showPart(article, part, partElement);
+  showDetails(article);
+  await saveArticle(article).catch((error) => console.error("Could not save the translation.", error));
+}
+
+function partBefore(article: Article, part: ArticlePart): ArticlePart | undefined {
+  return article.parts
+    .slice(0, article.parts.indexOf(part))
+    .filter(({ kind, translation }) => translation && kind !== "picture")
+    .at(-1);
+}
+
+async function addEnglish(article: Article, part: ArticlePart) {
+  const aiModel = findAiModel(await loadSettings(), article.aiModelId);
+  const translation = await translateToEnglish(aiModel, article.language, part, article.parts[0].text, partBefore(article, part));
+  part.translation = { text: part.text, ...translation, aiModel: aiModel.aiModel, translatedAt: Date.now() };
   showDetails(article);
   await saveArticle(article).catch((error) => console.error("Could not save the translation.", error));
 }
@@ -125,8 +136,9 @@ async function translateAgain(article: Article) {
   showAiModelChoices(select, await loadSettings());
   const choice = document.createElement("label");
   choice.append("Translate with", select);
-  const warning =
-    "Doublet starts over from the beginning and translates as you read, replacing this translation. Notes stay beside their paragraphs, with the Chinese they were about if the new translation words it differently.";
+  const warning = article.isChinese
+    ? "This deletes the English you've opened so far. Show English then translates with the model you choose."
+    : "Doublet starts over from the beginning and translates as you read, replacing this translation. Notes stay beside their paragraphs, with the Chinese they were about if the new translation words it differently.";
   const title = articleLink(article).textContent;
   if (!(await confirmAction("Translate this article again?", title, warning, "Translate again", choice))) return;
   await removeTranslations(article, select.value || undefined);
@@ -143,18 +155,66 @@ function showPart(article: Article, part: ArticlePart, partElement: HTMLElement)
   if (part.picture) partElement.append(pictureElement(article, part.picture));
   if (!part.translation) return;
 
-  const { text, phrases } = part.translation;
   const tagName = { title: "h1", heading: "h2", paragraph: "p", "list item": "li", quote: "blockquote", picture: "p" }[part.kind];
   const chinese = document.createElement(tagName);
   chinese.className = part.picture ? "chinese picture-caption" : "chinese";
   chinese.lang = article.language;
+  showChinese(article, part, chinese);
+  if (part.kind === "title") document.title = part.translation.text;
+
+  const original = originalText(part);
+  original.hidden = true;
+  const name = article.isChinese ? "English" : "original";
+  if (article.isChinese) original.textContent = part.translation.english ?? "";
+  const showOriginalButton = document.createElement("button");
+  showOriginalButton.className = "quiet show-original";
+  showOriginalButton.textContent = `Show ${name}`;
+  showOriginalButton.ariaExpanded = "false";
+  let isAddingEnglish = false;
+  showOriginalButton.addEventListener("click", async () => {
+    original.hidden = !original.hidden;
+    showOriginalButton.textContent = `${original.hidden ? "Show" : "Hide"} ${name}`;
+    showOriginalButton.ariaExpanded = String(!original.hidden);
+    if (original.hidden) return;
+    fadeIn(original);
+    if (!article.isChinese || part.translation!.english || isAddingEnglish) return;
+
+    isAddingEnglish = true;
+    showWorking(original, "Translating…");
+    try {
+      await addEnglish(article, part);
+      original.textContent = part.translation!.english!;
+      original.className = "original";
+      // Again, now with the meanings of its phrases.
+      if (chinese.querySelector('.word[aria-expanded="true"]')) hideWordMeaning();
+      showChinese(article, part, chinese);
+      notes?.showNotes(article.parts.indexOf(part), chinese);
+    } catch (error) {
+      // Hiding and showing it again tries again.
+      showError(original, (error as Error).message);
+    }
+    isAddingEnglish = false;
+  });
+  const textElement = document.createElement("div");
+  textElement.className = "text";
+  const notesElement = document.createElement("div");
+  notesElement.className = "notes";
+  textElement.append(chinese, showOriginalButton, original, notesElement);
+  partElement.append(textElement);
+  notes?.showNotes(article.parts.indexOf(part), chinese);
+}
+
+function showChinese(article: Article, part: ArticlePart, chinese: HTMLElement) {
+  const { text, phrases } = part.translation!;
+  chinese.replaceChildren();
   if (dictionary) {
     let phraseStart = 0;
     for (const phrase of phrases) {
       const start = phraseStart;
       phraseStart += phrase.text.length;
       const phraseElement = document.createElement("span");
-      phraseElement.className = "phrase";
+      // Without its meaning, it can be a whole paragraph, which shouldn't light up with each word.
+      if (phrase.meaning) phraseElement.className = "phrase";
       addWords(phraseElement, lookUpSentence(dictionary, phrase.text, phrase.words), article.language, phrase, (word, startInPhrase) => {
         const wordStart = start + startInPhrase;
         const { sentence, start: sentenceStart } = sentenceAt(text, wordStart, article.language);
@@ -174,27 +234,6 @@ function showPart(article: Article, part: ArticlePart, partElement: HTMLElement)
     chinese.textContent = text;
   }
   markSavedWords(chinese);
-  if (part.kind === "title") document.title = text;
-
-  const original = originalText(part);
-  original.hidden = true;
-  const showOriginalButton = document.createElement("button");
-  showOriginalButton.className = "quiet show-original";
-  showOriginalButton.textContent = "Show original";
-  showOriginalButton.ariaExpanded = "false";
-  showOriginalButton.addEventListener("click", () => {
-    original.hidden = !original.hidden;
-    showOriginalButton.textContent = original.hidden ? "Show original" : "Hide original";
-    showOriginalButton.ariaExpanded = String(!original.hidden);
-    if (!original.hidden) fadeIn(original);
-  });
-  const textElement = document.createElement("div");
-  textElement.className = "text";
-  const notesElement = document.createElement("div");
-  notesElement.className = "notes";
-  textElement.append(chinese, showOriginalButton, original, notesElement);
-  partElement.append(textElement);
-  notes?.showNotes(article.parts.indexOf(part), chinese);
 }
 
 function pictureElement(article: Article, picture: Picture): HTMLImageElement {

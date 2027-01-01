@@ -1,6 +1,6 @@
 # Doublet
 
-A Chrome extension that helps you learn Chinese from what you're already reading online. It turns an English article into Chinese on a clean page, with help for the words and phrases you don't know.
+A Chrome extension that helps you learn Chinese from what you're already reading online. It turns an English article into Chinese on a clean page, or shows one that's already in Chinese, with help for the words and phrases you don't know.
 
 It's at an early stage.
 
@@ -19,7 +19,9 @@ After rebuilding, click the reload button on Doublet's card in `chrome://extensi
 
 ## Read an article
 
-Open an article in English, click the Doublet icon, then click Read in Chinese. A new tab opens with the article translated in full, without the site's menus and ads. Pictures keep their place, with translated captions, and code is shown unchanged.
+Open an article in English or Chinese, click the Doublet icon, then click Read in Chinese. A new tab opens with the article translated in full, without the site's menus and ads. Pictures keep their place, with translated captions, and code is shown unchanged.
+
+An article that's already in Chinese, Simplified or Traditional, is shown as it's written, all at once and without using AI. Point at a paragraph and click Show English to translate it. That also adds In this article to its words' popups. Translate again only replaces the English.
 
 - Click a word for its pinyin and meaning. In this article, at the top of the popup, shows what the phrase around it means here. The AI writes the phrase's English, so it can be wrong now and then.
 - Click Reading at the top to show the pinyin for the whole article, change the text size, choose a light or dark theme, or choose the voice for listening and its speed. Doublet remembers your choices. The same choices are in Settings, and the theme applies to all of Doublet.

@@ -1,12 +1,12 @@
 # Doublet
 
-A Chrome extension for learning Chinese by reading English articles in it, written in TypeScript and built with Vite. See `README.md` for setup and usage. Follow `DESIGN.md` for visual styling.
+A Chrome extension for learning Chinese by reading English and Chinese articles in it, written in TypeScript and built with Vite. See `README.md` for setup and usage. Follow `DESIGN.md` for visual styling.
 
 - `public/manifest.json`: the extension manifest, copied into `dist/` as is
 - `toolbar-menu.html` and `src/toolbar-menu.ts`: the menu under the toolbar icon, which opens an article for reading
-- `reader.html` and `src/reader.ts`: the reading page, which translates a whole article as the reader goes
+- `reader.html` and `src/reader.ts`: the reading page, which translates a whole article as the reader goes, or shows one that is already in Chinese
 - `src/article.ts`: finds the text of an article in a page, and keeps it with its translation until the reader removes it
-- `src/translate.ts`: the AI prompt for translating one part of an article
+- `src/translate.ts`: the AI prompts for translating one part of an article, into Chinese or, if it was already Chinese, into English
 - `src/words.ts` and `src/words.css`: Chinese text with clickable words, and the popup with their meanings
 - `src/word-meaning.ts`: shows the meanings of a word, in the popup and on the Words page
 - `src/listen.ts`: reads Chinese aloud with one of the browser's voices and highlights it, and the Listen button

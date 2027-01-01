@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Doublet",
   "version": "0.1.0",
-  "description": "Read English articles in Chinese, with help for the words you don't know.",
+  "description": "Read articles in Chinese, with help for the words you don't know.",
   "icons": {
     "16": "icons/icon-16.png",
     "20": "icons/icon-20.png",

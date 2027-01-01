@@ -10,7 +10,9 @@ export type ArticlePart = {
   // Missing until the part is translated. Code never is.
   // The model and time, in milliseconds, are for each part, because an article can be finished later with another model.
   // Parts translated before these were kept don't have them.
-  translation?: { text: string; phrases: Phrase[]; aiModel?: string; translatedAt?: number };
+  // In an article that was already in Chinese, the text is the article's own, and it gets its English and the meanings
+  // of its phrases only when the reader asks for them.
+  translation?: { text: string; phrases: Phrase[]; english?: string; aiModel?: string; translatedAt?: number };
 };
 
 // Joined, an article part's phrases are its whole translation. One the AI gave no English for has an empty meaning.
@@ -21,7 +23,9 @@ export type Picture = { url: string; urlsBySize: string; description: string; wi
 
 export type Article = {
   url: string;
+  // For an article that was already in Chinese, the kind it's written in, not the one chosen in Settings.
   language: Settings["learningLanguage"];
+  isChinese?: boolean;
   // When the reader last clicked Read in Chinese for it, in milliseconds. Switching articles doesn't change it, so lists keep their order.
   openedAt: number;
   // When the reader first did, which stays the same. Articles saved before this was kept don't have it.
@@ -57,14 +61,16 @@ export function onArticleRemoved(url: string, react: () => void) {
   });
 }
 
-// The parts are translated again as they're read, with this AI model.
+// The parts are translated again as they're read, with this AI model. An article's own Chinese stays.
 export async function removeTranslations(article: Article, aiModelId?: string): Promise<void> {
-  await saveArticle({ ...article, aiModelId, parts: article.parts.map((part) => ({ ...part, translation: undefined })) });
+  const parts = article.parts.map((part) => ({ ...part, translation: undefined }));
+  await saveArticle({ ...article, aiModelId, parts: article.isChinese ? useOwnChinese(parts) : parts });
 }
 
 // Also when it happens in another tab.
 export function onTranslationsRemoved(url: string, react: () => void) {
-  const isTranslated = (article?: Article) => article?.parts.some(({ translation }) => translation);
+  const isTranslated = (article?: Article) =>
+    article?.parts.some(({ translation }) => (article.isChinese ? translation?.english : translation));
   chrome.storage.local.onChanged.addListener((changes) => {
     const change = changes[keyStart + url] as { oldValue?: Article; newValue?: Article } | undefined;
     if (change?.newValue && isTranslated(change.oldValue) && !isTranslated(change.newValue)) react();
@@ -85,6 +91,28 @@ export function keepTranslations(parts: ArticlePart[], savedParts: ArticlePart[]
   );
 }
 
+// The kind of Chinese an article is written in, or undefined if it's in another language.
+export function findChinese(parts: ArticlePart[]): Settings["learningLanguage"] | undefined {
+  const text = parts.filter(({ kind }) => kind !== "code").map((part) => part.text).join("\n");
+  const count = (pattern: RegExp) => text.match(pattern)?.length ?? 0;
+  const characters = count(/\p{Script=Han}/gu);
+  const otherWords = count(/[^\P{L}\p{Script=Han}]+/gu);
+  // Japanese uses Chinese characters too, but always with its own letters between them.
+  const japaneseLetters = count(/[\p{Script=Hiragana}\p{Script=Katakana}]/gu);
+  if (characters <= otherWords || japaneseLetters > characters / 10) return;
+  // Common characters that differ, because pages often don't say which kind they use, or say it wrong.
+  return count(/[這國們個來時會說對為]/g) > count(/[这国们个来时会说对为]/g) ? "zh-Hant" : "zh-Hans";
+}
+
+// Text that is already Chinese can be shown without the AI, as one phrase whose meaning isn't known yet.
+export function useOwnChinese(parts: ArticlePart[]): ArticlePart[] {
+  return parts.map((part) =>
+    part.kind === "code" || !part.text
+      ? part
+      : { ...part, translation: { text: part.text, phrases: [{ text: part.text, words: [], meaning: "" }] } },
+  );
+}
+
 export function extractArticle(html: string, url: string): ArticlePart[] {
   const page = new DOMParser().parseFromString(html, "text/html");
   // Without this, short picture addresses would lead to the extension instead of the site.
@@ -97,7 +125,7 @@ export function extractArticle(html: string, url: string): ArticlePart[] {
 
   const found = new Readability<Node>(page, { serializer: (node) => node }).parse();
   const parts = found?.content ? splitIntoParts(found.content) : [];
-  const length = parts.reduce((total, part) => total + part.text.length, 0);
+  const length = parts.reduce((total, part) => total + textLength(part.text), 0);
   if (!found || length < 500) throw new Error("Doublet couldn't find an article on this page.");
 
   // Page titles often end with the site's name. The heading doesn't, but on some sites it is only the site's name.
@@ -131,7 +159,18 @@ function joinSplitText(page: Document) {
 }
 
 function paragraphLength(element: Element): number {
-  return [...element.querySelectorAll("p")].reduce((total, paragraph) => total + paragraph.textContent.length, 0);
+  return [...element.querySelectorAll("p")].reduce((total, paragraph) => total + textLength(paragraph.textContent), 0);
+}
+
+// A Chinese character says about as much as three English letters.
+function textLength(text: string): number {
+  return text.length + 2 * (text.match(/\p{Script=Han}/gu)?.length ?? 0);
+}
+
+// Such as "4 hours ago" or a photo credit. Chinese has no spaces, and its words are mostly two characters long.
+export function isStrayLine(text: string): boolean {
+  const words = text.match(/\p{Script=Han}{1,2}|[^\s\p{Script=Han}]+/gu) ?? [];
+  return words.length < 5 && !/[.!?:…。！？：]["”’)」』）]*$/.test(text);
 }
 
 function splitIntoParts(content: Node): ArticlePart[] {
@@ -143,9 +182,7 @@ function splitIntoParts(content: Node): ArticlePart[] {
     const partText = tidy(text.replace(/\[\s*\]|^\s*\]/g, ""));
     text = "";
     if (!/\p{L}/u.test(partText)) return;
-    // Such as "4 hours ago" or a photo credit.
-    const isStrayLine = kind === "paragraph" && partText.split(" ").length < 5 && !/[.!?:…]["”’)]*$/.test(partText);
-    if (!isStrayLine) parts.push({ kind, text: partText });
+    if (kind !== "paragraph" || !isStrayLine(partText)) parts.push({ kind, text: partText });
   }
 
   function addText(parent: Node, kind: ArticlePart["kind"]) {
