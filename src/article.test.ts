@@ -1,5 +1,5 @@
 import { expect, test, vi } from "vitest";
-import { findChinese, isStrayLine, keepTranslations, removeTranslations, type ArticlePart } from "./article";
+import { findChinese, isStrayLine, keepTranslations, onTextChanged, removeTranslations, type Article, type ArticlePart } from "./article";
 
 test("keeps the translations of unchanged parts when the site edits the article", () => {
   const translation = { text: "猫很小。", phrases: [] };
@@ -41,4 +41,18 @@ test("translating a Chinese article again removes its English but keeps its own 
   const [saved] = set.mock.calls[0][0]["article:https://example.com"].parts;
   expect(saved.translation.text).toBe("猫很小。");
   expect(saved.translation.english).toBeUndefined();
+});
+
+test("an open article reloads when another tab edits its text, but not each time a part is translated", () => {
+  let change: (changes: object) => void = () => {};
+  vi.stubGlobal("chrome", { storage: { local: { onChanged: { addListener: (listener: typeof change) => (change = listener) } } } });
+  const react = vi.fn();
+  onTextChanged("text:1", react);
+  vi.unstubAllGlobals();
+  const article = (part: Partial<ArticlePart>): Article =>
+    ({ url: "text:1", language: "zh-Hans", openedAt: 0, parts: [{ kind: "paragraph", text: "The cat is tiny.", ...part }] });
+  change({ "article:text:1": { oldValue: article({}), newValue: article({ translation: { text: "猫很小。", phrases: [] } }) } });
+  expect(react).not.toHaveBeenCalled();
+  change({ "article:text:1": { oldValue: article({}), newValue: article({ text: "The cat is big." }) } });
+  expect(react).toHaveBeenCalledOnce();
 });

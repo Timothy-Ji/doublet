@@ -30,6 +30,7 @@ function paragraph(text: string, className = ""): HTMLParagraphElement {
   return element;
 }
 
+document.querySelector("#add-text")!.addEventListener("click", () => (location.href = "own-text.html"));
 showArticles();
 // Reading in another tab changes the list too.
 chrome.storage.local.onChanged.addListener((changes) => {

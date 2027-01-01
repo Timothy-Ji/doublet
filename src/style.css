@@ -281,6 +281,9 @@ button.icon-only,
 .bookmark.saved {
   --icon: url("./bookmark-filled.svg");
 }
+.plus {
+  --icon: url("lucide-static/icons/plus.svg");
+}
 .pencil {
   --icon: url("lucide-static/icons/pencil.svg");
 }

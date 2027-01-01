@@ -40,6 +40,12 @@ To get a new translation, for example from a better model, click Translate again
 
 Finding the article's text doesn't work on every page. Tables, videos and interactive charts are always left out, and some pages lose a picture or a paragraph, or keep a stray line. Pictures load from the original site.
 
+## Read your own text
+
+To read something that isn't on a web page, such as a message or part of a book, click Add text on the Articles page and write or paste it, in English or Chinese. Each line becomes a paragraph, so join lines that were broken in the middle of a sentence, as text copied from a PDF often is. It opens like any other article, and is sent to your AI server in the same way.
+
+Click Edit text while reading to change it. Paragraphs you don't change keep their translation and notes. Notes on the ones you do change move to the end. Removing the text deletes it for good. Articles from websites can't be edited.
+
 ## Connect an AI model
 
 Click the Doublet icon, then Settings. Doublet works with OpenAI, a local Ollama server, OpenRouter, or any other server with an OpenAI-compatible chat completions API. The model needs to support structured output (JSON Schema), which most current ones do.

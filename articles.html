@@ -7,6 +7,11 @@
     <link rel="stylesheet" href="/src/style.css" />
     <link rel="stylesheet" href="/src/settings-pages.css" />
     <style>
+      .heading {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
       ul {
         margin: 0;
         padding: 0;
@@ -51,8 +56,11 @@
           <a href="usage.html">Usage</a>
         </nav>
       </header>
-      <h2>Your articles</h2>
-      <p id="no-articles" hidden>None yet. Open an article in English or Chinese, click the Doublet icon, then Read in Chinese.</p>
+      <div class="heading">
+        <h2>Your articles</h2>
+        <button id="add-text" class="icon plus">Add text</button>
+      </div>
+      <p id="no-articles" hidden>None yet. Open an article in English or Chinese, click the Doublet icon, then Read in Chinese. To read something else, such as a message or part of a book, click Add text.</p>
       <ul id="articles"></ul>
     </main>
     <script type="module" src="/src/articles.ts"></script>

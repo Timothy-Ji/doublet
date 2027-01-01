@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Add text</title>
+    <link rel="icon" href="/icons/icon.svg" />
+    <script src="/theme.js"></script>
+    <link rel="stylesheet" href="/src/style.css" />
+    <link rel="stylesheet" href="/src/settings-pages.css" />
+    <style>
+      .fields,
+      .side {
+        display: grid;
+        gap: 1rem;
+      }
+      #text {
+        /* Grows with the text. */
+        field-sizing: content;
+        min-height: 50vh;
+      }
+      /* Stays in reach beside a long text. */
+      @media (min-width: 56rem) {
+        .side {
+          position: sticky;
+          top: 1rem;
+        }
+      }
+      .actions {
+        display: flex;
+        gap: 0.5rem;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <img src="/icons/icon.svg" alt="" />
+        <h1>Doublet</h1>
+        <nav>
+          <a href="articles.html">Articles</a>
+          <a href="words.html">Words</a>
+          <a href="options.html">Settings</a>
+          <a href="usage.html">Usage</a>
+        </nav>
+      </header>
+      <h2>Add text</h2>
+      <form id="own-text" class="columns" hidden>
+        <div class="fields">
+          <label>Title (optional) <input id="title" autocomplete="off" /></label>
+          <label>Text in English or Chinese <textarea id="text"></textarea></label>
+        </div>
+        <div class="side" lang="en">
+          <p>Each line becomes a paragraph. If you edit a text later, paragraphs you don't change keep their translation and notes.</p>
+          <p>English text is sent to your AI server to translate it. Chinese text is sent only where you click Show English.</p>
+          <label id="ai-model-choice" hidden>Translate with <select></select></label>
+          <div class="actions">
+            <button id="read" class="primary icon book">Read in Chinese</button>
+            <button id="cancel" type="button">Cancel</button>
+          </div>
+          <p id="status" role="status"></p>
+        </div>
+      </form>
+      <p id="missing" class="error" hidden>This text isn't in Doublet anymore.</p>
+    </main>
+    <script type="module" src="/src/own-text-page.ts"></script>
+  </body>
+</html>

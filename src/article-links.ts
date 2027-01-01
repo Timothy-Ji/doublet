@@ -1,4 +1,5 @@
 import { loadArticles, type Article } from "./article";
+import { isOwnText } from "./own-text";
 
 export async function loadLatestArticles(): Promise<Article[]> {
   return (await loadArticles()).sort((a, b) => b.openedAt - a.openedAt);
@@ -8,12 +9,15 @@ export function articleLink({ url, language, parts: [title] }: Article): HTMLAnc
   const link = document.createElement("a");
   link.href = `reader.html?url=${encodeURIComponent(url)}`;
   // Without a title, an article can start with a picture that has no caption.
-  link.textContent = title.translation?.text || title.text || url;
+  const text = title.translation?.text || title.text || url;
+  // A text the reader added without a title starts with a paragraph, which can be long.
+  link.textContent = title.kind === "paragraph" && text.length > 60 ? `${text.slice(0, 60)}…` : text;
   if (title.translation) link.lang = language;
   return link;
 }
 
 export function siteName({ url }: Article): string {
+  if (isOwnText(url)) return "Your own text";
   return new URL(url).hostname.replace(/^www\./, "");
 }
 

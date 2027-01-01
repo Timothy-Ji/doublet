@@ -1,6 +1,7 @@
 import { loadArticles } from "./article";
 import { bookmarkButton } from "./bookmark-button";
 import { listenButton } from "./listen";
+import { isOwnText } from "./own-text";
 import { loadSavedWords, wordKey, type SavedWord } from "./saved-words";
 import { describeWord } from "./word-meaning";
 
@@ -43,9 +44,9 @@ function wordCard(savedWord: SavedWord): HTMLLIElement {
   link.lang = language;
   link.textContent = article.title;
   link.title = article.title;
-  link.href = keptUrls.has(article.url)
-    ? `reader.html?${new URLSearchParams({ url: article.url, word: wordKey(word) })}`
-    : article.url;
+  if (keptUrls.has(article.url)) link.href = `reader.html?${new URLSearchParams({ url: article.url, word: wordKey(word) })}`;
+  // A text the reader added is nowhere else, so once it's removed there is nothing to open.
+  else if (!isOwnText(article.url)) link.href = article.url;
   const savedOn = document.createElement("span");
   savedOn.textContent = new Date(savedAt).toLocaleDateString(undefined, { dateStyle: "medium" });
   savedOn.title = "Date saved";

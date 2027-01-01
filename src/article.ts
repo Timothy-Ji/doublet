@@ -1,6 +1,6 @@
 import { Readability } from "@mozilla/readability";
 import { notesKey } from "./notes";
-import type { Settings } from "./settings";
+import { findAiModel, loadSettings, type Settings } from "./settings";
 
 export type ArticlePart = {
   kind: "title" | "heading" | "paragraph" | "list item" | "quote" | "picture" | "code";
@@ -22,6 +22,7 @@ export type Phrase = { text: string; words: string[]; meaning: string };
 export type Picture = { url: string; urlsBySize: string; description: string; width?: number; height?: number };
 
 export type Article = {
+  // Of its page, or the ID of a text the reader added.
   url: string;
   // For an article that was already in Chinese, the kind it's written in, not the one chosen in Settings.
   language: Settings["learningLanguage"];
@@ -53,6 +54,31 @@ export async function saveArticle(article: Article): Promise<void> {
   await chrome.storage.local.set({ [keyStart + article.url]: article });
 }
 
+// Keeps an article for reading, with the translations it already has if it was kept before.
+export async function addArticle(url: string, foundParts: ArticlePart[], aiModelId?: string): Promise<void> {
+  const settings = await loadSettings();
+  const ownChinese = findChinese(foundParts);
+  const isChinese = Boolean(ownChinese);
+  // Says so here if there is none yet. An article in Chinese can be read without one.
+  if (!isChinese) findAiModel(settings, aiModelId);
+  const language = ownChinese ?? settings.learningLanguage;
+  const parts = isChinese ? useOwnChinese(foundParts) : foundParts;
+  const saved = await loadArticle(url);
+  const canKeep = saved?.language === language && Boolean(saved.isChinese) === isChinese;
+  const savedParts = canKeep ? saved.parts : [];
+  const openedAt = Date.now();
+  const addedAt = saved ? (saved.addedAt ?? saved.openedAt) : openedAt;
+  await saveArticle({
+    url,
+    language,
+    isChinese,
+    openedAt,
+    addedAt,
+    aiModelId,
+    parts: keepTranslations(parts, savedParts),
+  });
+}
+
 // Also when it's removed in another tab.
 export function onArticleRemoved(url: string, react: () => void) {
   chrome.storage.local.onChanged.addListener((changes) => {
@@ -74,6 +100,15 @@ export function onTranslationsRemoved(url: string, react: () => void) {
   chrome.storage.local.onChanged.addListener((changes) => {
     const change = changes[keyStart + url] as { oldValue?: Article; newValue?: Article } | undefined;
     if (change?.newValue && isTranslated(change.oldValue) && !isTranslated(change.newValue)) react();
+  });
+}
+
+// When another tab saves the article with other text. Translations being added don't count.
+export function onTextChanged(url: string, react: () => void) {
+  const textOf = (article: Article) => JSON.stringify(article.parts.map(({ kind, text }) => [kind, text]));
+  chrome.storage.local.onChanged.addListener((changes) => {
+    const change = changes[keyStart + url] as { oldValue?: Article; newValue?: Article } | undefined;
+    if (change?.oldValue && change.newValue && textOf(change.oldValue) !== textOf(change.newValue)) react();
   });
 }
 

@@ -19,6 +19,8 @@ A Chrome extension for learning Chinese by reading English and Chinese articles 
 - `src/dictionary.ts`: looks up the pinyin and meanings of a sentence's words, and splits it itself where the AI's word list is unusable
 - `public/cedict.txt`: the CC-CEDICT dictionary, kept unmodified (10 MB, so don't read it whole)
 - `articles.html` and `src/articles.ts`: the list of kept articles
+- `own-text.html` and `src/own-text-page.ts`: adds or edits a text of the reader's own
+- `src/own-text.ts`: turns such a text into the parts of an article and back
 - `words.html` and `src/words-page.ts`: the list of saved words
 - `src/article-sidebar.ts`: the reading page's sidebar, for switching between kept articles
 - `src/remove-article.ts`: the Remove button for an article

@@ -1,6 +1,7 @@
 import {
   loadArticle,
   onArticleRemoved,
+  onTextChanged,
   onTranslationsRemoved,
   removeTranslations,
   saveArticle,
@@ -17,6 +18,7 @@ import { connectSelectionMenu } from "./selection-menu";
 import { connectNotes } from "./note-cards";
 import { textRanges } from "./listen";
 import { findPart, findQuote, type NotePlace } from "./notes";
+import { isOwnText } from "./own-text";
 import { loadSavedWord, loadSavedWordKeys, onSavedWordsChanged, sentenceAt } from "./saved-words";
 import { findAiModel, loadSettings, showAiModelChoices } from "./settings";
 import { connectDisplayChoices } from "./display-choices";
@@ -37,6 +39,11 @@ const searchParams = new URLSearchParams(location.search);
 const url = searchParams.get("url") ?? "";
 const placeKey = `place:${url}`;
 if (/^https?:/.test(url)) originalArticleLink.href = url;
+if (isOwnText(url)) {
+  originalArticleLink.href = `own-text.html?url=${encodeURIComponent(url)}`;
+  originalArticleLink.textContent = "Edit text";
+  originalArticleLink.className = "icon pencil";
+}
 
 showWorking(translatingStatus, "Opening the article…");
 const [article, dictionary] = await Promise.all([
@@ -330,12 +337,16 @@ if (article) {
     location.replace("articles.html");
   });
   translateAgainButton.addEventListener("click", () => translateAgain(article));
-  // A tab that stayed would save the old translation over the new one.
+  // A tab that stayed would save the old translation or text over the new one.
   onTranslationsRemoved(url, () => location.reload());
+  onTextChanged(url, () => location.reload());
   window.addEventListener("scroll", () => translateAhead(article), { passive: true });
   window.addEventListener("resize", () => translateAhead(article));
   const savedWord = await loadSavedWord(searchParams.get("word") ?? "");
   if (savedWord) showSentence(article, savedWord.place);
+} else if (isOwnText(url)) {
+  originalArticleLink.hidden = true;
+  showError(translatingStatus, "This text isn't in Doublet anymore.");
 } else {
   showError(translatingStatus, "This article isn't in Doublet anymore. Open the original article and click Read in Chinese again.");
 }
