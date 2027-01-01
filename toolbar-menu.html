@@ -29,6 +29,13 @@
       #read-article {
         color: var(--button-text);
       }
+      #ai-model-choice {
+        padding: 0.5rem 0.75rem;
+        font-size: 0.8125rem;
+      }
+      #ai-model-choice select {
+        margin-top: 0.25rem;
+      }
       nav .row:hover {
         background: var(--box);
       }
@@ -49,6 +56,7 @@
   <body>
     <main>
       <button id="read-article" class="primary icon book row" hidden>Read in Chinese</button>
+      <label id="ai-model-choice" hidden>Translate with <select></select></label>
       <p id="status" role="status"></p>
     </main>
     <nav>

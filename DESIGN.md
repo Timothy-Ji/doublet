@@ -120,7 +120,7 @@ Disabled buttons are at 50% opacity.
 
 **Sidebar:** a list for switching between pages. It slides out along the left edge, under a top bar as wide as the window. From `64rem` it sits beside the page and stays open; below that it covers the page and closes after a choice. The current page is bold on `--box`.
 
-**Dialogs:** only to confirm something that can't be undone. At most `26rem` wide with `1.5rem` padding, over a dimmed page. The heading asks the question, the text says what will be lost, and the main button names the action. Cancel has the focus, and Escape or a click outside also cancels.
+**Dialogs:** only to confirm something that can't be undone. At most `26rem` wide with `1.5rem` padding, over a dimmed page. The heading asks the question, the text says what will be lost, and the main button names the action. A choice that the action needs goes between the text and the buttons. Cancel has the focus, and Escape or a click outside also cancels.
 
 **Toolbar menu:** opens under the Doublet icon in Chrome's toolbar, `15rem` wide, and looks like a plain menu. Each row is an icon and a label, with `--box` on hover. Reading the current page comes first, in the primary button's colors. Below a divider are the full pages, with the number of articles and words in `--quiet-text` at the right. A message takes the place of the first row on a page Doublet can't read, and errors go below it.
 

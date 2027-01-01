@@ -1,9 +1,11 @@
 import { extractArticle, keepTranslations, loadArticle, loadArticles, saveArticle } from "./article";
 import { loadSavedWordKeys } from "./saved-words";
-import { loadSettings } from "./settings";
+import { findAiModel, loadSettings, showAiModelChoices } from "./settings";
 import { showError, showStatus } from "./status";
 
 const readArticleButton = document.querySelector<HTMLButtonElement>("#read-article")!;
+const aiModelChoice = document.querySelector<HTMLElement>("#ai-model-choice")!;
+const aiModelSelect = aiModelChoice.querySelector("select")!;
 const status = document.querySelector("#status")!;
 const articleCount = document.querySelector("#article-count")!;
 const wordCount = document.querySelector("#word-count")!;
@@ -27,8 +29,11 @@ async function findPageUrl() {
 }
 
 async function readArticle() {
-  const { aiModel, learningLanguage: language } = await loadSettings();
-  if (!aiModel) throw new Error("Choose an AI model in Settings first.");
+  const settings = await loadSettings();
+  const aiModelId = aiModelSelect.value || undefined;
+  // Says so here if there is none yet.
+  findAiModel(settings, aiModelId);
+  const language = settings.learningLanguage;
   const page = await runInPage(() => ({
     url: location.href.split("#")[0],
     html: document.documentElement.outerHTML,
@@ -38,7 +43,7 @@ async function readArticle() {
   const savedParts = saved?.language === language ? saved.parts : [];
   const openedAt = Date.now();
   const addedAt = saved ? (saved.addedAt ?? saved.openedAt) : openedAt;
-  await saveArticle({ url: page.url, language, openedAt, addedAt, parts: keepTranslations(parts, savedParts) });
+  await saveArticle({ url: page.url, language, openedAt, addedAt, aiModelId, parts: keepTranslations(parts, savedParts) });
   const readerUrl = chrome.runtime.getURL(`reader.html?url=${encodeURIComponent(page.url)}`);
   // Chrome closes the menu when the new tab opens.
   await chrome.tabs.create({ url: readerUrl, openerTabId: tabId });
@@ -55,10 +60,18 @@ readArticleButton.addEventListener("click", async () => {
   readArticleButton.disabled = false;
 });
 
-const [pageUrl, articles, wordKeys] = await Promise.all([findPageUrl(), loadArticles(), loadSavedWordKeys()]);
+const [pageUrl, articles, wordKeys, settings] = await Promise.all([
+  findPageUrl(),
+  loadArticles(),
+  loadSavedWordKeys(),
+  loadSettings(),
+]);
 
 if (pageUrl) {
-  if (articles.some(({ url }) => url === pageUrl)) readArticleButton.textContent = "Continue in Chinese";
+  const saved = articles.find(({ url }) => url === pageUrl);
+  if (saved) readArticleButton.textContent = "Continue in Chinese";
+  showAiModelChoices(aiModelSelect, settings, saved?.aiModelId);
+  aiModelChoice.hidden = settings.aiModels.length < 2;
   readArticleButton.hidden = false;
 } else {
   showStatus(status, "Open an English article to read it in Chinese.");

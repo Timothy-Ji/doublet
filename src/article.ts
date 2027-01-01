@@ -26,6 +26,8 @@ export type Article = {
   openedAt: number;
   // When the reader first did, which stays the same. Articles saved before this was kept don't have it.
   addedAt?: number;
+  // The saved AI model the reader chose for it. Missing for the default.
+  aiModelId?: string;
   parts: ArticlePart[];
 };
 
@@ -55,9 +57,9 @@ export function onArticleRemoved(url: string, react: () => void) {
   });
 }
 
-// The parts are translated again as they're read.
-export async function removeTranslations(article: Article): Promise<void> {
-  await saveArticle({ ...article, parts: article.parts.map((part) => ({ ...part, translation: undefined })) });
+// The parts are translated again as they're read, with this AI model.
+export async function removeTranslations(article: Article, aiModelId?: string): Promise<void> {
+  await saveArticle({ ...article, aiModelId, parts: article.parts.map((part) => ({ ...part, translation: undefined })) });
 }
 
 // Also when it happens in another tab.

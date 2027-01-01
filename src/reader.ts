@@ -18,7 +18,7 @@ import { connectNotes } from "./note-cards";
 import { textRanges } from "./listen";
 import { findPart, findQuote, type NotePlace } from "./notes";
 import { loadSavedWord, loadSavedWordKeys, onSavedWordsChanged, sentenceAt } from "./saved-words";
-import { loadSettings } from "./settings";
+import { findAiModel, loadSettings, showAiModelChoices } from "./settings";
 import { connectDisplayChoices } from "./display-choices";
 import { showError, showStatus, showWorking } from "./status";
 import { translatePart } from "./translate";
@@ -95,13 +95,13 @@ function isEndNear(): boolean {
 
 async function translate(article: Article, part: ArticlePart, partElement: HTMLElement) {
   try {
-    const settings = { ...(await loadSettings()), learningLanguage: article.language };
+    const aiModel = findAiModel(await loadSettings(), article.aiModelId);
     const previousPart = article.parts
       .slice(0, article.parts.indexOf(part))
       .filter(({ kind, translation }) => translation && kind !== "picture")
       .at(-1);
-    const translation = await translatePart(settings, part, article.parts[0].text, previousPart);
-    part.translation = { ...translation, aiModel: settings.aiModel, translatedAt: Date.now() };
+    const translation = await translatePart(aiModel, article.language, part, article.parts[0].text, previousPart);
+    part.translation = { ...translation, aiModel: aiModel.aiModel, translatedAt: Date.now() };
     failuresInARow = 0;
   } catch (error) {
     failuresInARow = Math.min(failuresInARow + 1, 2);
@@ -121,16 +121,15 @@ function showDetails(article: Article) {
 }
 
 async function translateAgain(article: Article) {
-  const { aiModel } = await loadSettings();
-  const model = document.createElement("strong");
-  model.textContent = aiModel;
-  const warning = document.createDocumentFragment();
-  warning.append(
-    model,
-    " will translate it from the start as you read, replacing this translation. You can choose another model in Settings first. Notes stay beside their paragraphs, with the Chinese they were about if the new translation words it differently.",
-  );
+  const select = document.createElement("select");
+  showAiModelChoices(select, await loadSettings());
+  const choice = document.createElement("label");
+  choice.append("Translate with", select);
+  const warning =
+    "Doublet starts over from the beginning and translates as you read, replacing this translation. Notes stay beside their paragraphs, with the Chinese they were about if the new translation words it differently.";
   const title = articleLink(article).textContent;
-  if (await confirmAction("Translate this article again?", title, warning, "Translate again")) await removeTranslations(article);
+  if (!(await confirmAction("Translate this article again?", title, warning, "Translate again", choice))) return;
+  await removeTranslations(article, select.value || undefined);
 }
 
 function showPart(article: Article, part: ArticlePart, partElement: HTMLElement) {

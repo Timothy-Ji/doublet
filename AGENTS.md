@@ -40,7 +40,7 @@ Keep TypeScript on 6.0 until typescript-eslint supports 7.
 ## AI provider
 
 - Call models through the OpenAI-compatible chat completions API, so the same code works with OpenAI and a local Ollama server (`http://localhost:11434/v1` by default). Avoid provider-specific features.
-- The AI server URL, model and API key are user settings. Ollama doesn't need a key.
+- The reader can save several AI models, each with its server URL and API key. The first is the default. Ollama doesn't need a key.
 - Never bundle an API key in the extension: anyone who installs it can extract it.
 
 ## Commands

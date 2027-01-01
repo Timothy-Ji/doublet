@@ -1,11 +1,10 @@
 import { afterEach, expect, test, vi } from "vitest";
 import { translatePart } from "./translate";
 
-const settings = {
+const connection = {
   aiServerUrl: "http://localhost:11434/v1",
   aiModel: "test-model",
   aiServerApiKey: "",
-  learningLanguage: "zh-Hans" as const,
 };
 
 afterEach(() => vi.unstubAllGlobals());
@@ -21,7 +20,7 @@ test("keeps the whole translation when the AI miscopies or leaves out words", as
     ],
   });
   vi.stubGlobal("fetch", async () => Response.json({ choices: [{ message: { content } }] }));
-  const { phrases } = await translatePart(settings, { kind: "paragraph", text: "Yesterday the cat slept on the old bridge for 10 hours. It woke up hungry." }, "Cats");
+  const { phrases } = await translatePart(connection, "zh-Hans", { kind: "paragraph", text: "Yesterday the cat slept on the old bridge for 10 hours. It woke up hungry." }, "Cats");
   expect(phrases.map(({ text, meaning }) => [text, meaning])).toEqual([
     ["昨天，", "Yesterday"],
     ["猫在旧桥上", "the cat on the old bridge"],

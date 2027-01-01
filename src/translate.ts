@@ -1,4 +1,4 @@
-import { objectSchema, requestAiReply } from "./ai";
+import { objectSchema, requestAiReply, type AiConnection } from "./ai";
 import type { ArticlePart, Phrase } from "./article";
 import type { Settings } from "./settings";
 
@@ -9,17 +9,18 @@ const languageNames = {
 
 // The part before it keeps names and terms the same through the article, and shows who "he" or "it" is.
 export async function translatePart(
-  settings: Settings,
+  connection: AiConnection,
+  learningLanguage: Settings["learningLanguage"],
   part: ArticlePart,
   title: string,
   previousPart?: ArticlePart,
 ): Promise<NonNullable<ArticlePart["translation"]>> {
-  const language = languageNames[settings.learningLanguage];
+  const language = languageNames[learningLanguage];
   const context = [`Article title: ${title}`];
   if (previousPart?.translation) {
     context.push(`Part before it: ${previousPart.text}`, `Its translation: ${previousPart.translation.text}`);
   }
-  const { translatedText, phrases } = await requestAiReply(settings, [
+  const { translatedText, phrases } = await requestAiReply(connection, [
     {
       role: "system",
       content: `You translate an English article into ${language}, one part at a time, for someone learning the language.

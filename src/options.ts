@@ -1,9 +1,15 @@
 import { listAiModels } from "./ai";
+import { confirmAction } from "./confirm";
 import { connectDisplayChoices } from "./display-choices";
-import { loadSettings, saveSettings, type Settings } from "./settings";
+import { aiModelName, loadSettings, saveSettings, type SavedAiModel, type Settings } from "./settings";
 import { showError, showStatus, showSuccess, showWorking } from "./status";
 
-const settingsForm = document.querySelector<HTMLFormElement>("#settings-form")!;
+const savedAiModels = document.querySelector<HTMLElement>("#saved-ai-models")!;
+const aiModelList = savedAiModels.querySelector("ul")!;
+const addAiModelButton = document.querySelector("#add-ai-model")!;
+const saveStatus = document.querySelector("#save-status")!;
+const aiModelForm = document.querySelector<HTMLFormElement>("#ai-model-form")!;
+const aiModelFormHeading = aiModelForm.querySelector("h3")!;
 const aiServerPresetSelect = document.querySelector<HTMLSelectElement>("#ai-server-preset")!;
 const aiServerUrlField = document.querySelector<HTMLElement>("#ai-server-url-field")!;
 const aiServerUrlInput = document.querySelector<HTMLInputElement>("#ai-server-url")!;
@@ -12,9 +18,16 @@ const findAiModelsButton = document.querySelector("#find-ai-models")!;
 const findAiModelsStatus = document.querySelector("#find-ai-models-status")!;
 const aiServerApiKeyField = document.querySelector<HTMLElement>("#ai-server-api-key-field")!;
 const aiServerApiKeyInput = document.querySelector<HTMLInputElement>("#ai-server-api-key")!;
+const aiModelNameInput = document.querySelector<HTMLInputElement>("#ai-model-name")!;
+const saveButton = document.querySelector<HTMLButtonElement>("#save-ai-model")!;
+const cancelButton = document.querySelector<HTMLButtonElement>("#cancel-ai-model")!;
+const formStatus = document.querySelector("#ai-model-form-status")!;
+const readingChoices = document.querySelector<HTMLFormElement>("#reading-choices")!;
 const learningLanguageSelect = document.querySelector<HTMLSelectElement>("#learning-language")!;
-const saveButton = document.querySelector<HTMLButtonElement>("#save-settings")!;
-const saveStatus = document.querySelector("#save-status")!;
+
+let settings = await loadSettings();
+// The one in the form, or undefined while adding one.
+let editedId: string | undefined;
 
 function serverAccess(aiServerUrl: string): chrome.permissions.Permissions {
   const parsedServerUrl = URL.parse(aiServerUrl);
@@ -22,6 +35,90 @@ function serverAccess(aiServerUrl: string): chrome.permissions.Permissions {
     throw new Error("The AI server URL must start with http:// or https://.");
   }
   return { origins: [`${parsedServerUrl.protocol}//${parsedServerUrl.hostname}/*`] };
+}
+
+function showSavedAiModels() {
+  aiModelForm.hidden = true;
+  savedAiModels.hidden = false;
+  aiModelList.replaceChildren(...settings.aiModels.map(aiModelItem));
+}
+
+function aiModelItem(aiModel: SavedAiModel, index: number): HTMLLIElement {
+  const name = aiModelName(aiModel);
+  const nameElement = document.createElement("strong");
+  nameElement.textContent = name;
+  const caption = document.createElement("p");
+  caption.className = "caption";
+  const server = [...aiServerPresetSelect.options].find(({ value }) => value === aiModel.aiServerUrl)?.text ?? aiModel.aiServerUrl;
+  caption.textContent = [...(index === 0 ? ["Default"] : []), ...(aiModel.name ? [aiModel.aiModel] : []), server].join(" · ");
+  const details = document.createElement("div");
+  details.append(nameElement, caption);
+
+  const actions = document.createElement("div");
+  actions.className = "actions";
+  if (index > 0) {
+    const defaultButton = document.createElement("button");
+    defaultButton.className = "quiet";
+    defaultButton.textContent = "Make default";
+    defaultButton.ariaLabel = `Make ${name} the default`;
+    defaultButton.addEventListener("click", () =>
+      change((aiModels) => [aiModel, ...aiModels.filter(({ id }) => id !== aiModel.id)], `${name} is now the default.`),
+    );
+    actions.append(defaultButton);
+  }
+  const editButton = iconButton("Edit", "pencil", name);
+  editButton.addEventListener("click", () => showForm(aiModel));
+  actions.append(editButton);
+  // Another one has to be the default first, so there is always one to translate with.
+  if (index > 0) {
+    const removeButton = iconButton("Remove", "trash", name);
+    removeButton.addEventListener("click", async () => {
+      const warning = "Its API key will be deleted from Doublet too. Translations it made stay. Articles you chose it for continue with the default.";
+      if (!(await confirmAction("Remove this AI model?", name, warning, "Remove"))) return;
+      await change((aiModels) => aiModels.filter(({ id }) => id !== aiModel.id), `Removed ${name}.`);
+    });
+    actions.append(removeButton);
+  }
+
+  const item = document.createElement("li");
+  item.append(details, actions);
+  return item;
+}
+
+function iconButton(action: string, icon: string, name: string): HTMLButtonElement {
+  const button = document.createElement("button");
+  button.className = `quiet icon icon-only ${icon}`;
+  button.textContent = action;
+  button.title = action;
+  button.ariaLabel = `${action} ${name}`;
+  return button;
+}
+
+async function change(changeAiModels: (aiModels: SavedAiModel[]) => SavedAiModel[], message: string) {
+  // Another tab can have changed them since.
+  const latest = await loadSettings();
+  settings = { ...latest, aiModels: changeAiModels(latest.aiModels) };
+  await saveSettings(settings);
+  showSavedAiModels();
+  showSuccess(saveStatus, message);
+}
+
+function showForm(aiModel?: SavedAiModel) {
+  editedId = aiModel?.id;
+  aiModelFormHeading.textContent = aiModel ? "Edit AI model" : "Add an AI model";
+  aiServerUrlInput.value = aiModel?.aiServerUrl ?? aiServerPresetSelect.options[0].value;
+  // The saved model stays selectable even when the server can't be reached.
+  showAiModels(aiModel ? [aiModel.aiModel] : [], aiModel?.aiModel ?? "");
+  aiServerApiKeyInput.value = aiModel?.aiServerApiKey ?? "";
+  aiModelNameInput.value = aiModel?.name ?? "";
+  selectMatchingPreset();
+  showStatus(formStatus, "");
+  showStatus(saveStatus, "");
+  savedAiModels.hidden = true;
+  aiModelForm.hidden = false;
+  cancelButton.hidden = settings.aiModels.length === 0;
+  aiServerPresetSelect.focus();
+  findAiModels(chrome.permissions.contains);
 }
 
 function selectMatchingPreset() {
@@ -74,29 +171,35 @@ async function findAiModels(getServerAccess: (access: chrome.permissions.Permiss
 }
 
 async function saveForm() {
-  const settings: Settings = {
+  const aiModel: SavedAiModel = {
+    id: editedId ?? crypto.randomUUID(),
+    name: aiModelNameInput.value.trim(),
     aiServerUrl: aiServerUrlInput.value.trim(),
     aiModel: aiModelSelect.value,
     aiServerApiKey: aiServerApiKeyInput.value.trim(),
-    learningLanguage: learningLanguageSelect.value as Settings["learningLanguage"],
   };
-  const access = serverAccess(settings.aiServerUrl);
-  if (!settings.aiModel) throw new Error("Choose an AI model.");
+  const access = serverAccess(aiModel.aiServerUrl);
+  if (!aiModel.aiModel) throw new Error("Choose a model.");
 
   // Chrome only shows the permission prompt right after a click, so ask before anything else.
   const hasServerAccess = await chrome.permissions.request(access);
-  await saveSettings(settings);
-  if (!hasServerAccess) throw new Error(`Saved, but Doublet needs your permission to contact ${settings.aiServerUrl}.`);
-
-  showSuccess(saveStatus, "Saved.");
+  await change(
+    (aiModels) =>
+      aiModels.some(({ id }) => id === aiModel.id)
+        ? aiModels.map((saved) => (saved.id === aiModel.id ? aiModel : saved))
+        : [...aiModels, aiModel],
+    `Saved ${aiModelName(aiModel)}.`,
+  );
+  if (!hasServerAccess) showError(saveStatus, `Saved, but Doublet needs your permission to contact ${aiModel.aiServerUrl}.`);
 }
 
 aiServerPresetSelect.addEventListener("change", () => {
   aiServerUrlInput.value = aiServerPresetSelect.value;
   showNeededFields();
   showAiModels([], "");
-  // A key belongs to one server, so never carry it over to another.
-  aiServerApiKeyInput.value = "";
+  // A key belongs to one server, so never carry it over to another. One already saved for this server can be used again.
+  aiServerApiKeyInput.value =
+    settings.aiModels.find(({ aiServerUrl }) => aiServerUrl === aiServerPresetSelect.value)?.aiServerApiKey ?? "";
   if (aiServerUrlInput.value) {
     findAiModels(chrome.permissions.contains);
   } else {
@@ -107,27 +210,28 @@ aiServerPresetSelect.addEventListener("change", () => {
 aiServerUrlInput.addEventListener("input", () => showAiModels([], ""));
 aiServerApiKeyInput.addEventListener("change", () => findAiModels(chrome.permissions.contains));
 findAiModelsButton.addEventListener("click", () => findAiModels(chrome.permissions.request));
+addAiModelButton.addEventListener("click", () => showForm());
+cancelButton.addEventListener("click", showSavedAiModels);
 
-settingsForm.addEventListener("submit", async (event) => {
+aiModelForm.addEventListener("submit", async (event) => {
   event.preventDefault();
   saveButton.disabled = true;
-  showStatus(saveStatus, "");
+  showStatus(formStatus, "");
   try {
     await saveForm();
   } catch (error) {
-    showError(saveStatus, (error as Error).message);
+    showError(formStatus, (error as Error).message);
   } finally {
     saveButton.disabled = false;
   }
 });
 
-const savedSettings = await loadSettings();
-connectDisplayChoices(settingsForm, savedSettings.learningLanguage);
-aiServerUrlInput.value = savedSettings.aiServerUrl;
-// The saved model stays selectable even when the server can't be reached.
-showAiModels(savedSettings.aiModel ? [savedSettings.aiModel] : [], savedSettings.aiModel);
-aiServerApiKeyInput.value = savedSettings.aiServerApiKey;
-learningLanguageSelect.value = savedSettings.learningLanguage;
-selectMatchingPreset();
-findAiModels(chrome.permissions.contains);
-saveButton.disabled = false;
+learningLanguageSelect.addEventListener("change", async () => {
+  settings = { ...(await loadSettings()), learningLanguage: learningLanguageSelect.value as Settings["learningLanguage"] };
+  await saveSettings(settings);
+});
+
+connectDisplayChoices(readingChoices, settings.learningLanguage);
+learningLanguageSelect.value = settings.learningLanguage;
+if (settings.aiModels.length > 0) showSavedAiModels();
+else showForm();

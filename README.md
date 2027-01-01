@@ -34,7 +34,7 @@ Doublet keeps every article you open, with its translation and your place in it,
 
 Above the title, and on the Articles page, you can see which AI model translated the article and when. If you changed models partway through, it lists each one.
 
-To get a new translation, for example from a better model, choose the model in Settings, then click Translate again above the title. Doublet starts over from the beginning and translates as you read. The old translation is deleted. Notes stay beside their paragraphs: if the new translation has the same words, they stay marked, and if not, the note shows the Chinese it was about. Saved words keep their old sentence.
+To get a new translation, for example from a better model, click Translate again above the title and choose the AI model. Doublet starts over from the beginning and translates as you read. The old translation is deleted. Notes stay beside their paragraphs: if the new translation has the same words, they stay marked, and if not, the note shows the Chinese it was about. Saved words keep their old sentence.
 
 Finding the article's text doesn't work on every page. Tables, videos and interactive charts are always left out, and some pages lose a picture or a paragraph, or keep a stray line. Pictures load from the original site.
 
@@ -44,7 +44,9 @@ Click the Doublet icon, then Settings. Doublet works with OpenAI, a local Ollama
 
 Pick your server, enter its API key if it needs one, and click Refresh to choose one it offers. The list can include models that don't do chat, such as image or speech models.
 
-Your API key is stored unencrypted in your browser profile and sent only to the AI server URL you enter.
+You can add several AI models, such as a cheap one and a better one, and give each a name. Doublet translates with the default. To use another one for an article, choose it under Read in Chinese when you click the Doublet icon. The article keeps using it until you choose another. If you've read part of the article already, only the rest is translated with the new choice.
+
+Your API keys are stored unencrypted in your browser profile, and each is sent only to the AI server URL you enter with it.
 
 The Usage page, next to Settings, shows how many tokens Doublet has used, by task and model for each day, week or month, and lists the latest 200 requests. The list has no text from your articles.
 
