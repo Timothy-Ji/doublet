@@ -8,6 +8,7 @@ const dictionary = parseDictionary(cedict);
 test.each([
   ["words the AI has got wrong", "法院所有申请", "fǎyuàn suǒyǒu shēnqǐng"],
   ["everyday readings", "他们都说要来看你吗", "tāmen dōu shuō yào lái kàn nǐ ma"],
+  ["打 on its own, which the dictionary first has as a dozen", "打他", "dǎ tā"],
   ["words the dictionary only has in pieces", "保护河流做得不够", "bǎohù héliú zuò de bùgòu"],
   ["traditional characters", "兩國的關係現在不太好", "liǎngguó de guānxi xiànzài bùtàihǎo"],
   ["tone marks on ü and before an apostrophe", "女儿去西安", "nǚ'ér qù Xī'ān"],

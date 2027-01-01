@@ -11,7 +11,7 @@ const everydayReadings: Record<string, string> = {
   得: "de", 着: "zhe", 说: "shuō", 上: "shàng", 行: "xíng", 为: "wèi", 看: "kàn", 重: "zhòng", 几: "jǐ",
   吗: "ma", 吧: "ba", 啊: "a", 差: "chà", 听: "tīng", 数: "shù", 干: "gàn", 更: "gèng", 倒: "dào",
   正: "zhèng", 背: "bèi", 处: "chù", 量: "liàng", 比: "bǐ", 号: "hào", 待: "dài", 落: "luò", 称: "chēng",
-  占: "zhàn", 答: "dá", 强: "qiáng", 散: "sàn", 累: "lèi", 圈: "quān", 划: "huà", 尽: "jìn", 禁: "jìn",
+  占: "zhàn", 打: "dǎ", 答: "dá", 强: "qiáng", 散: "sàn", 累: "lèi", 圈: "quān", 划: "huà", 尽: "jìn", 禁: "jìn",
   炸: "zhà", 折: "zhé", 场: "chǎng", 斗: "dòu", 缝: "fèng", 吓: "xià", 令: "lìng", 胖: "pàng", 石: "shí",
   便宜: "piányi", 东西: "dōngxi", 地方: "dìfang", 告诉: "gàosu", 生意: "shēngyi", 精神: "jīngshen", 大夫: "dàifu",
 };
