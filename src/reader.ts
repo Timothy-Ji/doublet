@@ -32,7 +32,6 @@ const pinyinChoice = document.querySelector<HTMLElement>("#pinyin-choice")!;
 const dictionaryError = document.querySelector<HTMLElement>("#dictionary-error")!;
 const articleDetails = document.querySelector<HTMLElement>("#article-details")!;
 const translateAgainButton = document.querySelector<HTMLButtonElement>("#translate-again")!;
-const translateAgainStatus = document.querySelector("#translate-again-status")!;
 const articleElement = document.querySelector<HTMLElement>("#article")!;
 const translatingStatus = document.querySelector("#translating-status")!;
 
@@ -134,7 +133,6 @@ function addEnglish(article: Article, part: ArticlePart): Promise<void> {
   return adding;
 }
 
-// Until this succeeds, the part keeps the English it has.
 async function requestEnglish(article: Article, part: ArticlePart) {
   const aiModel = findAiModel(await loadSettings(), article.aiModelId);
   const translation = await translateToEnglish(aiModel, article.language, part, article.parts[0].text, partBefore(article, part));
@@ -164,33 +162,27 @@ function showDetails(article: Article) {
 }
 
 async function translateAgain(article: Article) {
-  const withEnglish = article.parts.filter(({ translation }) => translation?.english);
   const select = document.createElement("select");
-  showAiModelChoices(select, await loadSettings());
+  showAiModelChoices(select, await loadSettings(), article.isChinese ? article.aiModelId : undefined);
   const choice = document.createElement("label");
   choice.append("Translate with", select);
-  const warning = article.isChinese
-    ? `Doublet translates what you've opened the English of again: ${withEnglish.length} of ${article.parts.length} parts. Each keeps its English until the new one is ready.`
-    : "Doublet starts over from the beginning and translates as you read, replacing this translation. Notes stay beside their paragraphs, with the Chinese they were about if the new translation words it differently.";
   const title = articleLink(article).textContent;
-  if (!(await confirmAction("Translate this article again?", title, warning, "Translate again", choice))) return;
-  if (!article.isChinese) {
-    await removeTranslations(article, select.value || undefined);
-    return;
-  }
-
-  article.aiModelId = select.value || undefined;
-  translateAgainButton.disabled = true;
-  try {
-    for (const [index, part] of withEnglish.entries()) {
-      showWorking(translateAgainStatus, `Translating ${index + 1} of ${withEnglish.length}…`);
-      await addEnglish(article, part);
-    }
-    showStatus(translateAgainStatus, "");
-  } catch (error) {
-    showError(translateAgainStatus, (error as Error).message);
-  }
-  translateAgainButton.disabled = false;
+  const confirmed = article.isChinese
+    ? await confirmAction(
+        "Reset this article's translations?",
+        title,
+        "This removes its English and phrases. A paragraph is translated again only when you ask for it. The Chinese text, your notes and your saved words stay.",
+        "Reset",
+        choice,
+      )
+    : await confirmAction(
+        "Translate this article again?",
+        title,
+        "Doublet starts over from the beginning and translates as you read, replacing this translation. Notes stay beside their paragraphs, with the Chinese they were about if the new translation words it differently.",
+        "Translate again",
+        choice,
+      );
+  if (confirmed) await removeTranslations(article, select.value || undefined);
 }
 
 // The icon shows that the AI would be used, and so also that the part isn't translated yet.
@@ -382,6 +374,7 @@ if (article) {
     window.removeEventListener("pagehide", savePlace);
     location.replace("articles.html");
   });
+  if (article.isChinese) translateAgainButton.textContent = "Reset translations";
   translateAgainButton.addEventListener("click", () => translateAgain(article));
   // A tab that stayed would save the old translation or text over the new one.
   onTranslationsRemoved(url, () => location.reload());

@@ -1,5 +1,5 @@
 import { expect, test, vi } from "vitest";
-import { findChinese, isStrayLine, keepTranslations, onTextChanged, type Article, type ArticlePart } from "./article";
+import { findChinese, isStrayLine, keepTranslations, onTextChanged, removeTranslations, type Article, type ArticlePart } from "./article";
 
 test("keeps the translations of unchanged parts when the site edits the article", () => {
   const translation = { text: "猫很小。", phrases: [] };
@@ -43,4 +43,16 @@ test("an open article reloads when another tab edits its text, but not each time
   expect(react).not.toHaveBeenCalled();
   change({ "article:text:1": { oldValue: article({}), newValue: article({ text: "The cat is big." }) } });
   expect(react).toHaveBeenCalledOnce();
+});
+
+test("resetting a Chinese article removes its English but keeps its own text, which would otherwise be translated as if it were English", async () => {
+  const set = vi.fn();
+  vi.stubGlobal("chrome", { storage: { local: { set } } });
+  const translation = { text: "猫很小。", phrases: [{ text: "猫很小。", words: ["猫"], meaning: "The cat is tiny" }], english: "The cat is tiny." };
+  const parts: ArticlePart[] = [{ kind: "paragraph", text: "猫很小。", translation }];
+  await removeTranslations({ url: "text:1", language: "zh-Hans", isChinese: true, openedAt: 0, parts });
+  vi.unstubAllGlobals();
+  const [saved] = set.mock.calls[0][0]["article:text:1"].parts;
+  expect(saved.translation.text).toBe("猫很小。");
+  expect(saved.translation.english).toBeUndefined();
 });
