@@ -59,12 +59,31 @@ function postChat(connection: AiConnection, chatRequest: object) {
   return requestAiServer(connection, "/chat/completions", { method: "POST", body: JSON.stringify(chatRequest) });
 }
 
-export async function listAiModels(connection: Omit<AiConnection, "aiModel">): Promise<string[]> {
+export type ListedAiModel = { id: string; canTranslate: boolean };
+// Only some servers, such as OpenRouter, say more than the ID.
+type ServerModel = {
+  id: string;
+  architecture?: { output_modalities?: string[] };
+  supported_parameters?: string[];
+  endpoints?: string[] | null;
+};
+
+export async function listAiModels(connection: Omit<AiConnection, "aiModel">): Promise<ListedAiModel[]> {
   const body = await requestAiServer(connection, "/models", { method: "GET" });
   if (!Array.isArray(body?.data)) {
     throw new Error("The AI server did not return a list of models. Check the AI server URL.");
   }
-  return body.data.map((model: { id: string }) => model.id).sort();
+  return body.data
+    .map((model: ServerModel) => ({ id: model.id, canTranslate: canTranslate(model) }))
+    .sort((a: ListedAiModel, b: ListedAiModel) => (a.id < b.id ? -1 : 1));
+}
+
+function canTranslate({ id, architecture, supported_parameters, endpoints }: ServerModel): boolean {
+  if (endpoints && !endpoints.some((endpoint) => endpoint.endsWith("/chat/completions"))) return false;
+  if (supported_parameters && !supported_parameters.includes("structured_outputs")) return false;
+  if (architecture?.output_modalities) return architecture.output_modalities.join() === "text";
+  // The name is all there is to go by, so this leaves out only what is clearly for something else.
+  return !/embed|whisper|transcribe|dall-e|moderation|\b(tts|image|audio|realtime|sora)\b/i.test(id);
 }
 
 async function requestAiServer(connection: Omit<AiConnection, "aiModel">, path: string, request: RequestInit) {

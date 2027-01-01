@@ -1,4 +1,4 @@
-import { listAiModels } from "./ai";
+import { listAiModels, type ListedAiModel } from "./ai";
 import { confirmAction } from "./confirm";
 import { connectDisplayChoices } from "./display-choices";
 import { aiModelName, loadSettings, saveSettings, type SavedAiModel, type Settings } from "./settings";
@@ -16,6 +16,7 @@ const aiServerUrlInput = document.querySelector<HTMLInputElement>("#ai-server-ur
 const aiModelSelect = document.querySelector<HTMLSelectElement>("#ai-model")!;
 const findAiModelsButton = document.querySelector("#find-ai-models")!;
 const findAiModelsStatus = document.querySelector("#find-ai-models-status")!;
+const showAllAiModelsButton = document.querySelector<HTMLButtonElement>("#show-all-ai-models")!;
 const aiServerApiKeyField = document.querySelector<HTMLElement>("#ai-server-api-key-field")!;
 const aiServerApiKeyInput = document.querySelector<HTMLInputElement>("#ai-server-api-key")!;
 const aiModelNameInput = document.querySelector<HTMLInputElement>("#ai-model-name")!;
@@ -28,6 +29,7 @@ const learningLanguageSelect = document.querySelector<HTMLSelectElement>("#learn
 let settings = await loadSettings();
 // The one in the form, or undefined while adding one.
 let editedId: string | undefined;
+let listedAiModels: ListedAiModel[] = [];
 
 function serverAccess(aiServerUrl: string): chrome.permissions.Permissions {
   const parsedServerUrl = URL.parse(aiServerUrl);
@@ -139,6 +141,7 @@ function showAiModels(models: string[], selectedModel: string) {
     ...models.map((model) => new Option(model, model)),
   );
   aiModelSelect.value = models.includes(selectedModel) ? selectedModel : "";
+  showAllAiModelsButton.hidden = true;
   showStatus(findAiModelsStatus, "");
 }
 
@@ -153,15 +156,22 @@ async function findAiModels(getServerAccess: (access: chrome.permissions.Permiss
     if (!(await getServerAccess(serverAccess(aiServerUrl)))) {
       message = "Click Refresh and allow access to see this server's models.";
     } else {
-      const models = await listAiModels({ aiServerUrl, aiServerApiKey });
+      const found = await listAiModels({ aiServerUrl, aiServerApiKey });
       // The server or key may have been changed while waiting.
       if (aiServerUrl !== aiServerUrlInput.value.trim() || aiServerApiKey !== aiServerApiKeyInput.value.trim()) return;
-      showAiModels(models, aiModelSelect.value);
+      listedAiModels = found;
+      const selected = aiModelSelect.value;
+      // One that's already in use stays, whatever the server says about it.
+      const shown = found.filter(({ id, canTranslate }) => canTranslate || id === selected);
+      showAiModels(shown.map(({ id }) => id), selected);
       message = "Connected, but this server has no models yet.";
-      if (models.length > 0) {
-        message = `Connected. ${models.length} ${models.length === 1 ? "model" : "models"} available.`;
+      if (found.length > 0) {
+        message = `Connected. ${shown.length} ${shown.length === 1 ? "model" : "models"} available.`;
         show = showSuccess;
       }
+      const hiddenCount = found.length - shown.length;
+      if (hiddenCount > 0) message += ` ${hiddenCount} that can't translate articles ${hiddenCount === 1 ? "is" : "are"} hidden.`;
+      showAllAiModelsButton.hidden = hiddenCount === 0;
     }
   } catch (error) {
     message = (error as Error).message;
@@ -210,6 +220,11 @@ aiServerPresetSelect.addEventListener("change", () => {
 aiServerUrlInput.addEventListener("input", () => showAiModels([], ""));
 aiServerApiKeyInput.addEventListener("change", () => findAiModels(chrome.permissions.contains));
 findAiModelsButton.addEventListener("click", () => findAiModels(chrome.permissions.request));
+showAllAiModelsButton.addEventListener("click", () => {
+  showAiModels(listedAiModels.map(({ id }) => id), aiModelSelect.value);
+  showSuccess(findAiModelsStatus, `Showing all ${listedAiModels.length} models.`);
+  aiModelSelect.focus();
+});
 addAiModelButton.addEventListener("click", () => showForm());
 cancelButton.addEventListener("click", showSavedAiModels);
 

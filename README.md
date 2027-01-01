@@ -42,7 +42,7 @@ Finding the article's text doesn't work on every page. Tables, videos and intera
 
 Click the Doublet icon, then Settings. Doublet works with OpenAI, a local Ollama server, OpenRouter, or any other server with an OpenAI-compatible chat completions API. The model needs to support structured output (JSON Schema), which most current ones do.
 
-Pick your server, enter its API key if it needs one, and click Refresh to choose one it offers. The list can include models that don't do chat, such as image or speech models.
+Pick your server, enter its API key if it needs one, and click Refresh to choose one it offers. Doublet hides models that can't translate articles, such as image and speech models. OpenRouter says what each model can do; for other servers Doublet goes by the name, so the list can still include some that don't work. If one you want is missing, click Show all.
 
 You can add several AI models, such as a cheap one and a better one, and give each a name. Doublet translates with the default. To use another one for an article, choose it under Read in Chinese when you click the Doublet icon. The article keeps using it until you choose another. If you've read part of the article already, only the rest is translated with the new choice.
 

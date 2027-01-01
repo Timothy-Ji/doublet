@@ -22,6 +22,28 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
+test("models that can't translate are told apart, without hiding any that can", async () => {
+  const chat = { supported_parameters: ["structured_outputs"], architecture: { output_modalities: ["text"] }, endpoints: ["/api/v1/chat/completions"] };
+  const canTranslate = {
+    "gemma4:12b": {},
+    "gpt-5-mini": {},
+    "maker/image-reader": chat,
+    "maker/unlisted-endpoints": { ...chat, endpoints: null },
+  };
+  const cannot = {
+    "gpt-image-1": {},
+    "nomic-embed-text": {},
+    "gpt-4o-mini-tts": {},
+    "maker/painter": { ...chat, architecture: { output_modalities: ["image", "text"] } },
+    "maker/no-json": { ...chat, supported_parameters: ["temperature"] },
+    "maker/chat:batch": { ...chat, endpoints: ["/api/v1/batches"] },
+  };
+  const data = Object.entries({ ...canTranslate, ...cannot }).map(([id, details]) => ({ id, ...details }));
+  fakeServer(200, JSON.stringify({ data }));
+  const usable = (await listAiModels(ollama)).filter((model) => model.canTranslate).map(({ id }) => id);
+  expect(usable.sort()).toEqual(Object.keys(canTranslate).sort());
+});
+
 test("sends the API key", async () => {
   const requests = fakeServer(200, reply);
   await requestAiReply({ ...ollama, aiServerApiKey: "secret" }, messages, { task: "write", skipReasoning: false, replyFields });
