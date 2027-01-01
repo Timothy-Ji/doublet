@@ -1,15 +1,12 @@
-import { extractArticle, keepTranslations, loadArticle, saveArticle, type Article } from "./article";
-import { articleLink, loadLatestArticles, siteName, translatedShare } from "./article-links";
+import { extractArticle, keepTranslations, loadArticle, loadArticles, saveArticle } from "./article";
+import { loadSavedWordKeys } from "./saved-words";
 import { loadSettings } from "./settings";
 import { showError, showStatus } from "./status";
 
-const pageSection = document.querySelector<HTMLElement>("#page")!;
-const pageTitle = document.querySelector("#page-title")!;
-const pageDetails = document.querySelector("#page-details")!;
 const readArticleButton = document.querySelector<HTMLButtonElement>("#read-article")!;
 const status = document.querySelector("#status")!;
-const latestSection = document.querySelector<HTMLElement>("#latest")!;
-const latestList = document.querySelector("#latest-articles")!;
+const articleCount = document.querySelector("#article-count")!;
+const wordCount = document.querySelector("#word-count")!;
 
 const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
 const tabId = tab.id!;
@@ -21,9 +18,9 @@ async function runInPage<Result>(func: () => Result) {
 }
 
 // Undefined where Chrome doesn't let extensions in, such as its own pages.
-async function findPage() {
+async function findPageUrl() {
   try {
-    return await runInPage(() => ({ url: location.href.split("#")[0], title: document.title }));
+    return await runInPage(() => location.href.split("#")[0]);
   } catch {
     return undefined;
   }
@@ -47,24 +44,6 @@ async function readArticle() {
   await chrome.tabs.create({ url: readerUrl, openerTabId: tabId });
 }
 
-function latestItem(article: Article): HTMLLIElement {
-  const link = articleLink(article);
-  link.target = "_blank";
-  const title = document.createElement("span");
-  title.textContent = link.textContent;
-  // Only the title is in Chinese, not the details below it.
-  title.lang = link.lang;
-  link.removeAttribute("lang");
-  const details = document.createElement("span");
-  details.className = "caption";
-  details.textContent = `${siteName(article)} · ${translatedShare(article)}`;
-  link.replaceChildren(title, details);
-
-  const item = document.createElement("li");
-  item.append(link);
-  return item;
-}
-
 readArticleButton.addEventListener("click", async () => {
   readArticleButton.disabled = true;
   showStatus(status, "");
@@ -76,19 +55,13 @@ readArticleButton.addEventListener("click", async () => {
   readArticleButton.disabled = false;
 });
 
-const [page, articles, settings] = await Promise.all([findPage(), loadLatestArticles(), loadSettings()]);
+const [pageUrl, articles, wordKeys] = await Promise.all([findPageUrl(), loadArticles(), loadSavedWordKeys()]);
 
-if (page) {
-  const saved = articles.find(({ url, language }) => url === page.url && language === settings.learningLanguage);
-  const site = siteName(page);
-  pageTitle.textContent = page.title || page.url;
-  pageDetails.textContent = saved ? `${site} · ${translatedShare(saved)}` : site;
-  if (saved) readArticleButton.textContent = "Continue in Chinese";
-  pageSection.hidden = false;
+if (pageUrl) {
+  if (articles.some(({ url }) => url === pageUrl)) readArticleButton.textContent = "Continue in Chinese";
+  readArticleButton.hidden = false;
 } else {
-  showStatus(status, "To read in Chinese, open an English article and click the Doublet icon there.");
+  showStatus(status, "Open an English article to read it in Chinese.");
 }
-
-const latest = articles.filter(({ url }) => url !== page?.url).slice(0, 3);
-latestList.replaceChildren(...latest.map(latestItem));
-latestSection.hidden = latest.length === 0;
+articleCount.textContent = String(articles.length || "");
+wordCount.textContent = String(wordKeys.size || "");

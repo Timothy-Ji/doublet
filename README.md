@@ -30,7 +30,7 @@ Open an article in English, click the Doublet icon, then click Read in Chinese. 
 
 Doublet translates a little ahead of where you're reading, one paragraph per request, so you don't pay for the rest of an article you leave. Each request sends that paragraph, the one before it and the title to your AI server, so don't use Doublet on private pages.
 
-Doublet keeps every article you open, with its translation and your place in it, on this computer. Click Articles while reading to switch to another one or remove one, or click the Doublet icon for the latest ones and a link to them all. If the site has changed an article since, clicking Continue in Chinese there translates only what's new.
+Doublet keeps every article you open, with its translation and your place in it, on this computer. Click Articles while reading to switch to another one or remove one, or click the Doublet icon, then Articles, to see them all. If the site has changed an article since, clicking Continue in Chinese there translates only what's new.
 
 Above the title, and on the Articles page, you can see which AI model translated the article and when. If you changed models partway through, it lists each one.
 
