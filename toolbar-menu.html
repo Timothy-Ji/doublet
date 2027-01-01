@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Doublet</title>
+    <script src="/theme.js"></script>
+    <link rel="stylesheet" href="/src/style.css" />
+    <style>
+      html {
+        scrollbar-gutter: auto;
+      }
+      body {
+        display: grid;
+        gap: 1rem;
+        /* Lets long titles be cut off instead of widening the menu. */
+        grid-template-columns: minmax(0, 1fr);
+        box-sizing: border-box;
+        /* Chrome makes the menu as wide as this. */
+        width: 20rem;
+        overflow-wrap: anywhere;
+      }
+      #page-title {
+        display: -webkit-box;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
+        overflow: hidden;
+        font-size: 1rem;
+      }
+      .caption {
+        font-size: 0.8125rem;
+        color: var(--quiet-text);
+      }
+      #read-article {
+        justify-content: center;
+        width: 100%;
+        margin-top: 0.75rem;
+      }
+      #page:not([hidden]) + #status:not(:empty) {
+        margin-top: 0.75rem;
+      }
+      #latest-heading {
+        margin-bottom: 0.25rem;
+        font-size: 0.8125rem;
+      }
+      ul {
+        /* Lines up the text with the rest, while the hover color reaches past it. */
+        margin: 0 -0.5rem;
+        padding: 0;
+        list-style: none;
+      }
+      li a {
+        display: block;
+        padding: 0.25rem 0.5rem;
+        border-radius: 0.5rem;
+        color: inherit;
+        text-decoration: none;
+      }
+      li a:hover {
+        background: var(--box);
+      }
+      li a > * {
+        display: block;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      nav {
+        display: flex;
+        gap: 1rem;
+        padding-top: 0.75rem;
+        border-top: 1px solid var(--border);
+      }
+      nav a {
+        color: var(--quiet-text);
+        text-decoration: none;
+      }
+      nav a:hover {
+        color: var(--text);
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <div id="page" hidden>
+        <h1 id="page-title"></h1>
+        <p id="page-details" class="caption"></p>
+        <button id="read-article" class="primary icon book">Read in Chinese</button>
+      </div>
+      <p id="status" role="status"></p>
+    </main>
+    <section id="latest" aria-labelledby="latest-heading" hidden>
+      <h2 id="latest-heading">Latest articles</h2>
+      <ul id="latest-articles"></ul>
+    </section>
+    <nav>
+      <a href="articles.html" target="_blank">Articles</a>
+      <a href="words.html" target="_blank">Words</a>
+      <a href="options.html" target="_blank">Settings</a>
+    </nav>
+    <script type="module" src="/src/toolbar-menu.ts"></script>
+  </body>
+</html>

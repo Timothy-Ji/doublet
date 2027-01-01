@@ -59,7 +59,7 @@ Use this scale for gaps and padding: `0.25`, `0.5`, `0.75`, `1`, `1.5`, `2rem`.
 
 ## Layout
 
-- Align everything left. The side panel is a single column.
+- Align everything left, except the label of a button as wide as its menu.
 - Full pages are up to `72rem` wide, with sections in two columns when there is `56rem` or more.
 - A page for reading gives three fifths of the width to the text. The rest is for help with it, such as the original, level with what it explains and without a box, so opening it rarely moves the text. Its controls show only when pointed at.
 - Keep English paragraphs to a maximum width of `36rem`. Large Chinese text can be wider, up to about 30 characters a line.
@@ -94,7 +94,7 @@ Disabled buttons are at 50% opacity.
 
 **Fields:** full width, with a `--control-border` outline. The label goes above in bold, and hints go below in `--text`. A text box in use has a `1px` accent edge.
 
-**Sections:** a `--border` outline with `1rem` padding, to separate topics on a full page. The side panel is too narrow for them.
+**Sections:** a `--border` outline with `1rem` padding, to separate topics on a full page.
 
 **Page links:** plain text in a row, `--quiet-text`, with the current one in bold `--text` and an accent underline.
 
@@ -121,6 +121,8 @@ Disabled buttons are at 50% opacity.
 **Sidebar:** a list for switching between pages. It slides out along the left edge, under a top bar as wide as the window. From `64rem` it sits beside the page and stays open; below that it covers the page and closes after a choice. The current page is bold on `--box`.
 
 **Dialogs:** only to confirm something that can't be undone. At most `26rem` wide with `1.5rem` padding, over a dimmed page. The heading asks the question, the text says what will be lost, and the main button names the action. Cancel has the focus, and Escape or a click outside also cancels.
+
+**Toolbar menu:** opens under the Doublet icon in Chrome's toolbar, `20rem` wide. The current page comes first, with the primary button as wide as the menu. Below are up to three other latest articles, each a title on one line over a caption, with `--box` on hover. Links to the full pages are at the bottom, under a divider.
 
 **Menus of settings:** a popup below its button, with a bold label over each choice and switches as wide as the menu. Changes apply at once, and the menu stays open so they can be compared.
 

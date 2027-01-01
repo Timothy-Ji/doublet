@@ -19,7 +19,7 @@ After rebuilding, click the reload button on Doublet's card in `chrome://extensi
 
 ## Read an article
 
-Open an article in English, click the Doublet icon, then click Read in Chinese in the side panel. A new tab opens with the article translated in full, without the site's menus and ads. Pictures keep their place, with translated captions, and code is shown unchanged.
+Open an article in English, click the Doublet icon, then click Read in Chinese. A new tab opens with the article translated in full, without the site's menus and ads. Pictures keep their place, with translated captions, and code is shown unchanged.
 
 - Click a word for its pinyin and meaning. In this article, at the top of the popup, shows what the phrase around it means here. The AI writes the phrase's English, so it can be wrong now and then.
 - Click Reading at the top to show the pinyin for the whole article, change the text size, choose a light or dark theme, or choose the voice for listening and its speed. Doublet remembers your choices. The same choices are in Settings, and the theme applies to all of Doublet.
@@ -30,7 +30,7 @@ Open an article in English, click the Doublet icon, then click Read in Chinese i
 
 Doublet translates a little ahead of where you're reading, one paragraph per request, so you don't pay for the rest of an article you leave. Each request sends that paragraph, the one before it and the title to your AI server, so don't use Doublet on private pages.
 
-Doublet keeps every article you open, with its translation and your place in it, on this computer. Click Articles while reading to switch to another one or remove one, or Your articles in the side panel to see them all. If the site has changed an article since, clicking Read in Chinese there again translates only what's new.
+Doublet keeps every article you open, with its translation and your place in it, on this computer. Click Articles while reading to switch to another one or remove one, or click the Doublet icon for the latest ones and a link to them all. If the site has changed an article since, clicking Continue in Chinese there translates only what's new.
 
 Above the title, and on the Articles page, you can see which AI model translated the article and when. If you changed models partway through, it lists each one.
 
@@ -38,7 +38,7 @@ Finding the article's text doesn't work on every page. Tables, videos and intera
 
 ## Connect an AI model
 
-Click the Doublet icon, then Settings in the side panel. Doublet works with OpenAI, a local Ollama server, OpenRouter, or any other server with an OpenAI-compatible chat completions API. The model needs to support structured output (JSON Schema), which most current ones do.
+Click the Doublet icon, then Settings. Doublet works with OpenAI, a local Ollama server, OpenRouter, or any other server with an OpenAI-compatible chat completions API. The model needs to support structured output (JSON Schema), which most current ones do.
 
 Pick your server, enter its API key if it needs one, and click Refresh to choose one it offers. The list can include models that don't do chat, such as image or speech models.
 

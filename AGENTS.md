@@ -3,8 +3,7 @@
 A Chrome extension for learning Chinese by reading English articles in it, written in TypeScript and built with Vite. See `README.md` for setup and usage. Follow `DESIGN.md` for visual styling.
 
 - `public/manifest.json`: the extension manifest, copied into `dist/` as is
-- `src/background.ts`: opens the side panel when the toolbar icon is clicked
-- `sidepanel.html` and `src/sidepanel.ts`: the side panel, which opens an article for reading
+- `toolbar-menu.html` and `src/toolbar-menu.ts`: the menu under the toolbar icon, which opens an article for reading
 - `reader.html` and `src/reader.ts`: the reading page, which translates a whole article as the reader goes
 - `src/article.ts`: finds the text of an article in a page, and keeps it with its translation until the reader removes it
 - `src/translate.ts`: the AI prompt for translating one part of an article

@@ -13,7 +13,7 @@ export function articleLink({ url, language, parts: [title] }: Article): HTMLAnc
   return link;
 }
 
-export function siteName({ url }: Article): string {
+export function siteName({ url }: Pick<Article, "url">): string {
   return new URL(url).hostname.replace(/^www\./, "");
 }
 
