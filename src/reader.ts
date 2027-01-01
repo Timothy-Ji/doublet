@@ -24,7 +24,7 @@ import { findAiModel, loadSettings, showAiModelChoices } from "./settings";
 import { connectDisplayChoices } from "./display-choices";
 import { showError, showStatus, showWorking } from "./status";
 import { translatePart, translateToEnglish } from "./translate";
-import { addWords, fadeIn, keepWordOpen } from "./words";
+import { addWords, fadeIn, hideWordMeaning, keepWordOpen } from "./words";
 
 const originalArticleLink = document.querySelector<HTMLAnchorElement>("#original-article")!;
 const displayForm = document.querySelector<HTMLFormElement>("#display")!;
@@ -128,30 +128,43 @@ const addingEnglish = new Map<ArticlePart, Promise<void>>();
 // For an article that was already in Chinese. It can be asked for in a word's popup and with Show English at once,
 // which should be one request.
 function addEnglish(article: Article, part: ArticlePart): Promise<void> {
-  const adding = addingEnglish.get(part) ?? requestEnglish(article, part).finally(() => addingEnglish.delete(part));
+  const adding = addingEnglish.get(part) ?? requestEnglish(article, part, article.aiModelId).finally(() => addingEnglish.delete(part));
   addingEnglish.set(part, adding);
   return adding;
 }
 
-async function requestEnglish(article: Article, part: ArticlePart) {
-  const aiModel = findAiModel(await loadSettings(), article.aiModelId);
+async function requestEnglish(article: Article, part: ArticlePart, aiModelId?: string) {
+  const aiModel = findAiModel(await loadSettings(), aiModelId);
   const translation = await translateToEnglish(aiModel, article.language, part, article.parts[0].text, partBefore(article, part));
   part.translation = { text: part.text, ...translation, aiModel: aiModel.aiModel, translatedAt: Date.now() };
-  showDetails(article);
+  await replaceTranslation(article, part);
+}
 
+async function requestChinese(article: Article, part: ArticlePart, aiModelId?: string) {
+  const aiModel = findAiModel(await loadSettings(), aiModelId);
+  const translation = await translatePart(aiModel, article.language, part, article.parts[0].text, partBefore(article, part));
+  part.translation = { ...translation, aiModel: aiModel.aiModel, translatedAt: Date.now() };
+  // The popup's word may not be in the new translation.
+  hideWordMeaning();
+  await replaceTranslation(article, part);
+}
+
+// Shows a part's new translation in place of what it had, with its original or English still open if it was.
+async function replaceTranslation(article: Article, part: ArticlePart) {
+  showDetails(article);
   const partElement = articleElement.children[article.parts.indexOf(part)];
   // By its place, because its class is another one while it shows progress or an error.
   const original = partElement.querySelector<HTMLElement>(".show-original + p")!;
-  original.textContent = translation.english;
-  addTranslator(part, original);
-  labelEnglishButton(part, partElement.querySelector(".show-original")!);
+  original.textContent = part.translation!.english ?? part.text;
+  addTranslator(article, part, original);
+  if (article.isChinese) labelEnglishButton(part, partElement.querySelector(".show-original")!);
   original.className = "original";
-  // Again, now with the meanings of its phrases.
   const chinese = partElement.querySelector<HTMLElement>(".chinese")!;
   keepWordOpen(chinese, () => {
     showChinese(article, part, chinese);
     notes?.showNotes(article.parts.indexOf(part), chinese);
   });
+  if (part.kind === "title") document.title = part.translation!.text;
   await saveArticle(article).catch((error) => console.error("Could not save the translation.", error));
 }
 
@@ -216,7 +229,7 @@ function showPart(article: Article, part: ArticlePart, partElement: HTMLElement)
   const original = originalText(part);
   original.hidden = true;
   if (article.isChinese) original.textContent = part.translation.english ?? "";
-  addTranslator(part, original);
+  addTranslator(article, part, original);
   const showOriginalButton = document.createElement("button");
   showOriginalButton.className = "quiet show-original";
   showOriginalButton.textContent = "Show original";
@@ -331,13 +344,46 @@ function originalText(part: ArticlePart): HTMLElement {
 }
 
 // Under the text that shows whether the translation is right, because an article can be translated by several models.
-function addTranslator({ translation }: ArticlePart, original: HTMLElement) {
-  if (!translation?.aiModel || !translation.translatedAt) return;
+function addTranslator(article: Article, part: ArticlePart, original: HTMLElement) {
+  const { aiModel, translatedAt, english } = part.translation!;
+  if (article.isChinese && !english) return;
   const translator = document.createElement("span");
   translator.className = "translator";
-  const date = new Date(translation.translatedAt).toLocaleDateString(undefined, { dateStyle: "medium" });
-  translator.textContent = `${translation.aiModel} · ${date}`;
+  if (aiModel && translatedAt) {
+    const date = new Date(translatedAt).toLocaleDateString(undefined, { dateStyle: "medium" });
+    translator.append(`${aiModel} · ${date} · `);
+  }
+  const againButton = document.createElement("button");
+  againButton.className = "quiet";
+  againButton.textContent = "Translate again";
+  const status = document.createElement("span");
+  status.role = "status";
+  againButton.addEventListener("click", () => translatePartAgain(article, part, againButton, status));
+  translator.append(againButton, status);
   original.append(translator);
+}
+
+// Until this succeeds, the part keeps the translation it has.
+async function translatePartAgain(article: Article, part: ArticlePart, button: HTMLButtonElement, status: HTMLElement) {
+  const settings = await loadSettings();
+  let aiModelId = article.aiModelId;
+  if (settings.aiModels.length > 1) {
+    const select = document.createElement("select");
+    showAiModelChoices(select, settings, aiModelId);
+    const choice = document.createElement("label");
+    choice.append("Translate with", select);
+    const warning = "This replaces only this paragraph's translation. The rest of the article keeps its AI model.";
+    if (!(await confirmAction("Translate this paragraph again?", part.text, warning, "Translate again", choice))) return;
+    aiModelId = select.value || undefined;
+  }
+  button.disabled = true;
+  showWorking(status, "Translating…");
+  try {
+    await (article.isChinese ? requestEnglish : requestChinese)(article, part, aiModelId);
+  } catch (error) {
+    showError(status, (error as Error).message);
+    button.disabled = false;
+  }
 }
 
 function markSavedWords(container: HTMLElement) {
