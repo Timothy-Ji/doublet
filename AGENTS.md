@@ -2,12 +2,9 @@
 
 A Chrome extension for learning Chinese by reading English articles in it, written in TypeScript and built with Vite. See `README.md` for setup and usage. Follow `DESIGN.md` for visual styling.
 
-Sentence practice, which swaps sentences inside an article and checks the reader's answers, is hidden for now but still works. The Find sentences button and the "Swap with Doublet" right-click menu were its only ways in.
-
 - `public/manifest.json`: the extension manifest, copied into `dist/` as is
-- `src/background.ts`: opens the side panel when the toolbar icon is clicked, or for sentence practice
-- `sidepanel.html` and `src/sidepanel.ts`: the side panel, which opens an article for reading and runs sentence practice
-- `src/page.ts`: the functions Chrome runs inside the article
+- `src/background.ts`: opens the side panel when the toolbar icon is clicked
+- `sidepanel.html` and `src/sidepanel.ts`: the side panel, which opens an article for reading
 - `reader.html` and `src/reader.ts`: the reading page, which translates a whole article as the reader goes
 - `src/article.ts`: finds the text of an article in a page, and keeps it with its translation until the reader removes it
 - `src/translate.ts`: the AI prompt for translating one part of an article
@@ -19,11 +16,9 @@ Sentence practice, which swaps sentences inside an article and checks the reader
 - `src/note-cards.ts`: shows, adds and edits notes on the reading page
 - `src/saved-words.ts`: saves words with the sentence they were found in, apart from their article
 - `src/bookmark-button.ts`: the button that saves or removes a word
-- `src/exercise.ts`: the AI prompts for writing an exercise and reviewing an answer
 - `src/token-usage.ts`: counts the tokens each AI request uses, and keeps a list of recent requests
 - `src/dictionary.ts`: looks up the pinyin and meanings of a sentence's words, and splits it itself where the AI's word list is unusable
 - `public/cedict.txt`: the CC-CEDICT dictionary, kept unmodified (10 MB, so don't read it whole)
-- `src/panel-request.ts`: the message from the background script to the side panel
 - `articles.html` and `src/articles.ts`: the list of kept articles
 - `words.html` and `src/words-page.ts`: the list of saved words
 - `src/article-sidebar.ts`: the reading page's sidebar, for switching between kept articles
@@ -37,7 +32,7 @@ Sentence practice, which swaps sentences inside an article and checks the reader
 - `src/display-choices.ts`: remembers the pinyin, text size, theme and voice choices, which the reading page and Settings share
 - `src/style.css`: the colors and basic styles every screen shares
 - `src/status.ts`: shows status messages, progress and errors
-- `src/pinyin.svg`: the pinyin icon; the other icons come from the `lucide-static` package
+- `src/bookmark-filled.svg`: the icon of a saved word; the other icons come from the `lucide-static` package
 - `src/settings.ts`: loads and saves the settings in `chrome.storage.local`
 - `src/ai.ts`: the only place that calls the AI provider
 

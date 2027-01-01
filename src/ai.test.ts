@@ -47,6 +47,12 @@ test("passes on the server's explanation of a failure", async () => {
   await expect(requestAiReply(ollama, messages, { task: "write", skipReasoning: false, replyFields })).rejects.toThrow("model 'x' not found");
 });
 
+test("reads a reply wrapped in a code fence", async () => {
+  const content = 'Here you go:\n```json\n{"greeting":"Hello"}\n```';
+  fakeServer(200, JSON.stringify({ choices: [{ message: { content } }] }));
+  expect(await requestAiReply(ollama, messages, { task: "read", skipReasoning: true, replyFields })).toEqual({ greeting: "Hello" });
+});
+
 test("rejects a successful response that isn't a chat reply", async () => {
   fakeServer(200, "<html></html>");
   await expect(requestAiReply(ollama, messages, { task: "write", skipReasoning: false, replyFields })).rejects.toThrow();

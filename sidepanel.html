@@ -5,142 +5,25 @@
     <title>Doublet</title>
     <script src="/theme.js"></script>
     <link rel="stylesheet" href="/src/style.css" />
-    <link rel="stylesheet" href="/src/words.css" />
     <style>
-      #exercise {
-        display: grid;
-        gap: 1rem;
-        margin-bottom: 1.5rem;
-        padding-bottom: 1.5rem;
-        border-bottom: 1px solid var(--border);
-      }
-      #translation {
-        font-size: 1.5rem;
-        line-height: 1.9;
-      }
-      /* The underlines show that words can be clicked, and the gaps show where each one ends. */
-      #translation .word {
-        margin-inline: 0.125rem;
-        border-bottom: 2px solid var(--border);
-      }
-      /* Hidden pinyin keeps its space, so showing it doesn't move the sentence. */
-      rt {
-        visibility: hidden;
-      }
-      .show-pinyin rt {
-        visibility: visible;
-      }
-      #toggle-pinyin,
-      #try-again {
-        justify-self: start;
-      }
-      .actions {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 0.5rem;
-        margin-top: 0.5rem;
-      }
-      #review {
-        display: grid;
-        gap: 0.75rem;
-      }
-      #sentence-parts {
-        display: grid;
-        gap: 0.25rem;
-        margin: 0;
-        padding: 0;
-        list-style: none;
-      }
-      #verdict[data-verdict="Correct"] {
-        --icon: url("lucide-static/icons/circle-check.svg");
-        --icon-color: var(--correct);
-      }
-      #verdict[data-verdict="Mostly correct"] {
-        --icon: url("lucide-static/icons/circle-check.svg");
-        --icon-color: var(--mostly-correct);
-      }
-      #verdict[data-verdict="Partly correct"] {
-        --icon: url("lucide-static/icons/contrast.svg");
-        --icon-color: var(--partly-correct);
-      }
-      #verdict[data-verdict="Not quite"] {
-        --icon: url("lucide-static/icons/circle-x.svg");
-        --icon-color: var(--not-quite);
-      }
-      #verdict::before {
-        color: var(--icon-color);
-      }
-      /* Screen readers say the text after the slash. Chrome skips it if there is no character before it, so that is a zero-width space. */
-      #sentence-parts .understood::before {
-        content: "\200b" / "Understood:";
-        --icon: url("lucide-static/icons/check.svg");
-        color: var(--good);
-      }
-      #sentence-parts .missed::before {
-        content: "\200b" / "Missed:";
-        --icon: url("lucide-static/icons/x.svg");
-        color: var(--missed);
-      }
-      #original-sentence {
-        padding: 0.75rem;
-        border-radius: 0.5rem;
-        background: var(--box);
-      }
-      #writing-status {
+      #page-status {
         margin-bottom: 0.75rem;
       }
       footer {
         margin-top: 2rem;
         font-size: 0.8125rem;
-        color: var(--quiet-text);
       }
       footer button {
         margin-bottom: 0.5rem;
       }
-      footer a {
-        color: inherit;
-      }
     </style>
   </head>
   <body>
-    <section id="exercise" hidden>
-      <p id="translation"></p>
-      <div id="word-meaning" role="status" popover="manual"></div>
-      <button id="toggle-pinyin" class="quiet icon pinyin">Show pinyin</button>
-      <p id="dictionary-error" class="error" hidden>
-        Pinyin and word meanings aren't available because the dictionary didn't load. Close and reopen this panel to try again.
-      </p>
-      <form id="answer-form">
-        <label for="answer">What does it mean in English?</label>
-        <textarea id="answer" rows="2"></textarea>
-        <div class="actions">
-          <button id="check-answer" class="primary">Check my answer</button>
-          <button id="show-answer" type="button" class="icon lightbulb">Show answer</button>
-        </div>
-      </form>
-      <p id="review-status" role="status"></p>
-      <div id="review" hidden>
-        <h2 id="verdict" class="icon"></h2>
-        <p>You wrote: <span id="reviewed-answer"></span></p>
-        <ul id="sentence-parts"></ul>
-        <p id="explanation"></p>
-      </div>
-      <p id="original-sentence" hidden></p>
-      <button id="try-again" class="icon rotate" hidden>Try again</button>
-    </section>
-    <p id="writing-status" role="status"></p>
-    <div class="actions">
-      <!-- Sentence practice is hidden for now. -->
-      <button id="find-sentences" class="primary icon search" hidden>Find sentences</button>
-      <button id="read-article" class="primary icon book" hidden>Read in Chinese</button>
-    </div>
+    <p id="page-status" role="status"></p>
+    <button id="read-article" class="primary icon book" hidden>Read in Chinese</button>
     <footer>
       <button id="open-articles" class="quiet icon library">Your articles</button>
       <button id="open-settings" class="quiet icon settings">Settings</button>
-      <p hidden>
-        Pinyin and word meanings: <a href="https://cc-cedict.org/" target="_blank">CC-CEDICT</a>,
-        <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank">CC BY-SA 4.0</a>
-      </p>
     </footer>
     <script type="module" src="/src/sidepanel.ts"></script>
   </body>

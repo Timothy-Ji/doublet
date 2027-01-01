@@ -1,28 +1,9 @@
-import type { Exercise } from "./exercise";
-import type { PanelRequest } from "./panel-request";
-
-function openPanel(panelRequest: PanelRequest) {
-  const { tabId } = panelRequest;
+chrome.action.onClicked.addListener((tab) => {
+  const tabId = tab.id!;
   // Each tab gets its own panel, which Chrome hides and brings back as the reader switches tabs.
   // Chrome only opens the panel right after a click, so don't wait for anything first.
   chrome.sidePanel.setOptions({ tabId, path: `sidepanel.html?tabId=${tabId}`, enabled: true });
   chrome.sidePanel.open({ tabId });
-  chrome.storage.session.set({ panelRequest });
-}
-
-chrome.action.onClicked.addListener((tab) => {
-  openPanel({ action: "open", tabId: tab.id! });
-});
-
-chrome.runtime.onInstalled.addListener(() => {
-  // Sentence practice is hidden for now. An older version may have added its menu item.
-  chrome.contextMenus.removeAll();
-});
-
-chrome.contextMenus.onClicked.addListener((_info, tab) => {
-  openPanel({ action: "swap", tabId: tab!.id! });
-});
-
-chrome.runtime.onMessage.addListener((exercise: Exercise, sender) => {
-  openPanel({ action: "practice", tabId: sender.tab!.id!, exercise });
+  // Passed through session storage because the side panel may still be opening when the click happens.
+  chrome.storage.session.set({ clickedTabId: tabId });
 });

@@ -75,7 +75,6 @@ export function extractArticle(html: string, url: string): ArticlePart[] {
   const base = page.createElement("base");
   base.href = new URL(page.querySelector("base")?.getAttribute("href") ?? "", url).href;
   page.head.prepend(base);
-  for (const swapped of page.querySelectorAll<HTMLElement>("[data-doublet]")) swapped.replaceWith(swapped.dataset.doublet!);
   const heading = tidy(page.querySelector("h1")?.textContent ?? "");
   keepMainArticle(page);
   joinSplitText(page);

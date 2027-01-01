@@ -19,11 +19,7 @@ Use color names, not raw values, so light and dark mode stay in step.
 | `--button` | `#f9d3c3` | `#5c3526` | Primary button |
 | `--button-text` | `#7c2d12` | `#ffd0bf` | Primary button text |
 | `--good` | `#15803d` | `#6cd08d` | Success |
-| `--missed` | `#b91c1c` | `#ff8f85` | Mistakes, errors |
-| `--correct` | `#1f9348` | same | Result icons, best to worst |
-| `--mostly-correct` | `#6b8e14` | same | |
-| `--partly-correct` | `#b07d0c` | same | |
-| `--not-quite` | `#cf4a68` | same | |
+| `--missed` | `#b91c1c` | `#ff8f85` | Errors |
 | `--listening` | `#6366f1` | same | Text being read aloud |
 | `--note` | `#facc15` | `#eab308` | Fill of a chosen note |
 | `--note-line` | `#b7860b` | `#eab308` | Text with a note |
@@ -82,7 +78,7 @@ Use this scale for gaps and padding: `0.25`, `0.5`, `0.75`, `1`, `1.5`, `2rem`.
 - Use an icon for an action, a result or a state, not for decoration.
 - Put it before a text label. Only small actions right next to what they act on, such as in the selection menu, are an icon alone. Those show their name when pointed at, have it for screen readers, and are at least 28 px wide and tall.
 - Icons are thin, rounded outlines from [Lucide](https://lucide.dev). Draw missing ones on the same 24 px grid with a 2 px line.
-- They are `1rem`, or the size of the heading they sit in, in the color of their text. Results have their own colors.
+- They are `1rem`, or the size of the heading they sit in, in the color of their text.
 
 ## Components
 
@@ -140,8 +136,6 @@ Disabled buttons are at 50% opacity.
 | Selected text | The system's selection color |
 
 Fills are mixed with `--background`, not see-through, so one covers another instead of making a third color. From top to bottom: selected text, the word being spoken, the word looked up or pointed at, the sentence around the spoken word, the phrase, then the chosen note.
-
-**Results in an article:** a light tint and an underline, on a scale from green through yellow to rose, so progress shows at a glance. Gray means there is no result. Something new has only an accent underline.
 
 **Status:** `--text` for progress and instructions, with a spinner while something is loading. `--missed` with a warning icon for errors. All are placed near what they relate to.
 

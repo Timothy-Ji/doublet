@@ -14,11 +14,6 @@
   --button-text: light-dark(#7c2d12, #ffd0bf);
   --good: light-dark(#15803d, #6cd08d);
   --missed: light-dark(#b91c1c, #ff8f85);
-  /* The same as in page.ts, which can't read these from inside an article. */
-  --correct: #1f9348;
-  --mostly-correct: #6b8e14;
-  --partly-correct: #b07d0c;
-  --not-quite: #cf4a68;
   --listening: #6366f1;
   --note: light-dark(#facc15, #eab308);
   --note-line: light-dark(#b7860b, #eab308);
@@ -265,20 +260,8 @@ button.icon-only,
 .refresh {
   --icon: url("lucide-static/icons/refresh-cw.svg");
 }
-.search {
-  --icon: url("lucide-static/icons/search.svg");
-}
 .book {
   --icon: url("lucide-static/icons/book-open.svg");
-}
-.plus {
-  --icon: url("lucide-static/icons/plus.svg");
-}
-.pinyin {
-  --icon: url("./pinyin.svg");
-}
-.lightbulb {
-  --icon: url("lucide-static/icons/lightbulb.svg");
 }
 .rotate {
   --icon: url("lucide-static/icons/rotate-ccw.svg");

@@ -72,4 +72,4 @@ Simplified Chinese is shown in [Noto Sans SC](https://fonts.google.com/noto/spec
 
 ## Icons
 
-Icons come from [Lucide](https://lucide.dev), through the `lucide-static` package. Its license is copied to `public/lucide-license.txt`, so that it ships with the extension. The pinyin icon is our own.
+Icons come from [Lucide](https://lucide.dev), through the `lucide-static` package. Its license is copied to `public/lucide-license.txt`, so that it ships with the extension.

@@ -1,3 +1,4 @@
+// Only "read" is still used. The others are in usage saved before sentence practice was removed.
 export type AiTask = "choose" | "write" | "check" | "read";
 
 export type TokenUsage = {

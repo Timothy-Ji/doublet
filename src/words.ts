@@ -14,8 +14,8 @@ export function addWords(
   container: HTMLElement,
   words: SentenceWord[],
   language: Settings["learningLanguage"],
-  phrase?: Phrase,
-  bookmark?: Bookmark,
+  phrase: Phrase,
+  bookmark: Bookmark,
 ) {
   let start = 0;
   for (const word of words) {
@@ -40,8 +40,8 @@ function showWord(
   word: SentenceWord,
   start: number,
   language: Settings["learningLanguage"],
-  phrase?: Phrase,
-  bookmark?: Bookmark,
+  phrase: Phrase,
+  bookmark: Bookmark,
 ): HTMLElement | string {
   if (word.entries.length === 0 && word.parts.length === 0) return word.text;
   // Not a real button, because Chrome can't select text in those.
@@ -75,8 +75,8 @@ function showWord(
     if (isOpen) return;
     button.ariaExpanded = "true";
     wordMeaning.replaceChildren(...describeWord(word, language));
-    const bookmarkButton = bookmark?.(word, start) ?? "";
-    if (phrase?.meaning) addPhraseTab(phrase, word, start, button, language, bookmarkButton);
+    const bookmarkButton = bookmark(word, start);
+    if (phrase.meaning) addPhraseTab(phrase, word, start, button, language, bookmarkButton);
     else wordMeaning.prepend(bookmarkButton, listenToWord(word, wordMeaning, button, language));
     wordMeaning.showPopover();
     wordMeaning.scrollTop = 0;
@@ -113,7 +113,7 @@ function addPhraseTab(
   wordStart: number,
   wordButton: HTMLElement,
   language: Settings["learningLanguage"],
-  bookmarkButton: HTMLElement | "",
+  bookmarkButton: HTMLElement,
 ) {
   const wordPart = document.createElement("div");
   wordPart.append(...wordMeaning.childNodes);

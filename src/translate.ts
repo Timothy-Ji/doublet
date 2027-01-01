@@ -1,7 +1,11 @@
 import { objectSchema, requestAiReply } from "./ai";
 import type { ArticlePart, Phrase } from "./article";
-import { languageNames } from "./exercise";
 import type { Settings } from "./settings";
+
+const languageNames = {
+  "zh-Hans": "Simplified Chinese",
+  "zh-Hant": "Traditional Chinese",
+};
 
 // The part before it keeps names and terms the same through the article, and shows who "he" or "it" is.
 export async function translatePart(
