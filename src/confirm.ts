@@ -1,5 +1,5 @@
 // Asks before something that can't be undone. The subject is what it happens to, such as a title.
-export function confirmAction(question: string, subject: string, warning: string, action: string): Promise<boolean> {
+export function confirmAction(question: string, subject: string, warning: string | Node, action: string): Promise<boolean> {
   const dialog = document.createElement("dialog");
   dialog.setAttribute("aria-labelledby", "dialog-heading");
   // Lets a click outside cancel, as Escape does.
@@ -16,7 +16,7 @@ export function confirmAction(question: string, subject: string, warning: string
     </form>`;
   dialog.querySelector("h2")!.textContent = question;
   dialog.querySelector(".subject")!.textContent = subject;
-  dialog.querySelector(".warning")!.textContent = warning;
+  dialog.querySelector(".warning")!.append(warning);
   dialog.querySelector(".primary")!.textContent = action;
   document.body.append(dialog);
   dialog.showModal();

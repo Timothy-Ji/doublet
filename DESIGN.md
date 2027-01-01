@@ -116,7 +116,7 @@ Disabled buttons are at 50% opacity.
 
 **Stop listening:** a button floating at the bottom center of the window while the article is read aloud, so it stays in reach as the page scrolls.
 
-**Notes:** boxes beside the paragraph they're about, or below it without room beside it, in the order of the text. The one the reader points at or clicked has a thicker line and a faint fill on its text, and a clicked one has an outline in the same color too. Edit and Delete show only then. Clicking any part of a word with a note chooses that note, and the shortest one where notes overlap. It stays chosen while a popup is used.
+**Notes:** boxes beside the paragraph they're about, or below it without room beside it, in the order of the text. The one the reader points at or clicked has a thicker line and a faint fill on its text, and a clicked one has an outline in the same color too. Edit and Delete show only then. Clicking any part of a word with a note chooses that note, and the shortest one where notes overlap. It stays chosen while a popup is used. If the text a note is about isn't in the article anymore, the note quotes it at the top in `--quiet-text`, and nothing is marked.
 
 **Sidebar:** a list for switching between pages. It slides out along the left edge, under a top bar as wide as the window. From `64rem` it sits beside the page and stays open; below that it covers the page and closes after a choice. The current page is bold on `--box`.
 

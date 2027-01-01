@@ -26,13 +26,15 @@ Open an article in English, click the Doublet icon, then click Read in Chinese. 
 - Point at a paragraph and click Show original to see its original text.
 - Select some of the Chinese text and click the speaker to hear it in Mandarin. Doublet highlights each sentence as it's read, and with some voices each word. A word's popup has a speaker too, for the word or its phrase. Unless you choose a voice, Doublet uses one from your computer if there is one. Voices marked "online" send the text to their provider, which is Google in Chrome. A word heard on its own can sound different from its pinyin if it has more than one reading.
 - Click the bookmark in a word's popup to save the word with its sentence. Saved words have a dotted line under them in every article. Click Words at the top of the Articles page to see all your saved words. They stay on this computer, even after you remove the article.
-- Select some of the Chinese text and click the note icon to write a note about it. The text stays marked in yellow, with the note and its date beside the paragraph. Point at a note to edit or delete it. If the site has changed the text since, the note moves to the end of the article. Notes stay on this computer, and removing an article deletes them.
+- Select some of the Chinese text and click the note icon to write a note about it. The text stays marked in yellow, with the note and its date beside the paragraph. Point at a note to edit or delete it. If the site has changed the paragraph since, the note moves to the end of the article. Notes stay on this computer, and removing an article deletes them.
 
 Doublet translates a little ahead of where you're reading, one paragraph per request, so you don't pay for the rest of an article you leave. Each request sends that paragraph, the one before it and the title to your AI server, so don't use Doublet on private pages.
 
 Doublet keeps every article you open, with its translation and your place in it, on this computer. Click Articles while reading to switch to another one or remove one, or click the Doublet icon, then Articles, to see them all. If the site has changed an article since, clicking Continue in Chinese there translates only what's new.
 
 Above the title, and on the Articles page, you can see which AI model translated the article and when. If you changed models partway through, it lists each one.
+
+To get a new translation, for example from a better model, choose the model in Settings, then click Translate again above the title. Doublet starts over from the beginning and translates as you read. The old translation is deleted. Notes stay beside their paragraphs: if the new translation has the same words, they stay marked, and if not, the note shows the Chinese it was about. Saved words keep their old sentence.
 
 Finding the article's text doesn't work on every page. Tables, videos and interactive charts are always left out, and some pages lose a picture or a paragraph, or keep a stray line. Pictures load from the original site.
 

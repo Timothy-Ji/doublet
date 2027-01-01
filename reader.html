@@ -239,9 +239,11 @@
           opacity: 0;
         }
       }
-      #changed-notes > div {
-        display: grid;
-        gap: 0.25rem;
+      .lost-quotes {
+        margin-bottom: 0.25rem;
+        color: var(--quiet-text);
+      }
+      #changed-notes .note {
         max-width: 42rem;
       }
       /* The word under the mouse would stand out from the rest of the selection. */
@@ -272,8 +274,8 @@
         /* Model names can be long. */
         overflow-wrap: anywhere;
       }
-      #article-details:empty {
-        display: none;
+      #translate-again {
+        margin-left: 0.5rem;
       }
       #article {
         display: grid;
@@ -442,7 +444,10 @@
           <p id="dictionary-error" class="error" hidden>
             Pinyin and word meanings aren't available because the dictionary didn't load. Refresh this page to try again.
           </p>
-          <p id="article-details"></p>
+          <p id="article-details" hidden>
+            <span></span>
+            <button id="translate-again" class="quiet" hidden>Translate again</button>
+          </p>
           <div id="article"></div>
           <p id="translating-status" role="status"></p>
           <section id="changed-notes" aria-labelledby="changed-notes-heading" hidden>

@@ -1,13 +1,14 @@
 import type { Article } from "./article";
 import { confirmAction } from "./confirm";
 import { textRanges } from "./listen";
-import { deleteNote, findPart, loadNotes, saveNote, type Note } from "./notes";
+import { deleteNote, findPart, findQuote, loadNotes, saveNote, type Note } from "./notes";
 import type { SelectedText } from "./selection-menu";
 import { showError } from "./status";
 import { fadeIn } from "./words";
 
-// The parts are the numbers of the article's parts its places are in, or -1 for text that has changed.
-type ShownNote = { note: Note; parts: number[]; card: HTMLElement; ranges: Range[] };
+// The parts are the numbers of the article's parts its places are in, or -1 for text the site has changed.
+// The lost quotes are the Chinese it was about that isn't in the article anymore.
+type ShownNote = { note: Note; parts: number[]; card: HTMLElement; lostQuotes: HTMLElement; ranges: Range[] };
 
 const changedSection = document.querySelector<HTMLElement>("#changed-notes")!;
 
@@ -16,28 +17,26 @@ export async function connectNotes(article: Article) {
   const chineseByPart: Element[] = [];
   const notes: ShownNote[] = (await loadNotes(article.url)).map((note) => {
     const shownNote = createNote(note, note.places.map((place) => findPart(article.parts, place)));
+    findText(shownNote);
     showText(shownNote);
     return shownNote;
   });
   let clicked: ShownNote | undefined;
   let pointedAt: ShownNote | undefined;
 
-  for (const { note, parts, card } of notes) {
+  for (const { parts, card } of notes) {
     if (parts.some((part) => part !== -1)) continue;
-    const quote = document.createElement("p");
-    quote.className = "quote";
-    quote.lang = note.language ?? article.language;
-    quote.textContent = note.places.map(({ quote }) => quote).join(" … ");
-    const item = document.createElement("div");
-    item.append(quote, card);
-    changedSection.append(item);
+    changedSection.append(card);
     changedSection.hidden = false;
   }
 
   function createNote(note: Note, parts: number[]): ShownNote {
     const card = document.createElement("div");
     card.className = "note";
-    const shownNote = { note, parts, card, ranges: [] };
+    const lostQuotes = document.createElement("p");
+    lostQuotes.className = "lost-quotes";
+    lostQuotes.hidden = true;
+    const shownNote = { note, parts, card, lostQuotes, ranges: [] };
     card.addEventListener("pointerenter", () => {
       pointedAt = shownNote;
       markText();
@@ -56,7 +55,7 @@ export async function connectNotes(article: Article) {
     for (const shownNote of notes) {
       if (!shownNote.parts.includes(part)) continue;
       if (firstPart(shownNote) === part) placeCard(shownNote);
-      findRanges(shownNote);
+      findText(shownNote);
     }
     markText();
   }
@@ -69,7 +68,7 @@ export async function connectNotes(article: Article) {
     });
     const shownNote = createNote({ id: crypto.randomUUID(), text: "", places, language: article.language }, places.map(({ part }) => part));
     notes.push(shownNote);
-    findRanges(shownNote);
+    findText(shownNote);
     placeCard(shownNote);
     showForm(shownNote);
     fadeIn(shownNote.card);
@@ -77,17 +76,35 @@ export async function connectNotes(article: Article) {
 
   // In the order of the text.
   function placeCard({ note, parts, card }: ShownNote) {
-    const start = ({ note, parts }: Pick<ShownNote, "note" | "parts">) => note.places[parts.findIndex((part) => part !== -1)].start;
+    const start = ({ note, parts }: Pick<ShownNote, "note" | "parts">) => {
+      const index = parts.findIndex((part) => part !== -1);
+      const found = findQuote(article.parts[parts[index]].translation!.text, note.places[index]);
+      return found === -1 ? note.places[index].start : found;
+    };
     const container = chineseByPart[firstPart({ parts })!].parentElement!.querySelector(".notes")!;
     const next = [...container.children].find((other) => start(notes.find((shown) => shown.card === other)!) > start({ note, parts }));
     container.insertBefore(card, next ?? null);
   }
 
-  function findRanges(shownNote: ShownNote) {
-    shownNote.ranges = shownNote.note.places.flatMap(({ start, quote }, index) => {
-      const chinese = chineseByPart[shownNote.parts[index]];
-      return chinese ? textRanges(chinese, start, quote.length) : [];
+  // Finds the text to mark, and shows what can't be marked in the note instead.
+  function findText(shownNote: ShownNote) {
+    const { note, parts, lostQuotes } = shownNote;
+    const lost: string[] = [];
+    shownNote.ranges = note.places.flatMap((place, index) => {
+      const part = parts[index];
+      const chinese = chineseByPart[part];
+      // Not translated yet.
+      if (part !== -1 && !chinese) return [];
+      const start = part === -1 ? -1 : findQuote(article.parts[part].translation!.text, place);
+      if (start !== -1) return textRanges(chinese, start, place.quote.length);
+      lost.push(place.quote);
+      return [];
     });
+    const quotes = document.createElement("span");
+    quotes.lang = note.language ?? article.language;
+    quotes.textContent = lost.join(" … ");
+    lostQuotes.replaceChildren("About earlier text: ", quotes);
+    lostQuotes.hidden = lost.length === 0;
   }
 
   function showText(shownNote: ShownNote) {
@@ -123,7 +140,7 @@ export async function connectNotes(article: Article) {
     const textRow = document.createElement("div");
     textRow.className = "note-text";
     textRow.append(text, actions);
-    card.replaceChildren(textRow, noteTime(note), problem);
+    card.replaceChildren(shownNote.lostQuotes, textRow, noteTime(note), problem);
   }
 
   function showForm(shownNote: ShownNote) {
@@ -170,18 +187,14 @@ export async function connectNotes(article: Article) {
       if (note.text) showText(shownNote);
       else remove(shownNote);
     });
-    card.replaceChildren(form);
+    card.replaceChildren(shownNote.lostQuotes, form);
     textBox.focus();
   }
 
   function remove(shownNote: ShownNote) {
     notes.splice(notes.indexOf(shownNote), 1);
-    const item = shownNote.card.parentElement!;
     shownNote.card.remove();
-    if (item.parentElement === changedSection) {
-      item.remove();
-      changedSection.hidden = !changedSection.querySelector(".note");
-    }
+    changedSection.hidden = !changedSection.querySelector(".note");
     if (pointedAt === shownNote) pointedAt = undefined;
     if (clicked === shownNote) clicked = undefined;
     markText();

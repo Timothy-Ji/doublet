@@ -1,12 +1,22 @@
-import { loadArticle, onArticleRemoved, saveArticle, type Article, type ArticlePart, type Picture } from "./article";
+import {
+  loadArticle,
+  onArticleRemoved,
+  onTranslationsRemoved,
+  removeTranslations,
+  saveArticle,
+  type Article,
+  type ArticlePart,
+  type Picture,
+} from "./article";
 import { addedOn, articleLink, siteName, translatedBy } from "./article-links";
 import "./article-sidebar";
 import { bookmarkButton } from "./bookmark-button";
+import { confirmAction } from "./confirm";
 import { loadDictionary, lookUpSentence } from "./dictionary";
 import { connectSelectionMenu } from "./selection-menu";
 import { connectNotes } from "./note-cards";
 import { textRanges } from "./listen";
-import { findPart, type NotePlace } from "./notes";
+import { findPart, findQuote, type NotePlace } from "./notes";
 import { loadSavedWord, loadSavedWordKeys, onSavedWordsChanged, sentenceAt } from "./saved-words";
 import { loadSettings } from "./settings";
 import { connectDisplayChoices } from "./display-choices";
@@ -19,6 +29,7 @@ const displayForm = document.querySelector<HTMLFormElement>("#display")!;
 const pinyinChoice = document.querySelector<HTMLElement>("#pinyin-choice")!;
 const dictionaryError = document.querySelector<HTMLElement>("#dictionary-error")!;
 const articleDetails = document.querySelector<HTMLElement>("#article-details")!;
+const translateAgainButton = document.querySelector<HTMLButtonElement>("#translate-again")!;
 const articleElement = document.querySelector<HTMLElement>("#article")!;
 const translatingStatus = document.querySelector("#translating-status")!;
 
@@ -103,7 +114,23 @@ async function translate(article: Article, part: ArticlePart, partElement: HTMLE
 }
 
 function showDetails(article: Article) {
-  articleDetails.textContent = [siteName(article), addedOn(article), ...translatedBy(article)].join(" · ");
+  const translators = translatedBy(article);
+  articleDetails.querySelector("span")!.textContent = [siteName(article), addedOn(article), ...translators].join(" · ");
+  articleDetails.hidden = false;
+  translateAgainButton.hidden = translators.length === 0;
+}
+
+async function translateAgain(article: Article) {
+  const { aiModel } = await loadSettings();
+  const model = document.createElement("strong");
+  model.textContent = aiModel;
+  const warning = document.createDocumentFragment();
+  warning.append(
+    model,
+    " will translate it from the start as you read, replacing this translation. You can choose another model in Settings first. Notes stay beside their paragraphs, with the Chinese they were about if the new translation words it differently.",
+  );
+  const title = articleLink(article).textContent;
+  if (await confirmAction("Translate this article again?", title, warning, "Translate again")) await removeTranslations(article);
 }
 
 function showPart(article: Article, part: ArticlePart, partElement: HTMLElement) {
@@ -228,9 +255,12 @@ function markSavedWords(container: HTMLElement) {
 
 // For the links on the Words page. Selecting the sentence marks it until the reader clicks somewhere.
 function showSentence(article: Article, place: NotePlace) {
-  const chinese = articleElement.children[findPart(article.parts, place)]?.querySelector(".chinese");
+  const part = findPart(article.parts, place);
+  const chinese = articleElement.children[part]?.querySelector(".chinese");
   if (!chinese) return;
-  const ranges = textRanges(chinese, place.start, place.quote.length);
+  const start = findQuote(article.parts[part].translation!.text, place);
+  if (start === -1) return;
+  const ranges = textRanges(chinese, start, place.quote.length);
   const { startContainer, startOffset } = ranges[0];
   const { endContainer, endOffset } = ranges.at(-1)!;
   getSelection()!.setBaseAndExtent(startContainer, startOffset, endContainer, endOffset);
@@ -261,6 +291,9 @@ if (article) {
     window.removeEventListener("pagehide", savePlace);
     location.replace("articles.html");
   });
+  translateAgainButton.addEventListener("click", () => translateAgain(article));
+  // A tab that stayed would save the old translation over the new one.
+  onTranslationsRemoved(url, () => location.reload());
   window.addEventListener("scroll", () => translateAhead(article), { passive: true });
   window.addEventListener("resize", () => translateAhead(article));
   const savedWord = await loadSavedWord(searchParams.get("word") ?? "");

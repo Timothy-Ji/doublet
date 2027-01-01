@@ -192,6 +192,10 @@ dialog form {
   display: grid;
   gap: 0.75rem;
 }
+dialog .warning {
+  /* Model names can be long. */
+  overflow-wrap: anywhere;
+}
 dialog .subject {
   /* Enough to recognize a long note. */
   display: -webkit-box;

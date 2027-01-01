@@ -39,13 +39,22 @@ export async function deleteNote(url: string, id: string): Promise<void> {
   await chrome.storage.local.set({ [notesKey(url)]: notes.filter((note) => note.id !== id) });
 }
 
-// The number of the part a place is in now, or -1 if its text has changed. The site can have added or removed parts
-// before it, and short parts can repeat, so this takes the nearest match.
+// The number of the part a place is in now, or -1 if the site has changed its text. The site can have added or removed
+// parts before it, and short parts can repeat, so this takes the nearest match.
 export function findPart(parts: ArticlePart[], place: NotePlace): number {
   let nearest = -1;
-  parts.forEach(({ text, translation }, index) => {
-    if (text !== place.original || !translation?.text.startsWith(place.quote, place.start)) return;
+  parts.forEach(({ text }, index) => {
+    if (text !== place.original) return;
     if (nearest === -1 || Math.abs(index - place.part) < Math.abs(nearest - place.part)) nearest = index;
   });
   return nearest;
+}
+
+// Where a place's quote starts in the part's translation now, or -1 if a new translation words it differently.
+// It takes the nearest match, because the same word can be there more than once.
+export function findQuote(translation: string, { start, quote }: NotePlace): number {
+  const before = translation.lastIndexOf(quote, start);
+  const after = translation.indexOf(quote, start);
+  if (before === -1 || after === -1) return Math.max(before, after);
+  return start - before < after - start ? before : after;
 }
