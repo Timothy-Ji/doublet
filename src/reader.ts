@@ -141,8 +141,9 @@ async function requestEnglish(article: Article, part: ArticlePart) {
 
   const partElement = articleElement.children[article.parts.indexOf(part)];
   // By its place, because its class is another one while it shows progress or an error.
-  const original = partElement.querySelector(".show-original + p")!;
+  const original = partElement.querySelector<HTMLElement>(".show-original + p")!;
   original.textContent = translation.english;
+  addTranslator(part, original);
   labelEnglishButton(part, partElement.querySelector(".show-original")!);
   original.className = "original";
   // Again, now with the meanings of its phrases.
@@ -215,6 +216,7 @@ function showPart(article: Article, part: ArticlePart, partElement: HTMLElement)
   const original = originalText(part);
   original.hidden = true;
   if (article.isChinese) original.textContent = part.translation.english ?? "";
+  addTranslator(part, original);
   const showOriginalButton = document.createElement("button");
   showOriginalButton.className = "quiet show-original";
   showOriginalButton.textContent = "Show original";
@@ -326,6 +328,16 @@ function originalText(part: ArticlePart): HTMLElement {
   original.className = "original";
   original.textContent = part.text;
   return original;
+}
+
+// Under the text that shows whether the translation is right, because an article can be translated by several models.
+function addTranslator({ translation }: ArticlePart, original: HTMLElement) {
+  if (!translation?.aiModel || !translation.translatedAt) return;
+  const translator = document.createElement("span");
+  translator.className = "translator";
+  const date = new Date(translation.translatedAt).toLocaleDateString(undefined, { dateStyle: "medium" });
+  translator.textContent = `${translation.aiModel} · ${date}`;
+  original.append(translator);
 }
 
 function markSavedWords(container: HTMLElement) {
