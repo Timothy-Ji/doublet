@@ -1,5 +1,5 @@
 import { loadArticle, onArticleRemoved, saveArticle, type Article, type ArticlePart, type Picture } from "./article";
-import { addedOn, articleLink, siteName } from "./article-links";
+import { addedOn, articleLink, siteName, translatedBy } from "./article-links";
 import "./article-sidebar";
 import { bookmarkButton } from "./bookmark-button";
 import { loadDictionary, lookUpSentence } from "./dictionary";
@@ -89,7 +89,8 @@ async function translate(article: Article, part: ArticlePart, partElement: HTMLE
       .slice(0, article.parts.indexOf(part))
       .filter(({ kind, translation }) => translation && kind !== "picture")
       .at(-1);
-    part.translation = await translatePart(settings, part, article.parts[0].text, previousPart);
+    const translation = await translatePart(settings, part, article.parts[0].text, previousPart);
+    part.translation = { ...translation, aiModel: settings.aiModel, translatedAt: Date.now() };
     failuresInARow = 0;
   } catch (error) {
     failuresInARow = Math.min(failuresInARow + 1, 2);
@@ -97,7 +98,12 @@ async function translate(article: Article, part: ArticlePart, partElement: HTMLE
     return;
   }
   showPart(article, part, partElement);
+  showDetails(article);
   await saveArticle(article).catch((error) => console.error("Could not save the translation.", error));
+}
+
+function showDetails(article: Article) {
+  articleDetails.textContent = [siteName(article), addedOn(article), ...translatedBy(article)].join(" · ");
 }
 
 function showPart(article: Article, part: ArticlePart, partElement: HTMLElement) {
@@ -243,7 +249,7 @@ function applyDisplay() {
 }
 
 if (article) {
-  articleDetails.textContent = `${siteName(article)} · ${addedOn(article)}`;
+  showDetails(article);
   translateAhead(article);
   connectSelectionMenu(article.language, notes!.addNote);
   // Chrome can't keep the reader's place on a refresh, because the text appears only after the page has loaded.

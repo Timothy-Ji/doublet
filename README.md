@@ -32,6 +32,8 @@ Doublet translates a little ahead of where you're reading, one paragraph per req
 
 Doublet keeps every article you open, with its translation and your place in it, on this computer. Click Articles while reading to switch to another one or remove one, or Your articles in the side panel to see them all. If the site has changed an article since, clicking Read in Chinese there again translates only what's new.
 
+Above the title, and on the Articles page, you can see which AI model translated the article and when. If you changed models partway through, it lists each one.
+
 Finding the article's text doesn't work on every page. Tables, videos and interactive charts are always left out, and some pages lose a picture or a paragraph, or keep a stray line. Pictures load from the original site.
 
 ## Connect an AI model

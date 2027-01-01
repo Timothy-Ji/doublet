@@ -21,6 +21,23 @@ export function addedOn({ addedAt, openedAt }: Article): string {
   return `Added ${new Date(addedAt ?? openedAt).toLocaleDateString(undefined, { dateStyle: "medium" })}`;
 }
 
+// One text for each model, in the order they were first used in the article.
+export function translatedBy({ parts }: Article): string[] {
+  const timesByModel = new Map<string, number[]>();
+  for (const { translation } of parts) {
+    if (!translation) continue;
+    const { aiModel = "an unknown model", translatedAt } = translation;
+    const times = timesByModel.get(aiModel) ?? [];
+    if (translatedAt) times.push(translatedAt);
+    timesByModel.set(aiModel, times);
+  }
+  const dateFormat = new Intl.DateTimeFormat(undefined, { dateStyle: "medium" });
+  return [...timesByModel].map(([aiModel, times]) => {
+    const dates = times.length ? ` on ${dateFormat.formatRange(Math.min(...times), Math.max(...times))}` : "";
+    return `Translated by ${aiModel}${dates}`;
+  });
+}
+
 export function translatedShare({ parts }: Article): string {
   const toTranslate = parts.filter(({ kind, text }) => kind !== "code" && text);
   const translated = toTranslate.filter(({ translation }) => translation);

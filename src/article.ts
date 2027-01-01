@@ -8,7 +8,9 @@ export type ArticlePart = {
   text: string;
   picture?: Picture;
   // Missing until the part is translated. Code never is.
-  translation?: { text: string; phrases: Phrase[] };
+  // The model and time, in milliseconds, are for each part, because an article can be finished later with another model.
+  // Parts translated before these were kept don't have them.
+  translation?: { text: string; phrases: Phrase[]; aiModel?: string; translatedAt?: number };
 };
 
 // Joined, an article part's phrases are its whole translation. One the AI gave no English for has an empty meaning.
