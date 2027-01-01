@@ -32,6 +32,7 @@ const pinyinChoice = document.querySelector<HTMLElement>("#pinyin-choice")!;
 const dictionaryError = document.querySelector<HTMLElement>("#dictionary-error")!;
 const articleDetails = document.querySelector<HTMLElement>("#article-details")!;
 const translateAgainButton = document.querySelector<HTMLButtonElement>("#translate-again")!;
+const translateAgainStatus = document.querySelector("#translate-again-status")!;
 const articleElement = document.querySelector<HTMLElement>("#article")!;
 const translatingStatus = document.querySelector("#translating-status")!;
 
@@ -123,11 +124,23 @@ function partBefore(article: Article, part: ArticlePart): ArticlePart | undefine
     .at(-1);
 }
 
+// For an article that was already in Chinese. Until this succeeds, the part keeps the English it has.
 async function addEnglish(article: Article, part: ArticlePart) {
   const aiModel = findAiModel(await loadSettings(), article.aiModelId);
   const translation = await translateToEnglish(aiModel, article.language, part, article.parts[0].text, partBefore(article, part));
   part.translation = { text: part.text, ...translation, aiModel: aiModel.aiModel, translatedAt: Date.now() };
   showDetails(article);
+
+  const partElement = articleElement.children[article.parts.indexOf(part)];
+  // By its place, because its class is another one while it shows progress or an error.
+  const original = partElement.querySelector(".show-original + p")!;
+  original.textContent = translation.english;
+  original.className = "original";
+  // Again, now with the meanings of its phrases.
+  const chinese = partElement.querySelector<HTMLElement>(".chinese")!;
+  if (chinese.querySelector('.word[aria-expanded="true"]')) hideWordMeaning();
+  showChinese(article, part, chinese);
+  notes?.showNotes(article.parts.indexOf(part), chinese);
   await saveArticle(article).catch((error) => console.error("Could not save the translation.", error));
 }
 
@@ -139,16 +152,33 @@ function showDetails(article: Article) {
 }
 
 async function translateAgain(article: Article) {
+  const withEnglish = article.parts.filter(({ translation }) => translation?.english);
   const select = document.createElement("select");
   showAiModelChoices(select, await loadSettings());
   const choice = document.createElement("label");
   choice.append("Translate with", select);
   const warning = article.isChinese
-    ? "This deletes the English you've opened so far. Show English then translates with the model you choose."
+    ? `Doublet translates what you've opened the English of again: ${withEnglish.length} of ${article.parts.length} parts. Each keeps its English until the new one is ready.`
     : "Doublet starts over from the beginning and translates as you read, replacing this translation. Notes stay beside their paragraphs, with the Chinese they were about if the new translation words it differently.";
   const title = articleLink(article).textContent;
   if (!(await confirmAction("Translate this article again?", title, warning, "Translate again", choice))) return;
-  await removeTranslations(article, select.value || undefined);
+  if (!article.isChinese) {
+    await removeTranslations(article, select.value || undefined);
+    return;
+  }
+
+  article.aiModelId = select.value || undefined;
+  translateAgainButton.disabled = true;
+  try {
+    for (const [index, part] of withEnglish.entries()) {
+      showWorking(translateAgainStatus, `Translating ${index + 1} of ${withEnglish.length}…`);
+      await addEnglish(article, part);
+    }
+    showStatus(translateAgainStatus, "");
+  } catch (error) {
+    showError(translateAgainStatus, (error as Error).message);
+  }
+  translateAgainButton.disabled = false;
 }
 
 function showPart(article: Article, part: ArticlePart, partElement: HTMLElement) {
@@ -190,12 +220,6 @@ function showPart(article: Article, part: ArticlePart, partElement: HTMLElement)
     showWorking(original, "Translating…");
     try {
       await addEnglish(article, part);
-      original.textContent = part.translation!.english!;
-      original.className = "original";
-      // Again, now with the meanings of its phrases.
-      if (chinese.querySelector('.word[aria-expanded="true"]')) hideWordMeaning();
-      showChinese(article, part, chinese);
-      notes?.showNotes(article.parts.indexOf(part), chinese);
     } catch (error) {
       // Hiding and showing it again tries again.
       showError(original, (error as Error).message);

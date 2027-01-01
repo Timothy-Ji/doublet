@@ -87,16 +87,14 @@ export function onArticleRemoved(url: string, react: () => void) {
   });
 }
 
-// The parts are translated again as they're read, with this AI model. An article's own Chinese stays.
+// The parts are translated again as they're read, with this AI model.
 export async function removeTranslations(article: Article, aiModelId?: string): Promise<void> {
-  const parts = article.parts.map((part) => ({ ...part, translation: undefined }));
-  await saveArticle({ ...article, aiModelId, parts: article.isChinese ? useOwnChinese(parts) : parts });
+  await saveArticle({ ...article, aiModelId, parts: article.parts.map((part) => ({ ...part, translation: undefined })) });
 }
 
 // Also when it happens in another tab.
 export function onTranslationsRemoved(url: string, react: () => void) {
-  const isTranslated = (article?: Article) =>
-    article?.parts.some(({ translation }) => (article.isChinese ? translation?.english : translation));
+  const isTranslated = (article?: Article) => article?.parts.some(({ translation }) => translation);
   chrome.storage.local.onChanged.addListener((changes) => {
     const change = changes[keyStart + url] as { oldValue?: Article; newValue?: Article } | undefined;
     if (change?.newValue && isTranslated(change.oldValue) && !isTranslated(change.newValue)) react();
